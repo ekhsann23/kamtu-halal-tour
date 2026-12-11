@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kamtu Halal Tour — Website Promosi & Formulir Minat
 
-## Getting Started
+Website responsif untuk mempromosikan paket open trip Kamtu Halal Tour (Brunei, Asia, Eropa, Turki), mengubah pengunjung iklan menjadi calon pelanggan (WhatsApp + formulir minat), dan dikelola lewat panel admin tanpa mengedit kode.
 
-First, run the development server:
+## Teknologi
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+| Bagian | Pilihan | Alasan |
+|---|---|---|
+| Frontend & server | **Next.js 16** (App Router) + **TypeScript** + Tailwind CSS 4 | Populer, SEO baik (render di server), satu proyek untuk situs publik + admin |
+| Database, login admin, gambar | **Supabase** (Postgres + Auth + Storage) | Paket gratis, keamanan data lewat Row Level Security (RLS) |
+| Hosting | Vercel / Netlify (lihat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) | Ada paket gratis dengan domain bawaan |
+| Mode lokal | File JSON di `data/` + login dari `.env.local` | Untuk mencoba/menguji tanpa akun apa pun |
+
+Aplikasi otomatis memakai **Supabase** bila `NEXT_PUBLIC_SUPABASE_URL` dan kunci publiknya diisi; bila kosong memakai **mode lokal** (hanya untuk komputer sendiri — tidak bisa menyimpan data di hosting serverless).
+
+## Struktur
+
+```
+src/
+  app/(site)/          Halaman publik: beranda, /paket, /paket/[slug], /artikel, /kontak, /kebijakan-privasi
+  app/admin/           Login + panel admin (dilindungi proxy.ts + requireAdmin + RLS)
+  app/actions/leads.ts Server Action formulir minat/kontak (validasi, honeypot, batas kirim)
+  components/site/     Komponen publik (PackageDetail dipakai juga untuk pratinjau admin)
+  components/admin/    Editor paket, itinerary, artikel, pengaturan
+  config/site.ts       Konfigurasi non-rahasia (URL situs, batas unggah)
+  data/seed.ts         Data awal dari poster (dengan penanda [PERLU DIKONFIRMASI])
+  lib/data/            Lapisan data: supabase.ts (produksi) & local.ts (lokal)
+  lib/validation.ts    Validasi input (zod)
+  proxy.ts             Perlindungan /admin (pengganti middleware di Next.js 16)
+supabase/migrations/   Skema database + kebijakan RLS + bucket gambar
+supabase/seed.sql      Data awal (dibuat dari src/data/seed.ts: npm run db:seed-sql)
+tests/unit/            Unit test (npm test)
+tests/uat/run-uat.mjs  UAT otomatis Playwright (npm run uat)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Satu tempat untuk data brand:** nama brand, nomor WhatsApp, tautan sosial media, email, alamat, jam operasional, teks beranda, keunggulan, catatan harga, teks persetujuan, dan kebijakan privasi diatur di **Admin → Pengaturan & kontak** (tersimpan di database). Default awalnya ada di `src/data/seed.ts`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Menjalankan di komputer sendiri (mode lokal, tanpa akun)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Prasyarat: Node.js 20.9+ (diuji dengan Node 22).
 
-## Learn More
+```bash
+npm install
+cp .env.example .env.local
+npm run gen-secret                      # salin hasilnya ke SESSION_SECRET
+npm run hash-password -- "kata-sandi-admin-anda"   # salin baris scrypt:... ke LOCAL_ADMIN_PASSWORD_HASH
+# isi LOCAL_ADMIN_EMAIL dengan email admin
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersimpan di `data/local-db.json` (hapus file ini untuk kembali ke data awal). Folder `data/` tidak ikut di-commit karena berisi data pelanggan.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Menjalankan dengan Supabase (mode produksi)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Buat proyek di https://supabase.com (paket Free).
+2. **SQL Editor** → tempel isi `supabase/migrations/20261211000000_init.sql` → Run. Lalu tempel `supabase/seed.sql` → Run (data awal).
+3. **Project Settings → API**: salin *Project URL* dan *publishable key* (atau *anon key*) ke `.env.local`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+   **Jangan** memakai *service_role / secret key* — aplikasi ini tidak membutuhkannya.
+4. **Membuat akun admin:**
+   - **Authentication → Users → Add user → Create new user**: isi email & kata sandi kuat, centang *Auto Confirm User*.
+   - **Authentication → Sign In / Providers**: matikan *Allow new users to sign up* agar orang lain tidak bisa mendaftar.
+   - **SQL Editor**, jalankan (ganti emailnya):
+     ```sql
+     insert into public.admin_users (user_id)
+     select id from auth.users where email = 'admin@contoh.com';
+     ```
+   Hanya akun yang ada di tabel `admin_users` yang bisa masuk admin dan mengubah data (ditegakkan oleh RLS di database, bukan hanya di aplikasi).
+5. `npm run dev` lalu masuk di `/admin/login`.
 
-## Deploy on Vercel
+## Mengelola konten (admin)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Menu | Fungsi |
+|---|---|
+| Dasbor | Ringkasan + daftar hal yang perlu dilengkapi (nomor WA, penanda [PERLU DIKONFIRMASI], itinerary contoh) |
+| Paket | Tambah, edit, duplikat, terbitkan, jadikan draf, arsipkan, tandai promo, hapus (dengan konfirmasi) |
+| Editor paket | Info dasar, destinasi, foto (unggah/URL), tanggal, harga + harga coret, harga per tipe kamar, fasilitas termasuk/tidak, **itinerary** (tambah/hapus/urutkan hari & aktivitas), info penerbangan/hotel/dokumen/pembayaran, info ramah Muslim, SEO. Tab **Pratinjau** menampilkan halaman sebelum disimpan; "Simpan sebagai draf" tidak tampil di publik |
+| Data minat | Lihat formulir minat & pesan kontak (termasuk sumber iklan UTM), ubah status tindak lanjut + catatan, hapus atas permintaan pelanggan, **Unduh CSV** (UTF-8, aman dibuka di Excel) |
+| Artikel | Panduan perjalanan dengan draf/terbit/arsip + pratinjau |
+| FAQ / Testimoni | Testimoni hanya bisa diterbitkan setelah mencentang konfirmasi bahwa testimoni nyata dan diizinkan. Bagian testimoni di beranda tersembunyi bila kosong |
+| Pengaturan & kontak | Nomor WhatsApp, sosial media, alamat, jam operasional, teks beranda, keunggulan, teks hukum |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Penanda **[PERLU DIKONFIRMASI]** sengaja disorot kuning di situs agar mudah ditemukan; hapus dari teks setelah datanya pasti.
+
+Tombol WhatsApp membuka `wa.me/<nomor>` dengan pesan berisi nama paket, tanggal, dan URL halaman. Selama nomor belum diisi, tombol diarahkan ke formulir minat/halaman kontak.
+
+## Pemeriksaan
+
+```bash
+npm run check        # typecheck + lint + unit test
+npm run build        # build produksi
+# UAT otomatis (server harus berjalan; MENGUBAH data — jangan ke situs produksi):
+UAT_ADMIN_EMAIL=... UAT_ADMIN_PASSWORD=... npm run uat
+```
+
+`npm run uat` memakai Playwright. Bila belum terpasang: `npm i -D playwright && npx playwright install chromium`.
+
+Rencana & hasil UAT: [docs/UAT.md](docs/UAT.md). Deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Data yang perlu dikonfirmasi: [docs/PERLU-DIKONFIRMASI.md](docs/PERLU-DIKONFIRMASI.md).
+
+## Keamanan
+
+- Tidak ada rahasia di kode frontend. Kunci Supabase yang dipakai adalah kunci publik; akses dibatasi RLS.
+- Admin dilindungi 3 lapis: `proxy.ts` → `requireAdmin()` di setiap halaman/aksi/route admin → RLS database.
+- Mode lokal: kata sandi disimpan sebagai hash scrypt, cookie sesi ditandatangani HMAC, `httpOnly`, berlaku 8 jam.
+- Formulir: validasi server (zod), honeypot anti-spam, batas 5 kiriman/10 menit per nomor, persetujuan wajib.
+- Unggah gambar: hanya JPG/PNG/WebP (dicek dari isi file), maks. 2 MB.
+- Ekspor CSV menetralkan formula (`=`, `+`, `-`, `@`) untuk mencegah *CSV injection*.
+
+## Gambar
+
+Ilustrasi destinasi di `public/images/destinasi/` adalah SVG buatan sendiri untuk proyek ini (bebas dipakai). Logo `public/brand/kamtu-logo.png` diambil dari file logo yang diberikan klien. Ganti ilustrasi dengan foto milik Kamtu atau foto berlisensi bebas lewat admin.

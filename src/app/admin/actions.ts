@@ -1,0 +1,274 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { repo } from "@/lib/data";
+import { requireAdmin, signIn, signOut } from "@/lib/auth";
+import { uploadImage } from "@/lib/storage";
+import {
+  articleSchema,
+  faqSchema,
+  packageSchema,
+  settingsSchema,
+  testimonialSchema,
+  zodErrors,
+  type FieldErrors,
+} from "@/lib/validation";
+import type { Article, LeadStatus, PublishStatus, TourPackage } from "@/lib/types";
+import { LEAD_STATUSES } from "@/lib/types";
+import { newId, slugify } from "@/lib/format";
+
+export interface FormState {
+  ok: boolean;
+  message: string;
+  errors: FieldErrors;
+  id?: string;
+  savedAt?: number;
+}
+
+function refresh() {
+  revalidatePath("/", "layout");
+}
+
+function str(fd: FormData, k: string) {
+  return String(fd.get(k) ?? "");
+}
+
+const STATUSES: PublishStatus[] = ["draft", "published", "archived"];
+
+// ---------- Auth ----------
+export async function loginAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const email = str(fd, "email").trim();
+  const password = str(fd, "password");
+  if (!email || !password) return { ok: false, message: "Isi email dan kata sandi.", errors: {} };
+  const res = await signIn(email, password);
+  if (!res.ok) return { ok: false, message: res.error, errors: {} };
+  redirect("/admin");
+}
+
+export async function logoutAction() {
+  await signOut();
+  redirect("/admin/login");
+}
+
+// ---------- Upload ----------
+export async function uploadImageAction(fd: FormData): Promise<{ url?: string; error?: string }> {
+  await requireAdmin();
+  try {
+    const file = fd.get("file");
+    if (!(file instanceof File)) return { error: "File tidak ditemukan." };
+    return { url: await uploadImage(file) };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Gagal mengunggah gambar." };
+  }
+}
+
+// ---------- Paket ----------
+export async function savePackageAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  let input: unknown;
+  try {
+    input = JSON.parse(str(fd, "payload"));
+  } catch {
+    return { ok: false, message: "Data formulir rusak. Muat ulang halaman.", errors: {} };
+  }
+  const intent = str(fd, "intent");
+  if (input && typeof input === "object" && (intent === "draft" || intent === "published")) {
+    (input as Record<string, unknown>).status = intent;
+  }
+  const parsed = packageSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
+  }
+  const r = repo();
+  const data = parsed.data;
+  const id = data.id || newId();
+  if (await r.slugExists("packages", data.slug, id)) {
+    return { ok: false, message: "Slug sudah dipakai paket lain.", errors: { slug: "Slug sudah dipakai paket lain" } };
+  }
+  const existing = data.id ? await r.getPackageById(data.id) : null;
+  const now = new Date().toISOString();
+  const pkg: TourPackage = {
+    ...data,
+    id,
+    created_at: existing?.created_at ?? now,
+    updated_at: now,
+  };
+  try {
+    await r.savePackage(pkg);
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Gagal menyimpan.", errors: {} };
+  }
+  refresh();
+  if (!data.id) redirect(`/admin/paket/${id}?baru=1`);
+  return {
+    ok: true,
+    message: pkg.status === "published" ? "Tersimpan dan sudah tampil di situs." : "Tersimpan sebagai " + (pkg.status === "draft" ? "draf" : "arsip") + ".",
+    errors: {},
+    id,
+    savedAt: Date.now(),
+  };
+}
+
+export async function setPackageStatusAction(fd: FormData) {
+  await requireAdmin();
+  const r = repo();
+  const p = await r.getPackageById(str(fd, "id"));
+  const status = str(fd, "status") as PublishStatus;
+  if (!p || !STATUSES.includes(status)) return;
+  await r.savePackage({ ...p, status, updated_at: new Date().toISOString() });
+  refresh();
+}
+
+export async function togglePromoAction(fd: FormData) {
+  await requireAdmin();
+  const r = repo();
+  const p = await r.getPackageById(str(fd, "id"));
+  if (!p) return;
+  await r.savePackage({ ...p, is_promoted: !p.is_promoted, updated_at: new Date().toISOString() });
+  refresh();
+}
+
+export async function duplicatePackageAction(fd: FormData) {
+  await requireAdmin();
+  const r = repo();
+  const p = await r.getPackageById(str(fd, "id"));
+  if (!p) return;
+  let slug = `${p.slug}-salinan`.slice(0, 95);
+  let n = 2;
+  while (await r.slugExists("packages", slug)) slug = `${p.slug.slice(0, 90)}-salinan-${n++}`;
+  const id = newId();
+  const now = new Date().toISOString();
+  await r.savePackage({ ...p, id, slug, title: `${p.title} (salinan)`.slice(0, 160), status: "draft", is_promoted: false, created_at: now, updated_at: now });
+  refresh();
+  redirect(`/admin/paket/${id}`);
+}
+
+export async function deletePackageAction(fd: FormData) {
+  await requireAdmin();
+  await repo().deletePackage(str(fd, "id"));
+  refresh();
+  redirect("/admin/paket?dihapus=1");
+}
+
+// ---------- Artikel ----------
+export async function saveArticleAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = articleSchema.safeParse({
+    id: str(fd, "id") || undefined,
+    slug: str(fd, "slug") || slugify(str(fd, "title")),
+    title: str(fd, "title"),
+    excerpt: str(fd, "excerpt"),
+    content: str(fd, "content"),
+    cover_image: str(fd, "cover_image"),
+    cover_alt: str(fd, "cover_alt"),
+    status: str(fd, "status") || "draft",
+    seo_title: str(fd, "seo_title"),
+    seo_description: str(fd, "seo_description"),
+  });
+  if (!parsed.success) return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
+  const r = repo();
+  const d = parsed.data;
+  const id = d.id || newId();
+  if (await r.slugExists("articles", d.slug, id)) return { ok: false, message: "Slug sudah dipakai.", errors: { slug: "Slug sudah dipakai artikel lain" } };
+  const existing = d.id ? await r.getArticleById(d.id) : null;
+  const now = new Date().toISOString();
+  const a: Article = {
+    ...d,
+    id,
+    published_at: d.status === "published" ? existing?.published_at || now : existing?.published_at ?? null,
+    created_at: existing?.created_at ?? now,
+    updated_at: now,
+  };
+  await r.saveArticle(a);
+  refresh();
+  if (!d.id) redirect(`/admin/artikel/${id}?baru=1`);
+  return { ok: true, message: a.status === "published" ? "Tersimpan dan sudah tampil di situs." : "Tersimpan.", errors: {}, id, savedAt: Date.now() };
+}
+
+export async function deleteArticleAction(fd: FormData) {
+  await requireAdmin();
+  await repo().deleteArticle(str(fd, "id"));
+  refresh();
+  redirect("/admin/artikel?dihapus=1");
+}
+
+// ---------- FAQ ----------
+export async function saveFaqAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = faqSchema.safeParse({
+    id: str(fd, "id") || undefined,
+    question: str(fd, "question"),
+    answer: str(fd, "answer"),
+    sort_order: str(fd, "sort_order") || "0",
+    is_published: fd.get("is_published") === "on",
+  });
+  if (!parsed.success) return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
+  await repo().saveFaq({ ...parsed.data, id: parsed.data.id || newId() });
+  refresh();
+  return { ok: true, message: "FAQ tersimpan.", errors: {}, savedAt: Date.now() };
+}
+
+export async function deleteFaqAction(fd: FormData) {
+  await requireAdmin();
+  await repo().deleteFaq(str(fd, "id"));
+  refresh();
+}
+
+// ---------- Testimoni ----------
+export async function saveTestimonialAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = testimonialSchema.safeParse({
+    id: str(fd, "id") || undefined,
+    name: str(fd, "name"),
+    origin: str(fd, "origin"),
+    trip: str(fd, "trip"),
+    content: str(fd, "content"),
+    sort_order: str(fd, "sort_order") || "0",
+    is_published: fd.get("is_published") === "on",
+  });
+  if (!parsed.success) return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
+  if (parsed.data.is_published && fd.get("confirm_real") !== "on") {
+    return { ok: false, message: "Centang konfirmasi bahwa testimoni ini nyata dan sudah mendapat izin.", errors: { confirm_real: "Wajib dicentang untuk menerbitkan" } };
+  }
+  await repo().saveTestimonial({ ...parsed.data, id: parsed.data.id || newId() });
+  refresh();
+  return { ok: true, message: "Testimoni tersimpan.", errors: {}, savedAt: Date.now() };
+}
+
+export async function deleteTestimonialAction(fd: FormData) {
+  await requireAdmin();
+  await repo().deleteTestimonial(str(fd, "id"));
+  refresh();
+}
+
+// ---------- Data minat ----------
+export async function updateLeadAction(fd: FormData) {
+  await requireAdmin();
+  const status = str(fd, "status") as LeadStatus;
+  if (!LEAD_STATUSES.some((s) => s.value === status)) return;
+  await repo().updateLead(str(fd, "id"), { status, admin_note: str(fd, "admin_note").slice(0, 1000) });
+  revalidatePath("/admin/minat");
+}
+
+export async function deleteLeadAction(fd: FormData) {
+  await requireAdmin();
+  await repo().deleteLead(str(fd, "id"));
+  revalidatePath("/admin/minat");
+}
+
+// ---------- Pengaturan ----------
+export async function saveSettingsAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  let input: unknown;
+  try {
+    input = JSON.parse(str(fd, "payload"));
+  } catch {
+    return { ok: false, message: "Data formulir rusak.", errors: {} };
+  }
+  const parsed = settingsSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
+  await repo().updateSettings(parsed.data);
+  refresh();
+  return { ok: true, message: "Pengaturan tersimpan.", errors: {}, savedAt: Date.now() };
+}

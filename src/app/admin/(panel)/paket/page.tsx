@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { repo } from "@/lib/data";
+import { formatDateRange, formatJuta } from "@/lib/format";
+import { StatusBadge, ConfirmDelete } from "@/components/admin/ui";
+import { deletePackageAction, duplicatePackageAction, setPackageStatusAction, togglePromoAction } from "../../actions";
+import { CONFIRM } from "@/lib/types";
+
+export default async function AdminPackages({ searchParams }: { searchParams: Promise<{ dihapus?: string; status?: string }> }) {
+  const sp = await searchParams;
+  const all = await repo().listPackages({ includeUnpublished: true });
+  const list = sp.status ? all.filter((p) => p.status === sp.status) : all;
+  const tabs = [
+    { v: "", l: `Semua (${all.length})` },
+    { v: "published", l: `Terbit (${all.filter((p) => p.status === "published").length})` },
+    { v: "draft", l: `Draf (${all.filter((p) => p.status === "draft").length})` },
+    { v: "archived", l: `Arsip (${all.filter((p) => p.status === "archived").length})` },
+  ];
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold text-brand-800">Paket</h1>
+        <Link href="/admin/paket/baru" className="btn btn-primary">+ Paket baru</Link>
+      </div>
+      {sp.dihapus && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-900">Paket berhasil dihapus.</p>}
+      <nav aria-label="Filter status" className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <Link key={t.v} href={t.v ? `/admin/paket?status=${t.v}` : "/admin/paket"} aria-current={(sp.status || "") === t.v ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${(sp.status || "") === t.v ? "bg-brand-700 text-white" : "bg-white border"}`}>
+            {t.l}
+          </Link>
+        ))}
+      </nav>
+      {list.length === 0 ? (
+        <p className="card p-6 text-slate-600">Belum ada paket di kategori ini.</p>
+      ) : (
+        <ul className="space-y-3">
+          {list.map((p) => (
+            <li key={p.id} className="card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between" data-testid="admin-package-row">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={p.status} />
+                  {p.is_promoted && <span className="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-bold text-white">Promo</span>}
+                  {JSON.stringify(p).includes(CONFIRM) && <span className="confirm-mark text-xs">perlu konfirmasi</span>}
+                </div>
+                <p className="mt-1 font-bold"><Link href={`/admin/paket/${p.id}`} className="hover:underline">{p.title}</Link></p>
+                <p className="text-sm text-slate-600">{formatDateRange(p.start_date, p.end_date)} · {p.price_from ? `IDR ${formatJuta(p.price_from)}` : "harga belum diisi"} · /paket/{p.slug}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/admin/paket/${p.id}`} className="btn btn-primary btn-sm">Edit</Link>
+                <Link href={`/admin/paket/${p.id}/pratinjau`} className="btn btn-outline btn-sm">Pratinjau</Link>
+                {p.status !== "published" ? (
+                  <form action={setPackageStatusAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="published" /><button className="btn btn-outline btn-sm">Terbitkan</button></form>
+                ) : (
+                  <form action={setPackageStatusAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="draft" /><button className="btn btn-outline btn-sm">Jadikan draf</button></form>
+                )}
+                {p.status !== "archived" && (
+                  <form action={setPackageStatusAction}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="archived" /><button className="btn btn-outline btn-sm">Arsipkan</button></form>
+                )}
+                <form action={togglePromoAction}><input type="hidden" name="id" value={p.id} /><button className="btn btn-outline btn-sm">{p.is_promoted ? "Hapus promo" : "Jadikan promo"}</button></form>
+                <form action={duplicatePackageAction}><input type="hidden" name="id" value={p.id} /><button className="btn btn-outline btn-sm">Duplikat</button></form>
+                <ConfirmDelete action={deletePackageAction} id={p.id} title={`Hapus paket "${p.title}"?`} description="Paket akan dihapus permanen. Data minat yang terkait tetap tersimpan. Pertimbangkan 'Arsipkan' bila hanya ingin menyembunyikan." />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

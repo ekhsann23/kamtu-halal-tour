@@ -1,0 +1,65 @@
+# Rencana UAT — Kamtu Halal Tour
+
+Perangkat: **Ponsel** (iPhone 13 / Android ~390px), **Desktop** (1366px). Browser: Chrome/Safari terbaru.
+Kolom **Otomatis** = sudah dicakup `npm run uat` (Playwright, emulasi iPhone 13 & desktop Chromium).
+
+## A. Situs publik
+| ID | Skenario | Langkah | Hasil yang diharapkan | Otomatis |
+|---|---|---|---|---|
+| P1 | Beranda di ponsel | Buka `/`, buka menu ☰, pilih "Paket Tour" | Hero, tombol "Lihat Paket" & WA terlihat; tidak ada scroll horizontal; menu menutup setelah pindah halaman | P1 |
+| P2 | Cari & filter paket | `/paket` → durasi "9 hari atau lebih" → Terapkan; cari "tokyo"; cari kata acak | Hasil sesuai; status jumlah paket; pesan kosong + tombol reset bila tidak ada hasil | P2 |
+| P3 | Detail paket di ponsel | Buka paket UK, scroll ke bawah | Tombol "Tanya Paket Ini via WhatsApp" tetap di bawah layar | P3 |
+| P4 | Validasi formulir minat | Kirim formulir kosong | Pesan kesalahan per kolom, kolom ditandai, data tidak terkirim | P4 |
+| P5 | Kirim formulir minat dari iklan | Buka paket dengan `?utm_source=instagram&utm_campaign=...`, isi lengkap, centang persetujuan, kirim | Pesan sukses + tombol lanjut WA; data masuk admin dengan sumber UTM | P5, A3 |
+| P6 | Formulir kontak | `/kontak` → isi → kirim | Pesan sukses | P6 |
+| P7 | Konten jujur | Beranda tanpa testimoni | Tidak ada bagian testimoni fiktif | P7 |
+| P8 | Aksesibilitas dasar | Semua halaman utama | Semua gambar ber-alt, semua input berlabel, 1 h1, `lang="id"`, Tab pertama = "Lewati ke konten" | P8 |
+| M1 | Tombol WA di HP asli | Setelah nomor diisi, tekan tombol WA di HP | Aplikasi WhatsApp terbuka dengan pesan berisi nama paket & URL | **Manual** |
+| M2 | Pratinjau tautan di WA/FB/IG | Tempel URL paket di chat WhatsApp | Muncul gambar Open Graph berisi judul, tanggal, harga | **Manual (setelah deploy, butuh URL publik)** |
+| M3 | Pembaca layar | VoiceOver/TalkBack di halaman paket & formulir | Label dan pesan kesalahan dibacakan | **Manual** |
+| M4 | Tablet | iPad / 768px | Tata letak 2 kolom rapi | **Manual** |
+
+## B. Admin
+| ID | Skenario | Hasil yang diharapkan | Otomatis |
+|---|---|---|---|
+| A1 | Akses tanpa login ke `/admin/*` & ekspor CSV; login dengan sandi salah | Dialihkan ke login; ditolak dengan pesan jelas | A1 |
+| A2 | Login admin | Masuk ke Dasbor | A2 |
+| A3 | Data minat | Data tampil, status → "Sudah dihubungi" + catatan tersimpan; CSV terunduh (BOM UTF-8, formula dinetralkan) | A3 |
+| A4 | Pengaturan WA | Input tidak valid ditolak; nomor `0812…` tersimpan sebagai `62812…`; tombol WA publik memuat nomor, nama paket, URL | A4 |
+| A5 | Ubah itinerary | Tambah hari + aktivitas, urutkan, hapus, pratinjau sebelum simpan → halaman publik sesuai urutan; judul hari kosong ditolak | A5 |
+| A6 | Publikasi paket | Paket baru draf → 404 publik → pratinjau → terbitkan → tampil di daftar & filter → arsip → hilang → hapus (dialog konfirmasi, tombol batal berfungsi) | A6 |
+| A7 | Artikel | Draf tidak tampil; terbitkan → tampil dengan subjudul & poin | A7 |
+| A8 | Testimoni | Tidak bisa terbit tanpa konfirmasi keaslian; setelah terbit tampil di beranda | A8 |
+| A9 | Logout | Akses admin tertutup lagi | A9 |
+| M5 | Unggah foto | Unggah JPG < 2 MB → tampil; file > 2 MB / PDF ditolak dengan pesan | **Manual** |
+| M6 | Admin di ponsel | Edit harga paket dari HP | **Manual** |
+
+## Hasil yang sudah dijalankan
+
+Lihat bagian "Hasil" di bawah — diperbarui setiap kali UAT dijalankan.
+
+## Hasil (dijalankan 11 Desember 2026, oleh Claude di lingkungan pengembangan)
+
+**1. UAT otomatis — mode lokal, build produksi (`next build` + `next start`)**: **17/17 lulus**, 0 error konsol browser.
+P1–P8 (publik, ponsel iPhone 13 & desktop 1366px) dan A1–A9 (admin) seperti tabel di atas. Bukti: `uat-artifacts/` (tangkapan layar, `contoh-ekspor.csv`, `hasil-uat.md`).
+
+**2. Uji RLS Supabase** (`tests/integration/rls.test.ts`) pada image resmi `supabase/postgres` + PostgREST lokal: **6/6 lulus**.
+- migrasi bisa dijalankan dua kali tanpa error; seed masuk (3 paket, 4 FAQ, pengaturan, bucket `media` 2 MB)
+- publik hanya melihat paket terbit; draf hanya terlihat admin
+- publik/pengguna non-admin tidak bisa ubah/hapus paket atau pengaturan
+- publik bisa kirim formulir minat tetapi tidak bisa membacanya; status selain `baru`, tanpa persetujuan, atau nomor tidak valid ditolak database
+- hanya admin (`admin_users`) yang bisa membaca/mengubah data minat dan pengaturan
+
+**3. Aplikasi dalam mode Supabase** (Postgres + PostgREST lokal): semua halaman publik 200, data paket dari database tampil, formulir minat dari ponsel tersimpan di tabel `leads` lengkap dengan UTM.
+
+**Belum diuji** (layanan Auth & Storage Supabase gagal diunduh karena batas registry Docker di lingkungan ini):
+- login admin via Supabase Auth dan seluruh alur admin dalam mode Supabase (alur yang sama sudah lulus di mode lokal)
+- unggah gambar ke Supabase Storage
+- skenario manual M1–M6, dan semua hal setelah deploy (belum ada deployment)
+
+Temuan yang diperbaiki selama pengujian:
+1. Hash kata sandi berformat `scrypt$…` rusak karena Next.js mengekspansi `$` di file `.env` → format diganti `scrypt:…`.
+2. Nomor WhatsApp berisi huruf diam-diam tersimpan kosong → kini ditolak dengan pesan.
+3. Pesan "Tersimpan" di editor paket/artikel hilang karena editor dimuat ulang setelah simpan → diperbaiki.
+4. Isian FAQ/testimoni/login terhapus saat validasi gagal (reset otomatis React 19) → isian kini dipertahankan.
+5. Peringatan build: pelacakan berkas berlebihan (memperbesar bundle deploy) → jalur data dibuat statis.

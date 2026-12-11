@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Ilustrasi masjid berkubah emas di tepi air">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b9be8"/><stop offset="1" stop-color="#bfe3ff"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f86cf"/><stop offset="1" stop-color="#0d4f8f"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#d69a12"/></linearGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#sky)"/>
+<circle cx="980" cy="150" r="70" fill="#fff6c9" opacity=".9"/>
+<g fill="#fff" opacity=".85"><ellipse cx="220" cy="150" rx="110" ry="34"/><ellipse cx="300" cy="130" rx="80" ry="40"/><ellipse cx="760" cy="110" rx="90" ry="28"/></g>
+<rect y="560" width="1200" height="240" fill="url(#sea)"/>
+<g fill="#f4f1ea">
+<rect x="380" y="380" width="440" height="180"/>
+<rect x="350" y="540" width="500" height="30"/>
+<rect x="300" y="250" width="34" height="320"/><rect x="866" y="250" width="34" height="320"/>
+</g>
+<g fill="url(#gold)">
+<path d="M480 380a120 120 0 0 1 240 0z"/><rect x="594" y="230" width="12" height="40"/>
+<path d="M300 250l17-60 17 60z"/><path d="M866 250l17-60 17 60z"/>
+<path d="M390 380a40 40 0 0 1 80 0z"/><path d="M730 380a40 40 0 0 1 80 0z"/>
+</g>
+<g fill="#7fb3e0"><rect x="420" y="430" width="30" height="60" rx="15"/><rect x="480" y="430" width="30" height="60" rx="15"/><rect x="690" y="430" width="30" height="60" rx="15"/><rect x="750" y="430" width="30" height="60" rx="15"/><rect x="570" y="420" width="60" height="140" rx="30"/></g>
+<g fill="#ffffff" opacity=".35"><rect x="380" y="600" width="440" height="10" rx="5"/><rect x="430" y="640" width="340" height="8" rx="4"/><rect x="480" y="675" width="240" height="6" rx="3"/></g>
+<g fill="#2f7d4a"><path d="M60 560c20-120 60-200 80-210 10 60-10 150-40 210z"/><path d="M1080 560c30-110 80-180 100-180 0 70-30 140-60 180z"/></g>
+</svg>

@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, useId } from "react";
+import { submitLead, type LeadState } from "@/app/actions/leads";
+import { WhatsAppIcon } from "./icons";
+
+interface Props {
+  kind: "minat" | "kontak";
+  packages: { id: string; title: string }[];
+  defaultPackageId?: string;
+  consentText: string;
+  preview?: boolean;
+  title?: string;
+}
+
+const initial: LeadState = { ok: false, message: "", errors: {} };
+
+export function LeadForm({ kind, packages, defaultPackageId, consentText, preview, title }: Props) {
+  const [state, action, pending] = useActionState(submitLead, initial);
+  const uid = useId();
+  const id = (n: string) => `${uid}-${n}`;
+
+  // Sumber kunjungan (URL & parameter UTM iklan) dibaca saat formulir dikirim.
+  const submit = (fd: FormData) => {
+    const p = new URLSearchParams(window.location.search);
+    fd.set("source_url", window.location.href.slice(0, 500));
+    fd.set("utm_source", p.get("utm_source")?.slice(0, 100) || "");
+    fd.set("utm_medium", p.get("utm_medium")?.slice(0, 100) || "");
+    fd.set("utm_campaign", p.get("utm_campaign")?.slice(0, 150) || "");
+    action(fd);
+  };
+
+  if (state.ok) {
+    return (
+      <div role="status" className="rounded-2xl border border-leaf-500 bg-green-50 p-5">
+        <p className="font-bold text-leaf-600">Berhasil terkirim</p>
+        <p className="mt-1 text-slate-700">{state.message}</p>
+        {state.waUrl && (
+          <a href={state.waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-4">
+            <WhatsAppIcon /> Lanjutkan chat di WhatsApp
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  const v = state.values || {};
+  const err = state.errors;
+  const errProps = (name: string) =>
+    err[name] ? { "aria-invalid": true as const, "aria-describedby": id(name + "-err") } : {};
+
+  return (
+    <form action={submit} noValidate className="space-y-4" aria-labelledby={title ? id("title") : undefined}>
+      {title && (
+        <h3 id={id("title")} className="text-lg font-extrabold text-brand-800">
+          {title}
+        </h3>
+      )}
+      <input type="hidden" name="kind" value={kind} />
+      <div aria-hidden="true" className="hidden">
+        <label htmlFor={id("website")}>Jangan diisi</label>
+        <input id={id("website")} name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      {state.message && !state.ok && (
+        <p role="alert" className="rounded-lg border border-accent-500 bg-red-50 p-3 text-sm text-accent-600">
+          {state.message}
+        </p>
+      )}
+
+      <div>
+        <label htmlFor={id("name")} className="field-label">Nama lengkap</label>
+        <input id={id("name")} name="name" className="field" autoComplete="name" required defaultValue={v.name} {...errProps("name")} />
+        {err.name && <p id={id("name-err")} className="field-error">{err.name}</p>}
+      </div>
+      <div>
+        <label htmlFor={id("whatsapp")} className="field-label">Nomor WhatsApp</label>
+        <input
+          id={id("whatsapp")}
+          name="whatsapp"
+          className="field"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="08xxxxxxxxxx"
+          required
+          defaultValue={v.whatsapp}
+          {...errProps("whatsapp")}
+        />
+        {err.whatsapp && <p id={id("whatsapp-err")} className="field-error">{err.whatsapp}</p>}
+      </div>
+      {kind === "minat" && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor={id("participants")} className="field-label">Jumlah peserta</label>
+            <input
+              id={id("participants")}
+              name="participants"
+              className="field"
+              type="number"
+              min={1}
+              max={100}
+              inputMode="numeric"
+              defaultValue={v.participants || "1"}
+              {...errProps("participants")}
+            />
+            {err.participants && <p id={id("participants-err")} className="field-error">{err.participants}</p>}
+          </div>
+          <div>
+            <label htmlFor={id("package_id")} className="field-label">Paket pilihan</label>
+            <select
+              id={id("package_id")}
+              name="package_id"
+              className="field"
+              defaultValue={v.package_id ?? defaultPackageId ?? ""}
+              {...errProps("package_id")}
+            >
+              <option value="">Belum menentukan</option>
+              {packages.map((p) => (
+                <option key={p.id} value={p.id}>{p.title}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+      <div>
+        <label htmlFor={id("message")} className="field-label">
+          {kind === "kontak" ? "Pesan" : "Pertanyaan"} <span className="font-normal text-slate-500">(opsional)</span>
+        </label>
+        <textarea id={id("message")} name="message" rows={3} className="field" maxLength={2000} defaultValue={v.message} {...errProps("message")} />
+        {err.message && <p id={id("message-err")} className="field-error">{err.message}</p>}
+      </div>
+      <div>
+        <div className="flex items-start gap-3">
+          <input
+            id={id("consent")}
+            name="consent"
+            type="checkbox"
+            className="mt-1 h-5 w-5 shrink-0 accent-brand-700"
+            required
+            {...errProps("consent")}
+          />
+          <label htmlFor={id("consent")} className="text-sm text-slate-700">
+            {consentText}{" "}
+            <Link href="/kebijakan-privasi" className="font-semibold text-brand-700 underline" target="_blank">
+              Baca kebijakan privasi
+            </Link>
+          </label>
+        </div>
+        {err.consent && <p id={id("consent-err")} className="field-error">{err.consent}</p>}
+      </div>
+      <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={pending || preview}>
+        {preview ? "Formulir nonaktif di pratinjau" : pending ? "Mengirim…" : kind === "kontak" ? "Kirim pesan" : "Kirim data minat"}
+      </button>
+    </form>
+  );
+}

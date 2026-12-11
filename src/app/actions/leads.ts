@@ -1,0 +1,78 @@
+"use server";
+
+import { repo } from "@/lib/data";
+import { leadSchema, zodErrors, type FieldErrors } from "@/lib/validation";
+import { packageWaMessage, waLink, generalWaMessage } from "@/lib/whatsapp";
+
+export interface LeadState {
+  ok: boolean;
+  message: string;
+  errors: FieldErrors;
+  waUrl?: string | null;
+  values?: Record<string, string>;
+}
+
+const recent = new Map<string, number[]>();
+function rateLimited(key: string): boolean {
+  const now = Date.now();
+  const list = (recent.get(key) || []).filter((t) => now - t < 10 * 60 * 1000);
+  list.push(now);
+  recent.set(key, list);
+  return list.length > 5;
+}
+
+export async function submitLead(_prev: LeadState, formData: FormData): Promise<LeadState> {
+  const raw = Object.fromEntries(
+    ["kind", "name", "whatsapp", "participants", "package_id", "message", "source_url", "utm_source", "utm_medium", "utm_campaign"].map(
+      (k) => [k, String(formData.get(k) ?? "")],
+    ),
+  );
+  // Honeypot anti-spam: kolom tersembunyi yang tidak diisi manusia.
+  if (String(formData.get("website") ?? "") !== "") {
+    return { ok: true, message: "Terima kasih, data Anda sudah kami terima.", errors: {} };
+  }
+  const parsed = leadSchema.safeParse({ ...raw, consent: formData.get("consent") === "on" });
+  if (!parsed.success) {
+    return { ok: false, message: "Periksa kembali isian yang ditandai.", errors: zodErrors(parsed.error), values: raw };
+  }
+  if (rateLimited(parsed.data.whatsapp)) {
+    return { ok: false, message: "Terlalu banyak pengiriman. Silakan coba lagi beberapa menit lagi.", errors: {}, values: raw };
+  }
+
+  const r = repo();
+  try {
+    const settings = await r.getSettings();
+    let packageTitle = "";
+    let waUrl: string | null = null;
+    const pkg = parsed.data.package_id ? await r.getPackageById(parsed.data.package_id) : null;
+    if (pkg && pkg.status === "published") {
+      packageTitle = pkg.title;
+      waUrl = waLink(settings, packageWaMessage(settings, pkg, { name: parsed.data.name, participants: parsed.data.participants }));
+    } else {
+      waUrl = waLink(settings, generalWaMessage(settings));
+    }
+    await r.createLead({
+      ...parsed.data,
+      package_id: pkg && pkg.status === "published" ? pkg.id : null,
+      package_title: packageTitle,
+      consent: true,
+    });
+    return {
+      ok: true,
+      message:
+        parsed.data.kind === "kontak"
+          ? "Terima kasih, pesan Anda sudah kami terima. Tim kami akan menghubungi Anda melalui WhatsApp."
+          : "Terima kasih, data minat Anda sudah kami terima. Tim kami akan menghubungi Anda melalui WhatsApp.",
+      errors: {},
+      waUrl,
+    };
+  } catch (e) {
+    console.error("submitLead", e);
+    return {
+      ok: false,
+      message: "Maaf, data belum berhasil dikirim karena gangguan sistem. Silakan coba lagi atau hubungi kami via WhatsApp.",
+      errors: {},
+      values: raw,
+    };
+  }
+}
