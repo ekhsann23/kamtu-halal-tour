@@ -11,6 +11,11 @@ const check = (name, cond, info = "") => {
 };
 const get = (p, opt = {}) => fetch(base + p, { redirect: "manual", ...opt });
 
+const st = await get("/api/status");
+let status = {};
+try { status = await st.json(); } catch {}
+check("Koneksi database (/api/status)", status.ok === true, `${JSON.stringify(status.checks || {})}\n    ${(status.hints || []).join("\n    ")}`);
+
 const home = await get("/");
 const html = await home.text();
 check("Beranda dapat dibuka (200)", home.status === 200, `status ${home.status}`);

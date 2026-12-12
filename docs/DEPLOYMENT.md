@@ -123,7 +123,7 @@ Klik **Deploy**. Build memakan ±2–4 menit. Status **Published** berarti berha
 ```bash
 npm run check-deploy -- https://kamtu-halal-tour.netlify.app
 ```
-Skrip ini hanya membaca (tidak mengubah data) dan memeriksa 18 hal: semua halaman terbuka, detail paket & Open Graph, `/admin` dan ekspor CSV terkunci, halaman login tidak diindeks Google, serta `NEXT_PUBLIC_SITE_URL` sesuai domain. Target: **18 lulus, 0 gagal**.
+Skrip ini hanya membaca (tidak mengubah data) dan memeriksa 19 hal, termasuk koneksi database lewat `/api/status`, semua halaman terbuka, detail paket & Open Graph, `/admin` dan ekspor CSV terkunci, halaman login tidak diindeks Google, serta `NEXT_PUBLIC_SITE_URL` sesuai domain. Target: **19 lulus, 0 gagal**.
 
 ### 3.2 Pemeriksaan manual
 1. Buka `https://<domain>/` → paket Brunei, UK, dan Jepang tampil (artinya data dari Supabase terbaca).
@@ -159,8 +159,13 @@ https://<domain>/paket/<slug>?utm_source=instagram&utm_medium=ads&utm_campaign=l
 
 ## Jika ada masalah
 
+**Langkah pertama untuk masalah apa pun:** buka `https://<domain>/api/status`. Halaman ini menampilkan mode data, host Supabase, jenis kunci (bukan isi kuncinya), hasil membaca tiap tabel, dan saran perbaikan. `"ok": true` berarti koneksi database beres.
+
+Log lengkap ada di Netlify → **Logs → Functions** (cari baris `[kamtu]` atau `Database:`).
+
 | Gejala | Penyebab paling mungkin | Solusi |
 |---|---|---|
+| Layar hitam "This page couldn't load … ERROR <angka>" (versi lama) atau "Maaf, terjadi gangguan" | Situs tidak bisa membaca database Supabase | Buka `/api/status` dan ikuti `hints`: jalankan `setup-lengkap.sql`, salin ulang URL/kunci dari proyek yang sama, atau *restore* proyek yang dijeda. Setelah mengubah variabel → deploy ulang |
 | Build Netlify gagal | Lihat log di **Deploys → (deploy yang gagal)** | Pastikan Node 22 (dari `netlify.toml`). Kirim potongan log errornya (tanpa kunci) ke developer |
 | Situs tampil, tapi admin menyimpan gagal dengan pesan "Mode penyimpanan lokal tidak dapat menyimpan data…" | Variabel Supabase belum diisi / salah ketik | Cek `NEXT_PUBLIC_SUPABASE_URL` & kunci → deploy ulang |
 | Login: "Login admin lokal belum dikonfigurasi…" | Variabel Supabase belum terbaca oleh build | Isi `NEXT_PUBLIC_SUPABASE_URL` + kunci di Netlify → deploy ulang |
