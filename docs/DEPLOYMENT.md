@@ -205,6 +205,26 @@ Tanpa kunci ini, bot pintar masih bisa memanggil database langsung, walau tetap 
 - **Header keamanan**: HSTS (paksa HTTPS), Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy, dan Permissions-Policy.
 - **`/api/status` dikunci**: publik hanya melihat `{"ok": true/false}`. Rincian hanya terlihat setelah login admin. Saat menyiapkan situs dan login admin belum bisa, isi variabel `STATUS_DEBUG=1` di Netlify → deploy. **Hapus lagi** setelah selesai.
 
+## Preview sebelum dipublikasikan (Netlify Deploy Preview)
+
+Perubahan besar dikirim ke **branch terpisah**, bukan langsung ke `main`, agar bisa ditinjau dulu.
+
+1. Buka tautan *compare* dari developer, misalnya
+   `https://github.com/ekhsann23/kamtu-halal-tour/compare/main...<nama-branch>`,
+   lalu klik **Create pull request**.
+2. Netlify otomatis membuat **Deploy Preview** (aktif bawaan untuk pull request). Tunggu 2–4 menit.
+   Tautannya muncul di pull request sebagai komentar/cek "netlify/… Deploy Preview ready", berbentuk
+   `https://deploy-preview-<nomor>--kamtu-halal-tour.netlify.app`. Bisa juga dilihat di Netlify → **Deploys**.
+3. Tinjau di ponsel dan desktop. Situs live **tidak berubah** selama pull request belum di-merge.
+4. Jika sudah sesuai, klik **Merge pull request** di GitHub. Netlify lalu men-deploy ke situs live.
+   Jika belum sesuai, beri komentar dan jangan di-merge.
+
+Penting saat meninjau preview:
+- Preview memakai **database Supabase yang sama** dengan situs live. Perubahan di admin preview dan formulir yang dikirim dari preview masuk ke data **asli**. Uji formulir dengan nama "UJI", lalu hapus/ubah statusnya.
+- Tautan WhatsApp di preview tetap memakai URL situs live (`NEXT_PUBLIC_SITE_URL`). Ini wajar.
+- Jika Turnstile aktif, tambahkan domain `deploy-preview-<nomor>--kamtu-halal-tour.netlify.app` (atau `netlify.app`) di widget Cloudflare. Tanpa itu, formulir di preview akan ditolak.
+- Jika Deploy Preview tidak muncul: Netlify → **Site configuration → Build & deploy → Continuous deployment → Deploy Previews** → pilih "Any pull request against your production branch".
+
 ---
 
 ## Jika ada masalah

@@ -229,7 +229,7 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
           <Section title="Itinerary" id="sec-itin">
             <label className="flex items-center gap-2 font-semibold">
               <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={p.itinerary_is_sample} onChange={(ev) => set("itinerary_is_sample", ev.target.checked)} />
-              Tandai sebagai contoh / belum final (menampilkan peringatan di halaman)
+              Itinerary masih contoh / belum final — disembunyikan dari publik (pengunjung diminta meminta itinerary via WhatsApp). Hapus centang setelah itinerary final.
             </label>
             <ItineraryEditor days={p.itinerary} onChange={(v) => set("itinerary", v)} errors={e} />
           </Section>

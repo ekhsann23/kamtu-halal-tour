@@ -106,3 +106,25 @@ Temuan yang diperbaiki selama pengujian:
   - Kunci formulir: tanpa kunci atau kunci salah → ditolak (401); kunci benar → diterima. Skema `private` tidak bisa dibaca publik.
 - **Turnstile**, dengan kunci uji resmi Cloudflare: server menolak kiriman tanpa token dengan pesan yang jelas. **Belum diuji:** widget asli dan verifikasi token sungguhan, karena domain Cloudflare diblokir di jaringan pengembangan. Perlu dicek setelah deploy (DEPLOYMENT.md langkah 5.2).
 - **Belum diuji di situs live:** semua perubahan ini, karena situs Netlify dan Supabase tidak bisa diakses dari lingkungan pengembangan.
+
+## Hasil tahap 3 — pengunjung iklan & kesiapan konten (12 Desember 2026, lingkungan pengembangan)
+
+- `npm run check`: typecheck + lint bersih, **unit test 24/24 lulus**. Tes baru `public-content` memastikan:
+  - tidak ada penanda `[PERLU DIKONFIRMASI]` di data paket/pengaturan yang dikirim ke publik;
+  - itinerary contoh disembunyikan dan itinerary final tetap tampil;
+  - artikel `[CONTOH]` & FAQ bertanda disembunyikan;
+  - pesan WA "minta itinerary" memuat nama paket + URL.
+- `npm run build` berhasil. **UAT otomatis 26/26 lulus, 0 error konsol** (build produksi, mode lokal, data awal bersih). Skenario baru:
+  - **C1 (iPhone 13):**
+    - ringkasan harga/tanggal/durasi terlihat di layar pertama tanpa tertutup bar WA;
+    - tidak ada penanda konfirmasi di 10 halaman publik;
+    - itinerary contoh Brunei tidak tampil, diganti kotak "sedang difinalkan" dengan WA berisi nama paket + URL;
+    - bar WA tetap membawa nama paket + URL;
+    - artikel contoh 404.
+  - **C2 (admin):** halaman Kesiapan konten mendaftar itinerary Brunei & artikel contoh; pratinjau admin = tampilan publik + daftar kekurangan.
+  - **P2** diperbarui: kartu paket pertama terlihat di layar pertama ponsel; filter dibuka lewat tombol.
+  - **A5** diperbarui ke alur nyata: hapus penanda + hapus centang "itinerary contoh" → itinerary tampil publik.
+- **Tidak dijalankan ulang:** uji RLS Supabase. Perubahan tahap ini tidak mengubah skema, migrasi, kebijakan RLS, atau cara menulis data.
+- **Belum diuji:**
+  - situs live, Deploy Preview Netlify, dan kedua situs referensi (domain-domainnya tidak dapat diakses dari jaringan pengembangan);
+  - mode Supabase penuh (login Supabase Auth & unggah Storage), sama seperti sebelumnya.

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { repo } from "@/lib/data";
-import { getPublishedPackages, getSettings } from "@/lib/data/cached";
+import { getPublicArticles, getPublicFaqs, getPublishedPackages, getSettings } from "@/lib/data/cached";
 import { PackageCard } from "@/components/site/PackageCard";
 import { Img } from "@/components/site/Img";
 import { WaButton } from "@/components/site/WaButton";
@@ -34,9 +34,9 @@ export default async function HomePage() {
   const [settings, packages, faqs, testimonials, articles, gallery] = await Promise.all([
     getSettings(),
     getPublishedPackages(),
-    r.listFaqs(),
+    getPublicFaqs(),
     r.listTestimonials(),
-    r.listArticles(),
+    getPublicArticles(),
     r.listGallery(),
   ]);
   const promoted = packages.filter((p) => p.is_promoted);

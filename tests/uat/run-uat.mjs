@@ -69,6 +69,9 @@ await scenario("P1", "Ponsel: beranda tampil, menu bisa dibuka, tanpa scroll hor
 await scenario("P2", "Ponsel: filter durasi & pencarian paket", async () => {
   const p = await mobile.newPage();
   await p.goto(BASE + "/paket");
+  const first = await p.getByTestId("package-card").first().boundingBox();
+  expect(first && first.y < p.viewportSize().height, "Kartu paket pertama tidak terlihat di layar pertama ponsel");
+  await p.getByRole("button", { name: /Filter destinasi/ }).click();
   await p.selectOption("#durasi", "panjang");
   await p.getByRole("button", { name: "Terapkan" }).click();
   await p.waitForURL(/durasi=panjang/);
@@ -256,6 +259,13 @@ await scenario("A5", "Itinerary: tambah hari & aktivitas, urutkan, hapus, simpan
   await newDay.getByLabel("Aktivitas 3", { exact: true }).fill("UAT dihapus");
   await newDay.getByRole("button", { name: "Hapus aktivitas 3" }).click();
   await p.getByRole("button", { name: `Pindahkan hari ${before + 1} ke atas` }).click(); // jadi hari ke-(before)
+  // Finalisasi: hapus penanda konfirmasi & centang "contoh" — itinerary contoh tidak tampil ke publik
+  for (let i = 1; i <= before + 1; i++) {
+    const inp = p.getByLabel(`Judul hari ${i}`, { exact: true });
+    const v = await inp.inputValue();
+    if (v.includes("[PERLU DIKONFIRMASI]")) await inp.fill(v.replace("[PERLU DIKONFIRMASI]", "").trim());
+  }
+  await p.getByLabel(/Itinerary masih contoh/).uncheck();
   // pratinjau sebelum simpan
   await p.getByRole("tab", { name: "Pratinjau" }).click();
   await p.getByText("Pratinjau — belum tersimpan").waitFor();
@@ -597,6 +607,59 @@ await scenario("B7", "Formulir konsultasi beranda + jadwal pilihan di detail →
   await a.close();
 });
 
+// ---------------- TAHAP 3: PENGUNJUNG IKLAN & KESIAPAN KONTEN ----------------
+const BRUNEI = "/paket/brunei-darussalam-edisi-lebaran-open-house-maret-2027";
+await scenario("C1", "Iklan ponsel: ringkasan harga di layar pertama, itinerary contoh disembunyikan, WA membawa nama paket", async () => {
+  const p = await mobile.newPage();
+  await p.goto(BASE + BRUNEI + "?utm_source=instagram&utm_medium=ads");
+  const quick = p.getByTestId("quick-summary");
+  const box = await quick.boundingBox();
+  const stickyBox = await p.getByTestId("sticky-cta").boundingBox();
+  const vh = stickyBox ? stickyBox.y : p.viewportSize().height; // area yang tidak tertutup bar WA tetap
+  expect(box && box.y + box.height <= vh, `Ringkasan harga tidak di layar pertama (y=${box?.y}, h=${box?.height}, layar=${vh})`);
+  expect(/\d/.test(await quick.textContent()), "Harga/tanggal tidak tampil di ringkasan");
+  await p.screenshot({ path: `${OUT}/ponsel-detail-layar-pertama.png` });
+  const body = await p.locator("body").innerText();
+  expect(!body.includes("[PERLU DIKONFIRMASI]") && !body.includes("[CONTOH]"), "Penanda konfirmasi tampil ke publik");
+  const pend = p.getByTestId("itinerary-pending");
+  expect(await pend.isVisible(), "Kotak itinerary sedang difinalkan tidak tampil");
+  expect(!body.includes("Keberangkatan & tiba di Bandar Seri Begawan"), "Itinerary contoh tampil ke publik");
+  const itinMsg = decodeURIComponent((await pend.getByRole("link").getAttribute("href")).split("text=")[1]);
+  expect(itinMsg.includes("Brunei Darussalam") && itinMsg.includes(BRUNEI) && /itinerary/i.test(itinMsg), "Pesan WA minta itinerary salah: " + itinMsg);
+  expect(await p.getByTestId("pending-topics").isVisible(), "Daftar info yang akan dikonfirmasi tidak tampil");
+  const sticky = p.getByTestId("sticky-cta");
+  expect(await sticky.isVisible(), "Bar WA tetap tidak terlihat");
+  const msg = decodeURIComponent((await sticky.getByRole("link").getAttribute("href")).split("text=")[1]);
+  expect(msg.includes("Brunei Darussalam") && msg.includes(BRUNEI), "Pesan WA bar tetap tanpa nama/URL paket: " + msg);
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow <= 1, `Halaman melebar ${overflow}px`);
+  await p.screenshot({ path: `${OUT}/ponsel-detail-brunei.png`, fullPage: true });
+  for (const path of ["/", "/paket", "/jadwal", "/tentang", "/ketentuan", "/faq", "/artikel", "/kontak", "/paket/united-kingdom-brunei-edisi-lebaran-maret-2027"]) {
+    await p.goto(BASE + path);
+    const t = await p.locator("body").innerText();
+    expect(!t.includes("[PERLU DIKONFIRMASI]") && !t.includes("[CONTOH]"), `Penanda konfirmasi tampil di ${path}`);
+  }
+  const r = await p.goto(BASE + "/artikel/contoh-checklist-persiapan-perjalanan-luar-negeri");
+  expect(r.status() === 404, "Artikel contoh masih bisa dibuka publik: " + r.status());
+  await p.close();
+});
+
+await scenario("C2", "Admin: halaman Kesiapan konten & pratinjau menampilkan data yang perlu dilengkapi", async () => {
+  const p = await admin.newPage();
+  await p.goto(BASE + "/admin/kesiapan");
+  const list = p.getByTestId("gap-list");
+  await list.waitFor();
+  const t = await list.innerText();
+  expect(t.includes("Itinerary final") && t.includes("Brunei"), "Itinerary contoh Brunei tidak terdaftar: " + t.slice(0, 300));
+  expect(t.includes("Artikel") || t.includes("[CONTOH]"), "Artikel contoh tidak terdaftar");
+  await p.screenshot({ path: `${OUT}/admin-kesiapan.png`, fullPage: true });
+  await p.goto(BASE + "/admin/paket");
+  await p.getByTestId("admin-package-row").filter({ hasText: "Brunei Darussalam — Edisi" }).getByRole("link", { name: /Pratinjau/ }).first().click();
+  await p.getByTestId("gap-list").waitFor();
+  expect(await p.getByTestId("itinerary-pending").isVisible(), "Pratinjau tidak sama dengan tampilan publik");
+  await p.close();
+});
+
 await scenario("A9", "Logout menutup akses admin", async () => {
   const p = await admin.newPage();
   await p.goto(BASE + "/admin");
@@ -609,7 +672,8 @@ await scenario("A9", "Logout menutup akses admin", async () => {
 
 await browser.close();
 
-const relevantErrors = consoleErrors.filter((e) => !e.includes("favicon"));
+// 404 artikel contoh memang diuji (C1), jadi bukan error.
+const relevantErrors = consoleErrors.filter((e) => !e.includes("favicon") && !e.includes("/artikel/contoh-checklist"));
 const passed = results.filter((r) => r.status === "LULUS").length;
 const report = [
   `# Hasil UAT otomatis — ${new Date().toISOString()}`,

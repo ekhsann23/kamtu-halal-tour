@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/admin", label: "Dasbor" },
+  { href: "/admin/kesiapan", label: "Kesiapan konten" },
   { href: "/admin/paket", label: "Paket" },
   { href: "/admin/jadwal", label: "Jadwal" },
   { href: "/admin/minat", label: "Data minat" },

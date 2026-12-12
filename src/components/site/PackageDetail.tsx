@@ -15,6 +15,8 @@ interface Props {
   pkg: TourPackage;
   settings: SiteSettings;
   allPackages: { id: string; title: string }[];
+  /** Topik info yang belum dikonfirmasi admin (ditampilkan sebagai "akan diinformasikan"). */
+  pendingTopics?: string[];
   preview?: boolean;
 }
 
@@ -30,12 +32,15 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
+export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], preview }: Props) {
   const days = packageDuration(pkg);
   const upcoming = upcomingDepartures(pkg);
   const next = nextDeparture(pkg);
   const wa = waLink(settings, packageWaMessage(settings, pkg, { departure: upcoming.length === 1 ? next : null }));
   const headline = effectivePrice(pkg, next);
+  const itinWa = waLink(settings, packageWaMessage(settings, pkg, { ask: "Mohon dikirimkan itinerary lengkap dan rincian fasilitasnya. Terima kasih." }));
+  const itinPending = pkg.itinerary.length === 0 && pkg.itinerary_is_sample;
+  const priceText = headline.price != null ? formatIDR(headline.price) : null;
   const muslim = [
     { label: "Waktu salat", value: pkg.prayer_info },
     { label: "Makanan halal", value: pkg.halal_food_info },
@@ -54,7 +59,7 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
   ];
   const toc = [
     { id: "jadwal", label: "Jadwal & harga" },
-    pkg.itinerary.length > 0 && { id: "itinerary", label: "Itinerary" },
+    (pkg.itinerary.length > 0 || itinPending) && { id: "itinerary", label: "Itinerary" },
     { id: "fasilitas", label: "Fasilitas" },
     { id: "info", label: "Info perjalanan" },
     { id: "daftar", label: "Daftar minat" },
@@ -68,30 +73,67 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
           <Img src={pkg.cover_image} alt="" sizes="100vw" priority />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-900 via-brand-900/70 to-brand-800/30" />
-        <div className="container-page py-10 md:py-16">
-          <nav aria-label="Breadcrumb" className="text-sm text-brand-100">
+        <div className="container-page pb-10 pt-5 md:py-16">
+          <nav aria-label="Breadcrumb" className="hidden text-sm text-brand-100 md:block">
             <ol className="flex flex-wrap gap-1">
               <li><Link href="/" className="hover:underline">Beranda</Link> /</li>
               <li><Link href="/paket" className="hover:underline">Paket</Link> /</li>
               <li aria-current="page" className="font-semibold text-white">{pkg.title}</li>
             </ol>
           </nav>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 md:mt-4">
             {pkg.edition_label && <span className="rounded-full bg-sun-400 px-3 py-1 text-sm font-bold text-ink">{pkg.edition_label}</span>}
             {pkg.trip_type && <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">{pkg.trip_type}</span>}
           </div>
-          <h1 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight md:text-5xl">{pkg.title}</h1>
-          {pkg.summary && <p className="mt-3 max-w-2xl text-lg text-brand-50">{pkg.summary}</p>}
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-brand-50">
+          <h1 className="mt-3 max-w-3xl text-2xl font-extrabold leading-tight sm:text-3xl md:text-5xl">{pkg.title}</h1>
+          {pkg.summary && <p className="mt-2 max-w-2xl text-brand-50 md:mt-3 md:text-lg">{pkg.summary}</p>}
+          <ul className="mt-5 hidden flex-wrap gap-x-6 gap-y-2 text-brand-50 md:flex">
             <li className="flex items-center gap-2"><CalendarIcon /> {formatDateRange(pkg.start_date, pkg.end_date)}</li>
             {days && <li className="flex items-center gap-2"><ClockIcon /> {days} hari</li>}
             {pkg.airline && <li className="flex items-center gap-2"><PlaneIcon /> {pkg.airline}</li>}
           </ul>
           {pkg.cities.length > 0 && (
-            <p className="mt-3 flex items-start gap-2 text-brand-100">
+            <p className="mt-3 flex items-start gap-2 text-sm text-brand-100 md:text-base">
               <PinIcon className="mt-0.5 h-5 w-5 shrink-0" />
               <span>{pkg.cities.join(" • ")}</span>
             </p>
+          )}
+        </div>
+      </section>
+
+      {/* Ringkasan cepat (ponsel): harga & tombol langsung terlihat tanpa menggulir */}
+      <section aria-label="Ringkasan paket" className="container-page -mt-6 md:hidden">
+        <div className="card relative p-4 shadow-lg" data-testid="quick-summary">
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            <div className="col-span-2">
+              <dt className="text-slate-500">Harga mulai dari</dt>
+              <dd className="text-2xl font-extrabold text-accent-600">{priceText ?? <span className="text-lg text-ink">Hubungi kami</span>}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Berangkat</dt>
+              <dd className="font-bold text-ink">{next ? departureLabel(next) : formatDateRange(pkg.start_date, pkg.end_date)}</dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Durasi</dt>
+              <dd className="font-bold text-ink">{days ? `${days} hari` : "—"}</dd>
+            </div>
+            {pkg.airline && (
+              <div className="col-span-2">
+                <dt className="sr-only">Maskapai</dt>
+                <dd className="flex items-center gap-2 text-slate-700"><PlaneIcon className="h-4 w-4 text-brand-600" /> {pkg.airline}</dd>
+              </div>
+            )}
+          </dl>
+          {upcoming.length > 1 && <a href="#jadwal" className="mt-2 inline-block text-sm font-semibold text-brand-700 underline">{upcoming.length} pilihan jadwal</a>}
+          {!preview && (
+            wa ? (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <WaButton href={wa} label="Tanya via WA" className="btn btn-wa btn-sm w-full" />
+                <a href="#daftar" className="btn btn-outline btn-sm w-full">Daftar minat</a>
+              </div>
+            ) : (
+              <a href="#daftar" className="btn btn-primary btn-sm mt-3 w-full">Daftar minat paket ini</a>
+            )
           )}
         </div>
       </section>
@@ -168,32 +210,56 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
             </section>
           )}
 
-          {pkg.itinerary.length > 0 && (
+          {itinPending && (
             <section id="itinerary" aria-labelledby="h-itin" className="scroll-mt-24">
               <h2 id="h-itin" className="text-2xl font-extrabold text-brand-800">Itinerary</h2>
-              {pkg.itinerary_is_sample && (
-                <p className="mt-3 rounded-lg border border-sun-400 bg-amber-50 p-3 text-sm text-amber-900">
-                  <strong>Contoh itinerary.</strong> Urutan kegiatan di bawah masih berupa kerangka dan belum final. Hubungi kami untuk jadwal terbaru.
-                </p>
-              )}
-              <ol className="mt-5 space-y-4">
+              <div className="card mt-4 p-5" data-testid="itinerary-pending">
+                <p className="font-bold text-ink">Itinerary lengkap sedang difinalkan.</p>
+                <p className="mt-1 text-slate-700">Urutan kegiatan per hari akan dikirim oleh tim kami. Minta versi terbaru lewat WhatsApp atau formulir minat.</p>
+                {pkg.cities.length > 0 && (
+                  <>
+                    <p className="mt-4 text-sm font-semibold text-slate-600">Kota/destinasi dalam paket ini:</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {pkg.cities.map((c) => <li key={c} className="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-800">{c}</li>)}
+                    </ul>
+                  </>
+                )}
+                {!preview && (
+                  <div className="mt-4">
+                    <WaButton href={itinWa} label="Minta itinerary via WhatsApp" className="btn btn-wa btn-sm" fallbackHref="#daftar" fallbackLabel="Minta lewat formulir" />
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {pkg.itinerary.length > 0 && !itinPending && (
+            <section id="itinerary" aria-labelledby="h-itin" className="scroll-mt-24">
+              <h2 id="h-itin" className="text-2xl font-extrabold text-brand-800">Itinerary {pkg.itinerary.length} hari</h2>
+              <p className="mt-1 text-sm text-slate-600">Ketuk tiap hari untuk melihat kegiatannya.</p>
+              <ol className="mt-4 space-y-3">
                 {pkg.itinerary.map((day, i) => (
-                  <li key={day.id} className="card p-5">
-                    <h3 className="flex flex-wrap items-baseline gap-x-3 text-lg font-bold">
-                      <span className="rounded-full bg-brand-700 px-3 py-0.5 text-sm text-white">Hari {i + 1}</span>
-                      {day.date_label && <span className="text-sm font-semibold text-slate-500">{day.date_label}</span>}
-                      <span className="w-full pt-2 sm:w-auto sm:pt-0"><Marked text={day.title} /></span>
-                    </h3>
-                    {day.activities.length > 0 && (
-                      <ul className="mt-3 space-y-2">
-                        {day.activities.map((a) => (
-                          <li key={a.id} className="flex gap-3 text-slate-700">
-                            <span className={`${a.time ? "w-14" : "w-3"} shrink-0 text-sm font-semibold text-brand-600`}>{a.time || "•"}</span>
-                            <span><Marked text={a.text} /></span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                  <li key={day.id}>
+                    <details className="card group p-0" open={i === 0}>
+                      <summary className="flex cursor-pointer list-none items-start gap-3 p-4">
+                        <span className="mt-0.5 shrink-0 rounded-full bg-brand-700 px-3 py-0.5 text-sm font-bold text-white">Hari {i + 1}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-bold text-ink">{day.title}</span>
+                          {day.date_label && <span className="block text-sm text-slate-500">{day.date_label}</span>}
+                        </span>
+                        <span aria-hidden="true" className="text-2xl leading-none text-brand-600 transition group-open:rotate-45">+</span>
+                      </summary>
+                      {day.activities.length > 0 && (
+                        <ul className="space-y-2 border-t border-slate-100 px-4 pb-4 pt-3">
+                          {day.activities.map((a) => (
+                            <li key={a.id} className="flex gap-3 text-slate-700">
+                              <span className={`${a.time ? "w-14" : "w-3"} shrink-0 text-sm font-semibold text-brand-600`}>{a.time || "•"}</span>
+                              <span>{a.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </details>
                   </li>
                 ))}
               </ol>
@@ -239,9 +305,20 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
 
           <section id="info" aria-labelledby="h-info" className="scroll-mt-24">
             <h2 id="h-info" className="text-2xl font-extrabold text-brand-800">Informasi perjalanan</h2>
-            <dl className="card mt-4 px-5">
-              {practical.map((p) => <InfoRow key={p.label} {...p} />)}
-            </dl>
+            {practical.some((p) => p.value) && (
+              <dl className="card mt-4 px-5">
+                {practical.map((p) => <InfoRow key={p.label} {...p} />)}
+              </dl>
+            )}
+            {pendingTopics.length > 0 && (
+              <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-slate-700" data-testid="pending-topics">
+                <p className="font-semibold text-brand-800">Akan diinformasikan oleh tim kami:</p>
+                <p className="mt-1">{pendingTopics.join(" · ")}</p>
+              </div>
+            )}
+            {!practical.some((p) => p.value) && pendingTopics.length === 0 && (
+              <p className="card mt-4 p-5 text-slate-600">Tanyakan rincian penerbangan, hotel, dan dokumen kepada tim kami.</p>
+            )}
             {pkg.terms && (
               <div className="mt-4 text-sm text-slate-700">
                 <h3 className="font-bold">Syarat & ketentuan</h3>
@@ -313,8 +390,14 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
       </div>
 
       {/* Tombol tetap di ponsel */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur md:hidden">
-        <WaButton href={wa} label="Tanya Paket Ini via WhatsApp" className="btn btn-wa w-full" fallbackHref="#daftar" fallbackLabel="Isi formulir minat" />
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-slate-200 bg-white/95 p-3 backdrop-blur md:hidden" data-testid="sticky-cta">
+        {priceText && (
+          <p className="shrink-0 leading-tight">
+            <span className="block text-xs text-slate-500">Mulai</span>
+            <span className="font-extrabold text-accent-600">{priceText}</span>
+          </p>
+        )}
+        <WaButton href={wa} label="Tanya Paket Ini via WhatsApp" className="btn btn-wa min-w-0 flex-1" fallbackHref="#daftar" fallbackLabel="Isi formulir minat" />
       </div>
     </div>
   );

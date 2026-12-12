@@ -25,7 +25,7 @@ export function generalWaMessage(settings: SiteSettings): string {
 export function packageWaMessage(
   settings: SiteSettings,
   pkg: Pick<TourPackage, "title" | "slug" | "start_date" | "end_date">,
-  extra?: { name?: string; participants?: number | null; departure?: { start_date: string; end_date: string } | null; departureLabel?: string },
+  extra?: { name?: string; participants?: number | null; departure?: { start_date: string; end_date: string } | null; departureLabel?: string; ask?: string },
 ): string {
   const url = `${siteConfig.url}/paket/${pkg.slug}`;
   const when = extra?.departureLabel
@@ -40,7 +40,7 @@ export function packageWaMessage(
   ];
   if (extra?.name) lines.push(`Nama: ${extra.name}`);
   if (extra?.participants) lines.push(`Jumlah peserta: ${extra.participants} orang`);
-  lines.push(`Link paket: ${url}`, "", "Mohon info lebih lanjut. Terima kasih.");
+  lines.push(`Link paket: ${url}`, "", extra?.ask || "Mohon info lebih lanjut. Terima kasih.");
   return lines.join("\n");
 }
 
