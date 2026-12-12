@@ -1,4 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
 import { getDataMode, isServerlessHost, siteConfig, supabasePublicKey } from "@/config/site";
 
 export const dynamic = "force-dynamic";
@@ -23,21 +22,39 @@ export async function GET() {
       : "Mode lokal (data di data/local-db.json).");
   } else {
     if (keyType.startsWith("SECRET")) hints.push("Kunci yang dipakai adalah secret key. Ganti dengan publishable/anon key, lalu deploy ulang.");
-    try {
-      const c = createClient(url, key, { auth: { persistSession: false } });
-      const tables = ["site_settings", "packages", "faqs", "gallery_items"] as const;
-      for (const t of tables) {
-        const r = await c.from(t).select("*", { count: "exact", head: true });
-        checks[t] = r.error ? `GAGAL: ${r.error.message || r.error.code || "tidak diketahui"}` : `ok (${r.count ?? 0} baris terlihat publik)`;
+    const tables = ["site_settings", "packages", "faqs", "gallery_items"] as const;
+    for (const t of tables) {
+      // GET biasa (bukan HEAD) agar status HTTP & pesan error Supabase ikut terbaca.
+      try {
+        const r = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/${t}?select=*&limit=1`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        });
+        const body = await r.text();
+        if (r.ok) {
+          const rows = (() => { try { return (JSON.parse(body) as unknown[]).length; } catch { return 0; } })();
+          checks[t] = rows > 0 ? "ok (ada data)" : "ok (0 baris terlihat publik)";
+        } else {
+          let msg = body.slice(0, 300);
+          try {
+            const j = JSON.parse(body) as { code?: string; message?: string; hint?: string; error?: string };
+            msg = [j.code, j.message || j.error, j.hint].filter(Boolean).join(" — ");
+          } catch {}
+          checks[t] = `GAGAL: HTTP ${r.status}${msg ? ` — ${msg}` : ""}`;
+        }
+      } catch (e) {
+        const err = e as Error & { cause?: { code?: string; message?: string } };
+        checks[t] = `GAGAL: ${err.name === "TimeoutError" ? "timeout" : err.message}${err.cause?.code ? ` (${err.cause.code})` : ""}`;
       }
-    } catch (e) {
-      checks.koneksi = `GAGAL: ${(e as Error).message}`;
     }
     const all = Object.values(checks).join(" ");
-    if (/does not exist|schema cache|Could not find the table/i.test(all)) hints.push("Tabel belum ada: jalankan supabase/setup-lengkap.sql di Supabase SQL Editor.");
-    if (/Invalid API key|JWT|apikey|401|No API key/i.test(all)) hints.push("Kunci Supabase salah/tidak cocok dengan proyek: salin ulang publishable key dari proyek yang sama, lalu deploy ulang.");
-    if (/fetch failed|ENOTFOUND|getaddrinfo|ECONNREFUSED|timeout/i.test(all)) hints.push("Supabase tidak dapat dihubungi: cek NEXT_PUBLIC_SUPABASE_URL (https://xxxx.supabase.co) dan pastikan proyek tidak sedang dijeda.");
-    if (checks.packages?.startsWith("ok (0")) hints.push("Tidak ada paket terbit: data awal mungkin belum dimasukkan (bagian akhir setup-lengkap.sql).");
+    if (/does not exist|schema cache|Could not find the table|PGRST205|42P01/i.test(all)) hints.push("Tabel belum ada: jalankan supabase/setup-lengkap.sql di Supabase SQL Editor.");
+    if (/Invalid API key|JWT|apikey|HTTP 401|No API key|unregistered/i.test(all)) hints.push("Kunci Supabase salah/tidak cocok dengan proyek: salin ulang publishable key dari proyek yang sama, lalu deploy ulang.");
+    if (/HTTP 403/i.test(all)) hints.push("Akses ditolak (403): pastikan setup-lengkap.sql dijalankan sampai selesai (bagian GRANT & kebijakan RLS) dan kunci yang dipakai adalah publishable/anon.");
+    if (/HTTP 5\d\d|paused|ENOTFOUND/i.test(all)) hints.push("Proyek Supabase mungkin sedang dijeda, masih dibuat, atau URL salah: buka dashboard Supabase dan pastikan proyek aktif (Restore project bila dijeda).");
+    if (/fetch failed|ECONNREFUSED|timeout/i.test(all)) hints.push("Supabase tidak dapat dihubungi: cek NEXT_PUBLIC_SUPABASE_URL (https://xxxx.supabase.co) dan pastikan proyek tidak sedang dijeda.");
+    if (checks.packages === "ok (0 baris terlihat publik)") hints.push("Tidak ada paket terbit: data awal mungkin belum dimasukkan (bagian akhir setup-lengkap.sql).");
   }
   const ok = mode === "supabase" ? Object.values(checks).every((v) => v.startsWith("ok")) : !isServerlessHost();
   return Response.json(
