@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { repo } from "@/lib/data";
+import { GalleryGrid } from "@/components/site/GalleryGrid";
+
+export const metadata: Metadata = {
+  title: "Galeri Destinasi",
+  description: "Galeri destinasi open trip Kamtu Halal Tour.",
+  alternates: { canonical: "/galeri" },
+};
+
+export default async function GalleryPage() {
+  const items = (await repo().listGallery()).filter((g) => g.is_published);
+  return (
+    <div className="container-page py-10">
+      <h1 className="text-3xl font-extrabold text-brand-800 md:text-4xl">Galeri destinasi</h1>
+      {items.length ? <div className="mt-6"><GalleryGrid items={items} /></div> : <p className="card mt-6 p-6 text-slate-600">Galeri segera diperbarui.</p>}
+    </div>
+  );
+}

@@ -13,11 +13,19 @@ export function Footer({ settings }: { settings: SiteSettings }) {
   ].filter(Boolean) as { href: string; label: string; icon: React.ReactNode }[];
 
   return (
-    <footer className="mt-16 bg-brand-900 text-brand-50">
-      <div className="container-page grid gap-8 py-12 md:grid-cols-3">
+    <footer className="mt-16 bg-brand-900 pb-20 text-brand-50 md:pb-0">
+      <div className="container-page grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-xl font-extrabold text-white">{settings.brand_name}</p>
           {settings.tagline && <p className="mt-2 text-brand-100">{settings.tagline}</p>}
+          {/* Nama badan usaha & izin hanya tampil bila diisi admin — tidak ada klaim legalitas otomatis. */}
+          {(settings.company_legal_name || settings.company_license) && (
+            <dl className="mt-4 space-y-1 text-sm text-brand-100">
+              {settings.company_legal_name && (<div><dt className="sr-only">Nama perusahaan</dt><dd>{settings.company_legal_name}</dd></div>)}
+              {settings.company_license && (<div><dt className="inline">Izin usaha: </dt><dd className="inline">{settings.company_license}</dd></div>)}
+            </dl>
+          )}
+          <Link href="/tentang" className="mt-4 inline-block font-semibold text-sun-300 underline underline-offset-4 hover:text-white">Tentang kami →</Link>
         </div>
         <div>
           <h2 className="font-bold text-white">Kontak</h2>
@@ -56,10 +64,20 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           )}
         </div>
         <div>
-          <h2 className="font-bold text-white">Tautan</h2>
+          <h2 className="font-bold text-white">Perjalanan</h2>
           <ul className="mt-3 space-y-2 text-brand-100">
             <li><Link href="/paket" className="hover:text-white">Semua paket</Link></li>
+            <li><Link href="/jadwal" className="hover:text-white">Jadwal keberangkatan</Link></li>
+            <li><Link href="/galeri" className="hover:text-white">Galeri destinasi</Link></li>
             <li><Link href="/artikel" className="hover:text-white">Panduan perjalanan</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="font-bold text-white">Informasi</h2>
+          <ul className="mt-3 space-y-2 text-brand-100">
+            <li><Link href="/tentang" className="hover:text-white">Tentang & layanan halal</Link></li>
+            <li><Link href="/ketentuan" className="hover:text-white">Pembayaran & pembatalan</Link></li>
+            <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
             <li><Link href="/kontak" className="hover:text-white">Kontak</Link></li>
             <li><Link href="/kebijakan-privasi" className="hover:text-white">Kebijakan privasi</Link></li>
           </ul>

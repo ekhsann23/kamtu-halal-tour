@@ -3,7 +3,7 @@
  * Jalankan: npm run db:seed-sql
  */
 import { writeFileSync } from "node:fs";
-import { seedArticles, seedFaqs, seedPackages, seedSettings, seedTestimonials } from "../src/data/seed";
+import { seedArticles, seedFaqs, seedGallery, seedPackages, seedSettings, seedTestimonials } from "../src/data/seed";
 
 const q = (v: unknown): string => {
   if (v === null || v === undefined) return "null";
@@ -29,12 +29,13 @@ function insert(table: string, rows: object[], jsonCols: string[] = []) {
 }
 
 const sql = [
-  "-- Dibuat otomatis oleh scripts/generate-seed-sql.ts. Data CONTOH/awal dari poster — tinjau sebelum dipakai.",
+  "-- Jalankan SETELAH semua file di supabase/migrations.\n-- Dibuat otomatis oleh scripts/generate-seed-sql.ts. Data CONTOH/awal dari poster — tinjau sebelum dipakai.",
   `insert into public.site_settings (id, data) values (1, ${q(seedSettings)}) on conflict (id) do nothing;`,
-  insert("packages", seedPackages, ["gallery", "price_tiers", "itinerary"]),
+  insert("packages", seedPackages, ["gallery", "price_tiers", "itinerary", "departures"]),
   insert("articles", seedArticles),
   insert("faqs", seedFaqs),
   insert("testimonials", seedTestimonials),
+  insert("gallery_items", seedGallery),
   "",
 ].join("\n\n");
 

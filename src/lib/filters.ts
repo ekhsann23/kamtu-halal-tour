@@ -41,9 +41,13 @@ export function applyFilters(list: TourPackage[], f: PackageFilters): TourPackag
     if (f.destinasi && !p.destinations.includes(f.destinasi)) return false;
     if (f.jenis && p.trip_type !== f.jenis) return false;
     if (f.bulan) {
-      if (!p.start_date) return false;
-      const end = p.end_date || p.start_date;
-      if (!(p.start_date.slice(0, 7) <= f.bulan && end.slice(0, 7) >= f.bulan)) return false;
+      // Cocok bila salah satu jadwal keberangkatan berlangsung pada bulan tsb.
+      const ranges = p.departures?.length
+        ? p.departures.map((d) => [d.start_date, d.end_date || d.start_date])
+        : p.start_date
+          ? [[p.start_date, p.end_date || p.start_date]]
+          : [];
+      if (!ranges.some(([a, b]) => a.slice(0, 7) <= f.bulan && b.slice(0, 7) >= f.bulan)) return false;
     }
     if (f.durasi) {
       const d = p.duration_days ?? daysBetweenInclusive(p.start_date, p.end_date);
@@ -59,6 +63,10 @@ export function filterOptions(list: TourPackage[]) {
   return {
     destinations: uniq(list.flatMap((p) => p.destinations)),
     types: uniq(list.map((p) => p.trip_type)),
-    months: uniq(list.flatMap((p) => (p.start_date ? [p.start_date.slice(0, 7)] : []))),
+    months: uniq(
+      list.flatMap((p) =>
+        p.departures?.length ? p.departures.map((d) => d.start_date.slice(0, 7)) : p.start_date ? [p.start_date.slice(0, 7)] : [],
+      ),
+    ),
   };
 }

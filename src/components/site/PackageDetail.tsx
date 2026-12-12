@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { SiteSettings, TourPackage } from "@/lib/types";
 import { formatDateRange, formatIDR, formatJuta } from "@/lib/format";
-import { packageWaMessage, waLink } from "@/lib/whatsapp";
+import { packageWaLink, packageWaMessage, waLink } from "@/lib/whatsapp";
+import { departureDays, departureLabel, effectivePrice, nextDeparture, upcomingDepartures } from "@/lib/departures";
+import { DepartureStatus } from "./DepartureStatus";
 import { Img } from "./Img";
 import { Marked, MultiLine } from "./Marked";
 import { WaButton } from "./WaButton";
@@ -30,7 +32,10 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
   const days = packageDuration(pkg);
-  const wa = waLink(settings, packageWaMessage(settings, pkg));
+  const upcoming = upcomingDepartures(pkg);
+  const next = nextDeparture(pkg);
+  const wa = waLink(settings, packageWaMessage(settings, pkg, { departure: upcoming.length === 1 ? next : null }));
+  const headline = effectivePrice(pkg, next);
   const muslim = [
     { label: "Waktu salat", value: pkg.prayer_info },
     { label: "Makanan halal", value: pkg.halal_food_info },
@@ -48,6 +53,7 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
     { label: "Ketentuan pembayaran", value: pkg.payment_terms },
   ];
   const toc = [
+    { id: "jadwal", label: "Jadwal & harga" },
     pkg.itinerary.length > 0 && { id: "itinerary", label: "Itinerary" },
     { id: "fasilitas", label: "Fasilitas" },
     { id: "info", label: "Info perjalanan" },
@@ -101,6 +107,46 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
               ))}
             </nav>
           )}
+
+          <section id="jadwal" aria-labelledby="h-jadwal" className="scroll-mt-24">
+            <h2 id="h-jadwal" className="text-2xl font-extrabold text-brand-800">Jadwal & harga</h2>
+            {upcoming.length ? (
+              <ul className="mt-4 space-y-3">
+                {upcoming.map((d) => {
+                  const pr = effectivePrice(pkg, d);
+                  const days = departureDays(d);
+                  const dWa = packageWaLink(settings, pkg, d);
+                  return (
+                    <li key={d.id} className="card flex flex-wrap items-center gap-x-6 gap-y-3 p-4" data-testid="detail-departure">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-extrabold text-ink">{departureLabel(d)}</p>
+                        <p className="text-sm text-slate-600">{[days ? `${days} hari` : "", d.seats_note && d.status_verified ? d.seats_note : "", d.note].filter(Boolean).join(" · ")}</p>
+                        <div className="mt-2"><DepartureStatus dep={d} /></div>
+                      </div>
+                      <div className="text-right">
+                        {pr.price != null ? (
+                          <>
+                            {pr.original != null && pr.original > pr.price && <p className="text-sm text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(pr.original)}</p>}
+                            <p className="text-xl font-extrabold text-accent-600">{formatIDR(pr.price)}</p>
+                          </>
+                        ) : <p className="font-bold">Hubungi kami</p>}
+                      </div>
+                      {!preview && (dWa ? (
+                        <a href={dWa} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-sm w-full sm:w-auto" aria-label={`Tanya jadwal ${departureLabel(d)} via WhatsApp (tab baru)`}>
+                          Tanya jadwal ini
+                        </a>
+                      ) : (
+                        <a href="#daftar" className="btn btn-outline btn-sm w-full sm:w-auto">Daftar minat</a>
+                      ))}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="card mt-4 p-5 text-slate-600">Jadwal keberangkatan berikutnya belum dibuka. Daftar minat atau hubungi kami untuk info jadwal terbaru.</p>
+            )}
+            {settings.price_disclaimer && <p className="mt-3 text-sm text-slate-500">{settings.price_disclaimer}</p>}
+          </section>
 
           {pkg.description && (
             <section aria-labelledby="h-desc">
@@ -209,13 +255,13 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
         <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start" aria-label="Harga dan pendaftaran">
           <div className="card p-5">
             <p className="text-sm text-slate-600">Harga mulai dari</p>
-            {pkg.price_from != null ? (
+            {headline.price != null ? (
               <>
-                {pkg.price_original != null && pkg.price_original > pkg.price_from && (
-                  <p className="text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(pkg.price_original)}</p>
+                {headline.original != null && headline.original > headline.price && (
+                  <p className="text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(headline.original)}</p>
                 )}
-                <p className="text-3xl font-extrabold text-accent-600">{formatIDR(pkg.price_from)}</p>
-                <p className="sr-only">atau sekitar {formatJuta(pkg.price_from)}</p>
+                <p className="text-3xl font-extrabold text-accent-600">{formatIDR(headline.price)}</p>
+                <p className="sr-only">atau sekitar {formatJuta(headline.price)}</p>
               </>
             ) : (
               <p className="text-lg font-bold">Hubungi kami</p>
@@ -249,9 +295,19 @@ export function PackageDetail({ pkg, settings, allPackages, preview }: Props) {
               title="Daftar minat paket ini"
               packages={allPackages}
               defaultPackageId={pkg.id}
+              departures={upcoming.map(departureLabel)}
               consentText={settings.consent_text}
               preview={preview}
             />
+          </div>
+
+          <div className="rounded-2xl bg-brand-50 p-5 text-sm text-slate-700">
+            <p className="font-bold text-brand-800">Sebelum mendaftar</p>
+            <ul className="mt-2 space-y-1">
+              <li><Link href="/ketentuan" className="font-semibold text-brand-700 underline">Ketentuan pembayaran & pembatalan</Link></li>
+              <li><Link href="/tentang" className="font-semibold text-brand-700 underline">Tentang {settings.brand_name} & layanan halal</Link></li>
+              <li><Link href="/faq" className="font-semibold text-brand-700 underline">Pertanyaan umum (FAQ)</Link></li>
+            </ul>
           </div>
         </aside>
       </div>

@@ -6,10 +6,12 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/admin", label: "Dasbor" },
   { href: "/admin/paket", label: "Paket" },
+  { href: "/admin/jadwal", label: "Jadwal" },
   { href: "/admin/minat", label: "Data minat" },
   { href: "/admin/artikel", label: "Artikel" },
   { href: "/admin/faq", label: "FAQ" },
   { href: "/admin/testimoni", label: "Testimoni" },
+  { href: "/admin/galeri", label: "Galeri" },
   { href: "/admin/pengaturan", label: "Pengaturan & kontak" },
 ];
 

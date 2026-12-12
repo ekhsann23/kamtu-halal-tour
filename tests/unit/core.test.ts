@@ -75,3 +75,86 @@ test("sesi admin lokal: hash & token bertanda tangan", () => {
   process.env.SESSION_SECRET = "y".repeat(40);
   assert.equal(readSessionToken(token), null);
 });
+
+// ---------------- Jadwal keberangkatan (tahap 2) ----------------
+import {
+  applyScheduleFilters,
+  deriveDates,
+  effectivePrice,
+  nextDeparture,
+  normalizePackage,
+  parseScheduleFilters,
+  scheduleRows,
+  visibleStatus,
+} from "../../src/lib/departures";
+import { departureSchema } from "../../src/lib/validation";
+import type { Departure, TourPackage } from "../../src/lib/types";
+
+const dep = (id: string, start: string, end: string, extra: Partial<Departure> = {}): Departure => ({
+  id, start_date: start, end_date: end, price: null, price_original: null, status: null, status_verified: false, seats_note: "", note: "", ...extra,
+});
+
+test("status jadwal hanya tampil bila diisi DAN diverifikasi", () => {
+  assert.equal(visibleStatus(dep("a", "2027-01-01", "2027-01-02")), null);
+  assert.equal(visibleStatus(dep("a", "2027-01-01", "2027-01-02", { status: "penuh" })), null);
+  assert.equal(visibleStatus(dep("a", "2027-01-01", "2027-01-02", { status: "penuh", status_verified: true }))?.label, "Penuh");
+});
+
+test("jadwal terdekat, tanggal turunan & harga per jadwal", () => {
+  const base = seedPackages[0];
+  const p: TourPackage = {
+    ...base,
+    price_from: 6_150_000,
+    price_original: 7_200_000,
+    departures: [dep("x", "2027-06-01", "2027-06-03", { price: 6_500_000 }), dep("y", "2026-01-01", "2026-01-03"), dep("z", "2027-03-19", "2027-03-21")],
+  };
+  const today = "2026-12-11";
+  assert.equal(nextDeparture(p, today)?.id, "z");
+  const d = deriveDates(p, today);
+  assert.equal(d.start_date, "2027-03-19");
+  assert.equal(d.end_date, "2027-03-21");
+  // Jadwal tanpa harga sendiri memakai harga paket (termasuk harga coret paket)
+  assert.deepEqual(effectivePrice(p, p.departures[2]), { price: 6_150_000, original: 7_200_000 });
+  // Jadwal dengan harga sendiri tidak memakai harga coret paket
+  assert.deepEqual(effectivePrice(p, p.departures[0]), { price: 6_500_000, original: null });
+  // Jadwal lampau tidak tampil di daftar
+  assert.equal(scheduleRows([p], today).length, 2);
+});
+
+test("paket lama tanpa daftar jadwal dinormalisasi menjadi satu jadwal", () => {
+  const legacy = { ...seedPackages[0], departures: undefined } as unknown as TourPackage;
+  const n = normalizePackage(legacy);
+  assert.equal(n.departures.length, 1);
+  assert.equal(n.departures[0].start_date, legacy.start_date);
+  assert.equal(n.departures[0].status, null);
+});
+
+test("filter jadwal: destinasi, bulan, tahun, durasi, harga, jenis", () => {
+  const today = "2026-12-11";
+  const rows = scheduleRows(seedPackages, today);
+  assert.equal(rows.length, 3);
+  const f = (q: Record<string, string>) => applyScheduleFilters(rows, parseScheduleFilters(q)).map((r) => r.pkg.slug);
+  assert.equal(f({ bulan: "03" }).length, 2);
+  assert.equal(f({ bulan: "04", tahun: "2027" }).length, 1);
+  assert.equal(f({ tahun: "2030" }).length, 0);
+  assert.equal(f({ harga: "lt10" }).length, 1);
+  assert.equal(f({ harga: "gt20" }).length, 1);
+  assert.equal(f({ durasi: "panjang" }).length, 1);
+  assert.equal(f({ destinasi: "Jepang" }).length, 1);
+  // Nilai tidak valid diabaikan
+  assert.equal(f({ bulan: "13", harga: "x" }).length, 3);
+  assert.equal(f({ jenis: "tidak-ada" }).length, 0);
+});
+
+test("validasi jadwal & pesan WA dengan jadwal pilihan", () => {
+  assert.equal(departureSchema.safeParse({ ...dep("a", "2027-03-21", "2027-03-19") }).success, false);
+  assert.equal(departureSchema.safeParse({ ...dep("a", "2027-03-19", "2027-03-21") }).success, true);
+  const msg = packageWaMessage(seedSettings, seedPackages[0], { departure: dep("a", "2027-03-19", "2027-03-21") });
+  assert.match(msg, /19–21 Maret 2027/);
+});
+
+test("filter paket per bulan memakai semua jadwal", () => {
+  const p: TourPackage = { ...seedPackages[0], departures: [dep("a", "2027-03-19", "2027-03-21"), dep("b", "2027-08-10", "2027-08-12")] };
+  assert.equal(applyFilters([p], parseFilters({ bulan: "2027-08" })).length, 1);
+  assert.equal(applyFilters([p], parseFilters({ bulan: "2027-05" })).length, 0);
+});

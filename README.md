@@ -17,7 +17,8 @@ Aplikasi otomatis memakai **Supabase** bila `NEXT_PUBLIC_SUPABASE_URL` dan kunci
 
 ```
 src/
-  app/(site)/          Halaman publik: beranda, /paket, /paket/[slug], /artikel, /kontak, /kebijakan-privasi
+  app/(site)/          Halaman publik: beranda, /paket, /paket/[slug], /jadwal, /tentang, /galeri, /faq,
+                       /ketentuan, /artikel, /kontak, /kebijakan-privasi
   app/admin/           Login + panel admin (dilindungi proxy.ts + requireAdmin + RLS)
   app/actions/leads.ts Server Action formulir minat/kontak (validasi, honeypot, batas kirim)
   components/site/     Komponen publik (PackageDetail dipakai juga untuk pratinjau admin)
@@ -25,6 +26,7 @@ src/
   config/site.ts       Konfigurasi non-rahasia (URL situs, batas unggah)
   data/seed.ts         Data awal dari poster (dengan penanda [PERLU DIKONFIRMASI])
   lib/data/            Lapisan data: supabase.ts (produksi) & local.ts (lokal)
+  lib/departures.ts    Jadwal keberangkatan: jadwal terdekat, harga per jadwal, status terverifikasi, filter /jadwal
   lib/validation.ts    Validasi input (zod)
   proxy.ts             Perlindungan /admin (pengganti middleware di Next.js 16)
 supabase/migrations/   Skema database + kebijakan RLS + bucket gambar
@@ -53,7 +55,7 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
 ## Menjalankan dengan Supabase (mode produksi)
 
 1. Buat proyek di https://supabase.com (paket Free).
-2. **SQL Editor** → tempel isi `supabase/migrations/20261211000000_init.sql` → Run. Lalu tempel `supabase/seed.sql` → Run (data awal).
+2. **SQL Editor** → jalankan **berurutan** `supabase/migrations/20261211000000_init.sql` lalu `supabase/migrations/20261212000000_jadwal_galeri.sql` (jadwal & galeri) → Run. Lalu tempel `supabase/seed.sql` → Run (data awal).
 3. **Project Settings → API**: salin *Project URL* dan *publishable key* (atau *anon key*) ke `.env.local`:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
@@ -78,14 +80,16 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
 | Dasbor | Ringkasan + daftar hal yang perlu dilengkapi (nomor WA, penanda [PERLU DIKONFIRMASI], itinerary contoh) |
 | Paket | Tambah, edit, duplikat, terbitkan, jadikan draf, arsipkan, tandai promo, hapus (dengan konfirmasi) |
 | Editor paket | Info dasar, destinasi, foto (unggah/URL), tanggal, harga + harga coret, harga per tipe kamar, fasilitas termasuk/tidak, **itinerary** (tambah/hapus/urutkan hari & aktivitas), info penerbangan/hotel/dokumen/pembayaran, info ramah Muslim, SEO. Tab **Pratinjau** menampilkan halaman sebelum disimpan; "Simpan sebagai draf" tidak tampil di publik |
+| Jadwal | Semua jadwal keberangkatan lintas paket: tambah, ubah (tanggal, harga per jadwal + harga coret, status, info kursi, catatan), hapus dengan konfirmasi. Status (Terkonfirmasi berangkat, Menunggu konfirmasi, Tersedia, Hampir penuh, Penuh) **hanya tampil di situs bila diisi dan dicentang "sudah diverifikasi"**. Jadwal juga bisa diedit dari editor paket |
+| Galeri | Foto destinasi untuk beranda & `/galeri` (alt wajib, urutan, tampil/sembunyi, hapus) |
 | Data minat | Lihat formulir minat & pesan kontak (termasuk sumber iklan UTM), ubah status tindak lanjut + catatan, hapus atas permintaan pelanggan, **Unduh CSV** (UTF-8, aman dibuka di Excel) |
 | Artikel | Panduan perjalanan dengan draf/terbit/arsip + pratinjau |
 | FAQ / Testimoni | Testimoni hanya bisa diterbitkan setelah mencentang konfirmasi bahwa testimoni nyata dan diizinkan. Bagian testimoni di beranda tersembunyi bila kosong |
-| Pengaturan & kontak | Nomor WhatsApp, sosial media, alamat, jam operasional, teks beranda, keunggulan, teks hukum |
+| Pengaturan & kontak | Nomor WhatsApp, sosial media, alamat, jam operasional, teks beranda, keunggulan, **bar promo** (aktif/nonaktif, teks, tautan), **ajakan di bawah beranda**, **profil perusahaan** (nama badan usaha & izin hanya tampil bila diisi), layanan halal & pendampingan, **cara pemesanan** & **proses perjalanan** (langkah bisa diurutkan), **kebijakan pembayaran & pembatalan**, teks hukum |
 
 Penanda **[PERLU DIKONFIRMASI]** sengaja disorot kuning di situs agar mudah ditemukan; hapus dari teks setelah datanya pasti.
 
-Tombol WhatsApp membuka `wa.me/<nomor>` dengan pesan berisi nama paket, tanggal, dan URL halaman. Selama nomor belum diisi, tombol diarahkan ke formulir minat/halaman kontak.
+Tombol WhatsApp membuka `wa.me/<nomor>` dengan pesan berisi nama paket, tanggal/jadwal pilihan, dan URL halaman. Tombol ada di header, hero, setiap kartu paket, setiap baris jadwal, halaman detail (tombol tetap di ponsel), tombol mengambang, dan ajakan di bawah beranda. Formulir minat di detail paket punya pilihan "Jadwal pilihan" yang ikut tersimpan & masuk CSV. Selama nomor belum diisi, tombol diarahkan ke formulir minat/halaman kontak.
 
 ## Pemeriksaan
 

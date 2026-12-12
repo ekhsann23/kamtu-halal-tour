@@ -1,4 +1,4 @@
-import type { Article, Faq, Lead, LeadStatus, NewLead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
+import type { Article, Faq, GalleryItem, Lead, LeadStatus, NewLead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
 
 export interface Repository {
   getSettings(): Promise<SiteSettings>;
@@ -23,6 +23,10 @@ export interface Repository {
   listTestimonials(opts?: { includeUnpublished?: boolean }): Promise<Testimonial[]>;
   saveTestimonial(t: Testimonial): Promise<void>;
   deleteTestimonial(id: string): Promise<void>;
+
+  listGallery(opts?: { includeUnpublished?: boolean }): Promise<GalleryItem[]>;
+  saveGalleryItem(g: GalleryItem): Promise<void>;
+  deleteGalleryItem(id: string): Promise<void>;
 
   createLead(l: NewLead): Promise<void>;
   listLeads(): Promise<Lead[]>;

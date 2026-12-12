@@ -34,6 +34,19 @@ Kolom **Otomatis** = sudah dicakup `npm run uat` (Playwright, emulasi iPhone 13 
 | M5 | Unggah foto | Unggah JPG < 2 MB → tampil; file > 2 MB / PDF ditolak dengan pesan | **Manual** |
 | M6 | Admin di ponsel | Edit harga paket dari HP | **Manual** |
 
+## C. Tahap 2 — jadwal, galeri, konten kepercayaan, konversi
+| ID | Skenario | Hasil yang diharapkan | Otomatis |
+|---|---|---|---|
+| B1 | Halaman `/jadwal`, `/tentang`, `/faq`, `/ketentuan`, `/galeri` | Status 200, satu h1, ada di sitemap; izin usaha tidak tampil bila kosong | B1 |
+| B2 | Filter jadwal (destinasi, bulan, tahun, durasi, harga, jenis) | Jumlah hasil sesuai; pesan kosong bila tidak ada; status yang belum diverifikasi tidak tampil | B2 |
+| B3 | Admin jadwal | Validasi; tambah jadwal + harga + status tanpa verifikasi → status tersembunyi; centang verifikasi → "Hampir penuh" tampil di /jadwal & detail; tombol WA per jadwal memuat paket + tanggal; hapus dengan konfirmasi | B3 |
+| B4 | Admin galeri | Alt wajib; foto tampil di /galeri; hapus dengan konfirmasi | B4 |
+| B5 | Konten promosi & profil | Tautan `javascript:` ditolak; bar promo, ajakan beranda, langkah pemesanan, izin usaha, kebijakan pembayaran tampil; bar promo dimatikan & izin dikosongkan → hilang | B5 |
+| B6 | Konversi di ponsel | Tombol WA mengambang tampil; CTA kartu memuat nama paket + URL; di detail paket tombol mengambang disembunyikan (ada tombol tetap); tanpa scroll horizontal | B6 |
+| B7 | Formulir konsultasi beranda & jadwal pilihan | Terkirim; jadwal pilihan masuk pesan WA lanjutan, admin, dan CSV | B7 |
+| A6 | (diperbarui) Paket baru dengan 2 jadwal | Jadwal kedua tampil di /jadwal dengan filter bulan/tahun | A6 |
+| M7 | Tombol WA per jadwal di HP asli | WhatsApp terbuka dengan pesan berisi paket + tanggal | **Manual** |
+
 ## Hasil yang sudah dijalankan
 
 Lihat bagian "Hasil" di bawah — diperbarui setiap kali UAT dijalankan.
@@ -63,3 +76,13 @@ Temuan yang diperbaiki selama pengujian:
 3. Pesan "Tersimpan" di editor paket/artikel hilang karena editor dimuat ulang setelah simpan → diperbaiki.
 4. Isian FAQ/testimoni/login terhapus saat validasi gagal (reset otomatis React 19) → isian kini dipertahankan.
 5. Peringatan build: pelacakan berkas berlebihan (memperbesar bundle deploy) → jalur data dibuat statis.
+
+
+## Hasil tahap 2 (dijalankan 12 Desember 2026, oleh Claude di lingkungan pengembangan)
+
+- `npm run check`: typecheck + lint bersih, **unit test 12/12 lulus** (termasuk status jadwal hanya tampil bila diverifikasi, jadwal terdekat, harga per jadwal, normalisasi paket lama, 6 filter jadwal, validasi tanggal jadwal).
+- `npm run build`: berhasil tanpa peringatan.
+- **UAT otomatis (mode lokal, build produksi, data awal bersih): 24/24 skenario lulus, 0 error konsol** (P1–P8, A1–A9, B1–B7). Laporan: `uat-artifacts/hasil-uat.md`.
+- Migrasi `20261211000000_init.sql` + `20261212000000_jadwal_galeri.sql` + `seed.sql` dijalankan **dua kali** di `supabase/postgres:17.12` tanpa error (idempoten). Diperiksa: peran `anon` bisa membaca galeri terbit, **ditolak** saat menambah foto galeri (RLS), dan tidak bisa mengubah jadwal paket (0 baris berubah).
+- **Belum diuji:** aplikasi tahap 2 dalam mode Supabase penuh (login Supabase Auth & unggah ke Storage belum pernah diuji, sama seperti tahap 1), skenario manual M1–M7, dan deployment.
+- Catatan: situs https://payungmadinah.id tidak bisa diakses dari lingkungan pengembangan (DNS diblokir). Struktur dibuat berdasarkan daftar konsep di brief, dengan desain, teks, dan aset orisinal.

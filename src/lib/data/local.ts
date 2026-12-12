@@ -3,8 +3,9 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Repository } from "./repository";
 import { sortPackages } from "./repository";
-import type { Article, Faq, Lead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
-import { seedArticles, seedFaqs, seedPackages, seedSettings, seedTestimonials } from "@/data/seed";
+import type { Article, Faq, GalleryItem, Lead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
+import { seedArticles, seedFaqs, seedGallery, seedPackages, seedSettings, seedTestimonials } from "@/data/seed";
+import { normalizePackage } from "@/lib/departures";
 import { newId } from "@/lib/format";
 
 /**
@@ -17,6 +18,7 @@ interface Db {
   articles: Article[];
   faqs: Faq[];
   testimonials: Testimonial[];
+  gallery: GalleryItem[];
   leads: Lead[];
 }
 
@@ -30,6 +32,9 @@ async function read(): Promise<Db> {
     const raw = await fs.readFile(DB_FILE, "utf8");
     const db = JSON.parse(raw) as Db;
     db.settings = { ...seedSettings, ...db.settings };
+    db.packages = db.packages.map(normalizePackage);
+    db.gallery ??= seedGallery;
+    db.leads = db.leads.map((l) => ({ ...l, departure_label: l.departure_label ?? "" }));
     return db;
   } catch (e: unknown) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
@@ -39,6 +44,7 @@ async function read(): Promise<Db> {
       articles: seedArticles,
       faqs: seedFaqs,
       testimonials: seedTestimonials,
+      gallery: seedGallery,
       leads: [],
     };
   }
@@ -150,6 +156,19 @@ export const localRepository: Repository = {
   async deleteTestimonial(id) {
     await mutate((db) => {
       db.testimonials = db.testimonials.filter((x) => x.id !== id);
+    });
+  },
+
+  async listGallery(opts) {
+    const all = (await read()).gallery;
+    return (opts?.includeUnpublished ? all : all.filter((g) => g.is_published)).sort((a, b) => a.sort_order - b.sort_order);
+  },
+  async saveGalleryItem(g) {
+    await mutate((db) => upsert(db.gallery, g));
+  },
+  async deleteGalleryItem(id) {
+    await mutate((db) => {
+      db.gallery = db.gallery.filter((x) => x.id !== id);
     });
   },
 

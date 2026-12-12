@@ -26,3 +26,15 @@ Sumber data awal: 3 poster promosi + logo yang diberikan. Hanya informasi yang t
 - Testimoni: belum ada (bagian tersembunyi). Isi hanya dengan testimoni nyata + izin pelanggan.
 - Artikel "[CONTOH] Checklist persiapan…" — tinjau/ganti/hapus.
 - Ilustrasi SVG → ganti dengan foto milik Kamtu/berlisensi bila tersedia.
+
+
+## Tambahan tahap 2 (jadwal, profil, kebijakan)
+- **Kebijakan pembayaran** (uang muka, batas pelunasan, rekening/metode resmi) dan **kebijakan pembatalan & pengembalian dana** — masih `[PERLU DIKONFIRMASI]`, tampil di `/ketentuan`. Admin → Pengaturan.
+- **Profil perusahaan** (tahun berdiri, alamat kantor, cerita singkat) — masih `[PERLU DIKONFIRMASI]`, tampil di `/tentang`.
+- **Nama badan usaha & nomor izin usaha** — sengaja kosong dan **tidak ditampilkan** sampai diisi dengan data resmi.
+- **Status kursi tiap jadwal** (Terkonfirmasi berangkat / Menunggu konfirmasi / Tersedia / Hampir penuh / Penuh) — semua masih kosong; tidak ada status yang tampil sampai diisi dan dicentang "sudah diverifikasi". Admin → Jadwal.
+- **Jadwal tambahan** selain tanggal di poster — belum ada; tambahkan di Admin → Jadwal bila ada keberangkatan lain.
+- **Langkah "Cara pemesanan"** — langkah 3 masih memuat `[PERLU DIKONFIRMASI]` (ketentuan uang muka).
+- **Info layanan halal** — rincian lokasi salat & jenis makanan per paket masih perlu dikonfirmasi.
+- **Teks bar promo** "Open trip Edisi Lebaran 2027 ke Brunei & Inggris sudah dibuka." — ubah atau matikan di Admin → Pengaturan → Konten promosi.
+- **Galeri** saat ini berisi 3 ilustrasi orisinal (SVG). Ganti dengan foto milik Kamtu atau foto berlisensi bebas.

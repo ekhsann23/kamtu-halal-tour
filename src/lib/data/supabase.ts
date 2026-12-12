@@ -2,7 +2,8 @@ import "server-only";
 import type { Repository } from "./repository";
 import { sortPackages } from "./repository";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { Article, Faq, Lead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
+import type { Article, Faq, GalleryItem, Lead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
+import { normalizePackage } from "@/lib/departures";
 import { seedSettings } from "@/data/seed";
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
@@ -34,17 +35,19 @@ export const supabaseRepository: Repository = {
     const c = await db();
     let q = c.from("packages").select("*");
     if (!opts?.includeUnpublished) q = q.eq("status", "published");
-    return sortPackages(check(await q) as TourPackage[]);
+    return sortPackages((check(await q) as TourPackage[]).map(normalizePackage));
   },
   async getPackageBySlug(slug, opts) {
     const c = await db();
     let q = c.from("packages").select("*").eq("slug", slug);
     if (!opts?.includeUnpublished) q = q.eq("status", "published");
-    return (check(await q.maybeSingle()) as TourPackage | null) ?? null;
+    const row = check(await q.maybeSingle()) as TourPackage | null;
+    return row ? normalizePackage(row) : null;
   },
   async getPackageById(id) {
     const c = await db();
-    return (check(await c.from("packages").select("*").eq("id", id).maybeSingle()) as TourPackage | null) ?? null;
+    const row = check(await c.from("packages").select("*").eq("id", id).maybeSingle()) as TourPackage | null;
+    return row ? normalizePackage(row) : null;
   },
   async savePackage(p) {
     const c = await db();
@@ -108,6 +111,21 @@ export const supabaseRepository: Repository = {
   async deleteTestimonial(id) {
     const c = await db();
     check(await c.from("testimonials").delete().eq("id", id));
+  },
+
+  async listGallery(opts) {
+    const c = await db();
+    let q = c.from("gallery_items").select("*").order("sort_order");
+    if (!opts?.includeUnpublished) q = q.eq("is_published", true);
+    return check(await q) as GalleryItem[];
+  },
+  async saveGalleryItem(g) {
+    const c = await db();
+    check(await c.from("gallery_items").upsert(g));
+  },
+  async deleteGalleryItem(id) {
+    const c = await db();
+    check(await c.from("gallery_items").delete().eq("id", id));
   },
 
   async createLead(l) {

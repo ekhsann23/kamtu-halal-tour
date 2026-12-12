@@ -12,11 +12,14 @@ interface Props {
   consentText: string;
   preview?: boolean;
   title?: string;
+  /** Label jadwal keberangkatan paket ini (mis. "19–21 Maret 2027"). */
+  departures?: string[];
+  submitLabel?: string;
 }
 
 const initial: LeadState = { ok: false, message: "", errors: {} };
 
-export function LeadForm({ kind, packages, defaultPackageId, consentText, preview, title }: Props) {
+export function LeadForm({ kind, packages, defaultPackageId, consentText, preview, title, departures, submitLabel }: Props) {
   const [state, action, pending] = useActionState(submitLead, initial);
   const uid = useId();
   const id = (n: string) => `${uid}-${n}`;
@@ -124,6 +127,15 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
           </div>
         </div>
       )}
+      {kind === "minat" && departures && departures.length > 0 && (
+        <div>
+          <label htmlFor={id("departure_label")} className="field-label">Jadwal pilihan</label>
+          <select id={id("departure_label")} name="departure_label" className="field" defaultValue={v.departure_label ?? (departures.length === 1 ? departures[0] : "")}>
+            <option value="">Belum menentukan</option>
+            {departures.map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </div>
+      )}
       <div>
         <label htmlFor={id("message")} className="field-label">
           {kind === "kontak" ? "Pesan" : "Pertanyaan"} <span className="font-normal text-slate-500">(opsional)</span>
@@ -151,7 +163,7 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
         {err.consent && <p id={id("consent-err")} className="field-error">{err.consent}</p>}
       </div>
       <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={pending || preview}>
-        {preview ? "Formulir nonaktif di pratinjau" : pending ? "Mengirim…" : kind === "kontak" ? "Kirim pesan" : "Kirim data minat"}
+        {preview ? "Formulir nonaktif di pratinjau" : pending ? "Mengirim…" : submitLabel || (kind === "kontak" ? "Kirim pesan" : "Kirim data minat")}
       </button>
     </form>
   );

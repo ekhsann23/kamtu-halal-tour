@@ -10,6 +10,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/paket`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/jadwal`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/tentang`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/galeri`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${base}/faq`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${base}/ketentuan`, changeFrequency: "yearly", priority: 0.4 },
     { url: `${base}/artikel`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${base}/kontak`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/kebijakan-privasi`, changeFrequency: "yearly", priority: 0.2 },

@@ -8,7 +8,7 @@ import { FormMessage, SubmitButton } from "./ui";
 const init: FormState = { ok: false, message: "", errors: {} };
 
 /** Kirim tanpa reset otomatis React, agar isian tidak hilang bila validasi gagal. */
-function submitKeep(action: (fd: FormData) => void) {
+export function submitKeep(action: (fd: FormData) => void) {
   return (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);

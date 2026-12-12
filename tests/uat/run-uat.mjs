@@ -138,7 +138,7 @@ await scenario("P7", "Desktop: beranda menampilkan 3 paket promo, tanpa testimon
   await p.goto(BASE + "/");
   const cards = p.locator('section[aria-labelledby="h-paket"] article');
   expect((await cards.count()) === 3, `Jumlah kartu ${await cards.count()}`);
-  expect((await p.getByRole("heading", { name: "Cerita jamaah" }).count()) === 0, "Bagian testimoni tampil padahal kosong");
+  expect((await p.getByRole("heading", { name: "Cerita peserta" }).count()) === 0, "Bagian testimoni tampil padahal kosong");
   await p.screenshot({ path: `${OUT}/desktop-beranda.png`, fullPage: true });
   await p.close();
 });
@@ -291,8 +291,12 @@ await scenario("A6", "Publikasi: paket baru draf tidak tampil → pratinjau → 
   await p.getByLabel("Nama paket").fill(NEW_TITLE);
   expect((await p.getByLabel("Slug URL").inputValue()) === NEW_SLUG, "Slug otomatis salah");
   await p.getByLabel("Ringkasan singkat").fill("Paket uji otomatis.");
-  await p.locator("#pkg-start").fill("2027-05-10");
-  await p.locator("#pkg-end").fill("2027-05-18");
+  await p.getByRole("button", { name: "+ Tambah jadwal" }).click();
+  await p.getByLabel("Berangkat 1").fill("2027-05-10");
+  await p.getByLabel("Pulang 1").fill("2027-05-18");
+  await p.getByRole("button", { name: "+ Tambah jadwal" }).click();
+  await p.getByLabel("Berangkat 2").fill("2027-09-01");
+  await p.getByLabel("Pulang 2").fill("2027-09-09");
   await p.getByLabel("Harga mulai dari (Rp)").fill("19.900.000");
   await p.getByRole("group", { name: "Negara tujuan" }).getByRole("button", { name: "+ Tambah" }).click();
   await p.getByRole("textbox", { name: "Negara tujuan 1" }).fill("Turki");
@@ -311,6 +315,8 @@ await scenario("A6", "Publikasi: paket baru draf tidak tampil → pratinjau → 
   expect(r.status() === 200, "Paket terbit tidak bisa diakses: " + r.status());
   const list = await (await p.request.get(BASE + "/paket?destinasi=Turki")).text();
   expect(list.includes(NEW_TITLE), "Paket terbit tidak muncul di daftar/filter destinasi");
+  const sept = await (await p.request.get(BASE + "/jadwal?destinasi=Turki&bulan=09&tahun=2027")).text();
+  expect(sept.includes(NEW_TITLE) && sept.replace(/<!-- -->/g, "").includes("1 jadwal ditemukan"), "Jadwal ke-2 paket baru tidak muncul di /jadwal");
 
   await p.goto(BASE + "/admin/paket");
   const row = p.getByTestId("admin-package-row").filter({ hasText: NEW_TITLE });
@@ -366,7 +372,7 @@ await scenario("A8", "Testimoni: wajib konfirmasi keaslian sebelum terbit; tampi
   await form.getByRole("status").filter({ hasText: "tersimpan" }).waitFor();
   const d = await desktop.newPage();
   await d.goto(BASE + "/");
-  await d.getByRole("heading", { name: "Cerita jamaah" }).waitFor();
+  await d.getByRole("heading", { name: "Cerita peserta" }).waitFor();
   await d.close();
   // bersihkan
   await p.reload();
@@ -375,6 +381,220 @@ await scenario("A8", "Testimoni: wajib konfirmasi keaslian sebelum terbit; tampi
   await p.getByRole("dialog").getByRole("button", { name: "Ya, hapus" }).click();
   await p.waitForTimeout(800);
   await p.close();
+});
+
+
+// ---------------- TAHAP 2: jadwal, galeri, konten kepercayaan, konversi ----------------
+const UK = "/paket/united-kingdom-brunei-edisi-lebaran-maret-2027";
+
+await scenario("B1", "Halaman informasi tampil: /jadwal, /tentang, /faq, /ketentuan, /galeri (+ sitemap)", async () => {
+  const p = await desktop.newPage();
+  for (const [path, h1] of [["/jadwal", /Jadwal keberangkatan/], ["/tentang", /Tentang/], ["/faq", /Pertanyaan umum/], ["/ketentuan", /pembayaran/i], ["/galeri", /Galeri/]]) {
+    const r = await p.goto(BASE + path);
+    expect(r.status() === 200, `${path} status ${r.status()}`);
+    await p.getByRole("heading", { level: 1, name: h1 }).waitFor();
+    expect((await p.locator("h1").count()) === 1, `${path}: h1 tidak tunggal`);
+  }
+  const sm = await (await p.request.get(BASE + "/sitemap.xml")).text();
+  expect(["/jadwal", "/tentang", "/faq", "/ketentuan", "/galeri"].every((x) => sm.includes(x + "<")), "Sitemap belum memuat halaman baru");
+  // Tidak ada klaim legalitas otomatis bila admin belum mengisi
+  const about = await (await p.request.get(BASE + "/tentang")).text();
+  expect(!about.includes("Izin usaha"), "Izin usaha tampil padahal kosong");
+  await p.close();
+});
+
+await scenario("B2", "Jadwal: filter destinasi, bulan, tahun, durasi, harga, jenis; status belum diverifikasi tidak tampil", async () => {
+  const p = await desktop.newPage();
+  await p.goto(BASE + "/jadwal");
+  const count = async () => Number((await p.getByRole("status").filter({ hasText: "jadwal ditemukan" }).textContent()).match(/\d+/)[0]);
+  const all = await count();
+  expect(all >= 3, "Jadwal awal kurang dari 3: " + all);
+  expect((await p.getByTestId("departure-status").count()) === 0, "Status tampil padahal belum diverifikasi");
+  await p.selectOption("#bulan", "03");
+  await p.getByRole("button", { name: "Terapkan" }).click();
+  await p.waitForURL(/bulan=03/);
+  expect((await count()) === 2, "Filter bulan Maret harus 2 jadwal");
+  await p.selectOption("#harga", "lt10");
+  await p.getByRole("button", { name: "Terapkan" }).click();
+  await p.waitForURL(/harga=lt10/);
+  expect((await count()) === 1, "Filter Maret + < Rp10 jt harus 1 jadwal");
+  await p.goto(BASE + "/jadwal?tahun=2027&durasi=panjang");
+  expect((await count()) === 1, "Filter tahun + durasi panjang harus 1");
+  await p.goto(BASE + "/jadwal?destinasi=Jepang&jenis=Open%20Trip");
+  expect((await count()) <= 1, "Filter destinasi + jenis tidak menyaring");
+  await p.goto(BASE + "/jadwal?tahun=2031");
+  await p.getByText("Belum ada jadwal yang cocok.").waitFor();
+  await p.screenshot({ path: `${OUT}/desktop-jadwal.png`, fullPage: false });
+  await p.close();
+});
+
+await scenario("B3", "Admin jadwal: tambah → status tanpa verifikasi tersembunyi → verifikasi tampil → hapus (konfirmasi)", async () => {
+  const p = await admin.newPage();
+  await p.goto(BASE + "/admin/jadwal");
+  const add = p.getByRole("form", { name: "Tambah jadwal" });
+  await add.getByRole("button", { name: "Tambah jadwal" }).click();
+  await add.getByRole("alert").waitFor(); // validasi: paket & tanggal wajib
+  await add.getByLabel("Paket").selectOption({ label: "United Kingdom + Brunei Darussalam — Edisi Lebaran + Open House" });
+  await add.getByLabel("Tanggal berangkat").fill("2027-10-05");
+  await add.getByLabel("Tanggal pulang").fill("2027-10-15");
+  await add.getByLabel("Harga (Rp, opsional)").fill("31900000");
+  await add.getByLabel("Status", { exact: true }).selectOption("hampir_penuh");
+  await add.getByRole("button", { name: "Tambah jadwal" }).click();
+  await add.getByRole("status").filter({ hasText: "Jadwal tersimpan" }).waitFor();
+
+  let html = await (await p.request.get(BASE + "/jadwal?bulan=10&tahun=2027")).text();
+  expect(html.includes("5–15 Oktober 2027"), "Jadwal baru tidak tampil di /jadwal");
+  expect(!html.includes("Hampir penuh"), "Status belum diverifikasi ikut tampil");
+
+  await p.reload();
+  const item = p.getByTestId("admin-departure").filter({ hasText: "5–15 Oktober 2027" });
+  await item.getByText("status belum diverifikasi").waitFor();
+  await item.getByLabel(/Status sudah diverifikasi/).check();
+  await item.getByLabel("Info kursi (opsional)").fill("sisa 4 kursi (UAT)");
+  await item.getByRole("button", { name: "Simpan jadwal" }).click();
+  await item.getByRole("status").filter({ hasText: "Jadwal tersimpan" }).waitFor();
+
+  const m = await mobile.newPage();
+  await m.goto(BASE + "/jadwal?bulan=10&tahun=2027");
+  const card = m.getByTestId("schedule-card").filter({ hasText: "5–15 Oktober 2027" });
+  await card.getByTestId("departure-status").filter({ hasText: "Hampir penuh" }).waitFor();
+  const waHref = await card.getByRole("link", { name: /Tanya jadwal/ }).getAttribute("href");
+  const waMsg = decodeURIComponent(waHref.split("text=")[1]);
+  expect(waMsg.includes("United Kingdom") && waMsg.includes("5–15 Oktober 2027"), "Pesan WA jadwal tidak memuat paket/tanggal: " + waMsg);
+  await m.goto(BASE + UK + "#jadwal");
+  const row = m.getByTestId("detail-departure").filter({ hasText: "5–15 Oktober 2027" });
+  await row.getByText("Hampir penuh").waitFor();
+  expect((await row.textContent()).includes("Rp31.900.000"), "Harga jadwal tidak tampil di detail");
+  await m.screenshot({ path: `${OUT}/ponsel-detail-jadwal.png` });
+  await m.close();
+
+  await p.reload();
+  const item2 = p.getByTestId("admin-departure").filter({ hasText: "5–15 Oktober 2027" });
+  await item2.getByRole("button", { name: "Hapus jadwal" }).click();
+  await p.getByRole("dialog").getByRole("button", { name: "Ya, hapus" }).click();
+  await p.waitForTimeout(800);
+  html = await (await p.request.get(BASE + "/jadwal?bulan=10&tahun=2027")).text();
+  expect(!html.includes("5–15 Oktober 2027"), "Jadwal yang dihapus masih tampil");
+  await p.close();
+});
+
+await scenario("B4", "Admin galeri: tambah foto (alt wajib) → tampil di /galeri → hapus", async () => {
+  const p = await admin.newPage();
+  await p.goto(BASE + "/admin/galeri");
+  const form = p.locator("form").filter({ has: p.getByRole("button", { name: "Tambah foto" }) });
+  await form.getByRole("button", { name: "Tambah foto" }).click();
+  await form.getByRole("alert").waitFor();
+  await form.getByLabel("Foto", { exact: true }).fill("/images/destinasi/generic.svg");
+  await form.getByLabel("Teks alternatif (deskripsi foto)").fill("Ilustrasi uji galeri UAT");
+  await form.getByLabel("Keterangan (opsional)").fill("Galeri UAT");
+  await form.getByRole("button", { name: "Tambah foto" }).click();
+  await form.getByRole("status").filter({ hasText: "Foto galeri tersimpan" }).waitFor();
+  const pub = await desktop.newPage();
+  await pub.goto(BASE + "/galeri");
+  await pub.getByRole("img", { name: "Ilustrasi uji galeri UAT" }).waitFor();
+  await pub.close();
+  await p.reload();
+  const item = p.getByTestId("admin-gallery-item").filter({ has: p.locator('input[value="Galeri UAT"]') });
+  await item.getByRole("button", { name: "Hapus" }).click();
+  await p.getByRole("dialog").getByRole("button", { name: "Ya, hapus" }).click();
+  await p.waitForTimeout(800);
+  const html = await (await p.request.get(BASE + "/galeri")).text();
+  expect(!html.includes("Ilustrasi uji galeri UAT"), "Foto galeri yang dihapus masih tampil");
+  await p.close();
+});
+
+await scenario("B5", "Admin konten promosi & profil: bar promo, ajakan beranda, izin usaha, kebijakan pembayaran", async () => {
+  const p = await admin.newPage();
+  await p.goto(BASE + "/admin/pengaturan");
+  await p.getByLabel("Teks bar promo").fill("Promo UAT: kuota Lebaran terbatas");
+  await p.getByLabel("Tautan bar promo (opsional)").fill("javascript:alert(1)");
+  await p.getByRole("button", { name: "Simpan pengaturan" }).click();
+  await p.getByRole("alert").filter({ hasText: "perlu diperbaiki" }).waitFor();
+  await p.getByLabel("Tautan bar promo (opsional)").fill("/jadwal");
+  await p.getByLabel("Judul ajakan di bawah beranda").fill("Ajakan UAT: yuk konsultasi");
+  await p.getByLabel("Nomor izin usaha (opsional)").fill("UAT-123");
+  await p.getByLabel("Kebijakan pembayaran").fill("- Uang muka UAT 30%");
+  await p.getByRole("textbox", { name: "Langkah 1 — judul" }).first().fill("Langkah UAT");
+  await p.getByRole("button", { name: "Simpan pengaturan" }).click();
+  await p.getByRole("status").filter({ hasText: "Pengaturan tersimpan" }).waitFor();
+
+  const pub = await desktop.newPage();
+  await pub.goto(BASE + "/");
+  await pub.getByRole("link", { name: /Promo UAT: kuota Lebaran terbatas/ }).waitFor();
+  await pub.getByRole("heading", { name: "Ajakan UAT: yuk konsultasi" }).waitFor();
+  await pub.getByRole("heading", { name: "Langkah UAT" }).waitFor();
+  await pub.goto(BASE + "/tentang");
+  await pub.locator("#konten").getByText("UAT-123").waitFor();
+  await pub.goto(BASE + "/ketentuan");
+  await pub.getByText("Uang muka UAT 30%").waitFor();
+
+  // Matikan bar promo → hilang; kosongkan izin → tidak tampil
+  await p.getByLabel("Tampilkan bar promo di bagian atas situs").uncheck();
+  await p.getByLabel("Nomor izin usaha (opsional)").fill("");
+  await p.getByRole("button", { name: "Simpan pengaturan" }).click();
+  await p.waitForTimeout(800);
+  await pub.goto(BASE + "/");
+  expect(!(await pub.content()).includes("Promo UAT"), "Bar promo masih tampil setelah dimatikan");
+  await pub.goto(BASE + "/tentang");
+  expect(!(await pub.content()).includes("UAT-123"), "Izin usaha masih tampil setelah dikosongkan");
+  await pub.close();
+  await p.close();
+});
+
+await scenario("B6", "Konversi ponsel: WA mengambang, CTA kartu berisi nama paket, sembunyi di detail (ada tombol tetap)", async () => {
+  const p = await mobile.newPage();
+  await p.goto(BASE + "/");
+  const fl = p.getByTestId("floating-wa");
+  expect(await fl.isVisible(), "Tombol WA mengambang tidak terlihat di beranda");
+  expect((await fl.getAttribute("href")).startsWith(`https://wa.me/${TEST_WA}`), "Link WA mengambang salah");
+  const card = p.getByTestId("package-card").filter({ hasText: "Japan + Brunei" });
+  const cta = card.getByRole("link", { name: /Tanya/ });
+  const msg = decodeURIComponent((await cta.getAttribute("href")).split("text=")[1]);
+  expect(msg.includes("Japan + Brunei Darussalam") && msg.includes("/paket/japan-brunei-tokyo-april-2027"), "CTA kartu tanpa nama paket/URL: " + msg);
+  await card.getByRole("link", { name: "Lihat Detail" }).click();
+  await p.waitForURL(/\/paket\/japan-brunei-tokyo-april-2027/);
+  expect(!(await p.getByTestId("floating-wa").isVisible()), "WA mengambang menumpuk dengan tombol tetap di detail");
+  expect(await p.locator("div.fixed.bottom-0 a").isVisible(), "Tombol tetap detail tidak terlihat");
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow <= 1, `Halaman detail melebar ${overflow}px`);
+  await p.goto(BASE + "/");
+  const o2 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(o2 <= 1, `Beranda melebar ${o2}px`);
+  await p.screenshot({ path: `${OUT}/ponsel-beranda.png`, fullPage: true });
+  await p.close();
+});
+
+await scenario("B7", "Formulir konsultasi beranda + jadwal pilihan di detail → tercatat di admin & CSV", async () => {
+  const p = await mobile.newPage();
+  await p.goto(BASE + "/#konsultasi");
+  const home = p.locator("#konsultasi form");
+  await home.getByLabel("Nama lengkap").fill("UAT Konsultasi Beranda");
+  await home.getByLabel("Nomor WhatsApp", { exact: true }).fill("081377778888");
+  await home.getByLabel("Paket pilihan").selectOption({ label: "Japan + Brunei Darussalam — Tokyo" });
+  await home.getByRole("checkbox").check();
+  await home.getByRole("button", { name: "Kirim permintaan konsultasi" }).click();
+  await p.locator("#konsultasi").getByText("Berhasil terkirim").waitFor();
+
+  await p.goto(BASE + UK + "#daftar");
+  const f = p.locator("#daftar form");
+  await f.getByLabel("Nama lengkap").fill("UAT Pilih Jadwal");
+  await f.getByLabel("Nomor WhatsApp", { exact: true }).fill("081399990000");
+  await f.getByLabel("Jadwal pilihan").selectOption({ label: "20–30 Maret 2027" });
+  await f.getByRole("checkbox").check();
+  await f.getByRole("button", { name: "Kirim data minat" }).click();
+  await p.locator("#daftar").getByText("Berhasil terkirim").waitFor();
+  const wa = await p.locator("#daftar").getByRole("link", { name: /Lanjutkan chat/ }).getAttribute("href");
+  expect(decodeURIComponent(wa).includes("20–30 Maret 2027"), "Pesan WA lanjutan tanpa jadwal pilihan");
+  await p.close();
+
+  const a = await admin.newPage();
+  await a.goto(BASE + "/admin/minat");
+  await a.getByTestId("lead-row").filter({ hasText: "UAT Konsultasi Beranda" }).waitFor();
+  const row = a.getByTestId("lead-row").filter({ hasText: "UAT Pilih Jadwal" });
+  expect((await row.textContent()).includes("Jadwal: 20–30 Maret 2027"), "Jadwal pilihan tidak tampil di admin");
+  const csv = await (await a.request.get(BASE + "/admin/minat/export")).text();
+  expect(csv.includes("Jadwal") && csv.includes("20–30 Maret 2027"), "Kolom jadwal tidak ada di CSV");
+  await a.close();
 });
 
 await scenario("A9", "Logout menutup akses admin", async () => {

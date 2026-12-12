@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPublishedPackages } from "@/lib/data/cached";
+import { getPublishedPackages, getSettings } from "@/lib/data/cached";
+import { packageWaLink } from "@/lib/whatsapp";
+import { nextDeparture } from "@/lib/departures";
 import { applyFilters, DURATIONS, filterOptions, parseFilters } from "@/lib/filters";
 import { PackageCard } from "@/components/site/PackageCard";
 import { monthLabel } from "@/lib/format";
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function PackagesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const all = await getPublishedPackages();
+  const [all, settings] = await Promise.all([getPublishedPackages(), getSettings()]);
   const f = parseFilters(sp);
   const list = applyFilters(all, f);
   const opts = filterOptions(all);
@@ -68,7 +70,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
       </p>
       {list.length ? (
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((p) => <li key={p.id} className="flex"><PackageCard pkg={p} headingLevel={2} /></li>)}
+          {list.map((p) => <li key={p.id} className="flex"><PackageCard pkg={p} headingLevel={2} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>)}
         </ul>
       ) : (
         <div className="card mt-4 p-8 text-center">

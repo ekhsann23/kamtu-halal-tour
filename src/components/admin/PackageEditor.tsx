@@ -10,6 +10,8 @@ import { FormMessage, StatusBadge } from "./ui";
 import { ImageField } from "./ImageField";
 import { StringListEditor } from "./ListEditor";
 import { ItineraryEditor } from "./ItineraryEditor";
+import { DepartureEditor } from "./DepartureEditor";
+import { deriveDates } from "@/lib/departures";
 
 type Draft = Omit<TourPackage, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
 
@@ -19,7 +21,7 @@ export const emptyPackage: Draft = {
   start_date: null, end_date: null, duration_days: null, departure_city: "", price_from: null, price_original: null,
   price_note: "", price_tiers: [], airline: "", flight_info: "", baggage: "", hotel_info: "", transport_info: "",
   tour_leader_info: "", documents_info: "", payment_terms: "", includes: [], excludes: [], prayer_info: "",
-  halal_food_info: "", muslim_friendly_notes: "", terms: "", itinerary: [], itinerary_is_sample: false, seo_title: "", seo_description: "",
+  halal_food_info: "", muslim_friendly_notes: "", terms: "", itinerary: [], itinerary_is_sample: false, departures: [], seo_title: "", seo_description: "",
 };
 
 const num = (v: string) => {
@@ -47,7 +49,7 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
 
   const payload = useMemo(() => JSON.stringify(p), [p]);
   const previewPkg = useMemo(
-    () => ({ ...p, id: p.id || "00000000-0000-4000-8000-000000000000", created_at: "", updated_at: "" }) as TourPackage,
+    () => deriveDates({ ...p, id: p.id || "00000000-0000-4000-8000-000000000000", created_at: "", updated_at: "" } as TourPackage),
     [p],
   );
 
@@ -73,7 +75,7 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
     );
   };
 
-  const autoDays = daysBetweenInclusive(p.start_date, p.end_date);
+  const autoDays = daysBetweenInclusive(previewPkg.start_date, previewPkg.end_date);
 
   return (
     <form action={action} className="space-y-6">
@@ -177,25 +179,15 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
           </Section>
 
           <Section title="Jadwal & harga" id="sec-harga">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <label htmlFor="pkg-start" className="field-label">Tanggal berangkat</label>
-                <input id="pkg-start" type="date" className="field" value={p.start_date ?? ""} onChange={(ev) => set("start_date", ev.target.value || null)} />
-              </div>
-              <div>
-                <label htmlFor="pkg-end" className="field-label">Tanggal pulang</label>
-                <input id="pkg-end" type="date" className="field" value={p.end_date ?? ""} aria-invalid={e.end_date ? true : undefined} onChange={(ev) => set("end_date", ev.target.value || null)} />
-                {e.end_date && <p className="field-error">{e.end_date}</p>}
-              </div>
-              <div>
-                <label htmlFor="pkg-days" className="field-label">Durasi (hari)</label>
-                <input id="pkg-days" type="number" min={1} max={90} className="field" value={p.duration_days ?? ""} placeholder={autoDays ? String(autoDays) : ""} aria-describedby="pkg-days-hint" onChange={(ev) => set("duration_days", ev.target.value ? Number(ev.target.value) : null)} />
-                <p id="pkg-days-hint" className="field-hint">Kosongkan untuk dihitung dari tanggal{autoDays ? ` (${autoDays} hari)` : ""}.</p>
-              </div>
+            <DepartureEditor items={p.departures} onChange={(v) => set("departures", v)} errors={e} />
+            <div className="max-w-xs">
+              <label htmlFor="pkg-days" className="field-label">Durasi (hari)</label>
+              <input id="pkg-days" type="number" min={1} max={90} className="field" value={p.duration_days ?? ""} placeholder={autoDays ? String(autoDays) : ""} aria-describedby="pkg-days-hint" onChange={(ev) => set("duration_days", ev.target.value ? Number(ev.target.value) : null)} />
+              <p id="pkg-days-hint" className="field-hint">Kosongkan untuk dihitung dari jadwal terdekat{autoDays ? ` (${autoDays} hari)` : ""}.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="pkg-price" className="field-label">Harga mulai dari (Rp)</label>
+                <label htmlFor="pkg-price" className="field-label">Harga mulai dari (Rp) — dipakai bila jadwal tidak punya harga sendiri</label>
                 <input id="pkg-price" inputMode="numeric" className="field" value={p.price_from ?? ""} placeholder="6150000" onChange={(ev) => set("price_from", num(ev.target.value))} aria-invalid={e.price_from ? true : undefined} />
                 {e.price_from && <p className="field-error">{e.price_from}</p>}
               </div>

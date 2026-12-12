@@ -25,7 +25,7 @@ Pengunjung ─► Hosting Next.js (Netlify / Vercel, domain bawaan *.netlify.app
    ```
 
 ## Langkah 2 — Supabase (database, login admin, gambar)
-Ikuti bagian "Menjalankan dengan Supabase" di README: buat proyek Free → jalankan `supabase/migrations/20261211000000_init.sql` lalu `supabase/seed.sql` di SQL Editor → buat user admin + matikan pendaftaran publik → masukkan user ke `admin_users`.
+Ikuti bagian "Menjalankan dengan Supabase" di README: buat proyek Free → jalankan `supabase/migrations/20261211000000_init.sql`, lalu `supabase/migrations/20261212000000_jadwal_galeri.sql`, lalu `supabase/seed.sql` di SQL Editor → buat user admin + matikan pendaftaran publik → masukkan user ke `admin_users`.
 
 Pilih region terdekat dengan pengunjung (mis. Singapura).
 

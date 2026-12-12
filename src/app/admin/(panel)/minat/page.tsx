@@ -33,7 +33,7 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
                 <div className="min-w-0">
                   <p className="font-bold">{l.name} <span className="text-sm font-normal text-slate-500">· {l.kind === "kontak" ? "Pesan kontak" : "Formulir minat"}</span></p>
                   <p className="text-sm"><a href={waHref(l.whatsapp)} target="_blank" rel="noopener noreferrer" className="font-semibold text-wa underline">{l.whatsapp}</a>{l.participants ? ` · ${l.participants} orang` : ""}</p>
-                  <p className="text-sm text-slate-700">{l.package_title || "—"}</p>
+                  <p className="text-sm text-slate-700">{l.package_title || "—"}{l.departure_label && <span className="block text-xs text-slate-500">Jadwal: {l.departure_label}</span>}</p>
                   {l.message && <p className="mt-1 whitespace-pre-line text-sm text-slate-700">“{l.message}”</p>}
                   <p className="mt-1 text-xs text-slate-500">
                     {new Date(l.created_at).toLocaleString("id-ID")}

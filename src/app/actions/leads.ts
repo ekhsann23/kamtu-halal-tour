@@ -3,6 +3,7 @@
 import { repo } from "@/lib/data";
 import { leadSchema, zodErrors, type FieldErrors } from "@/lib/validation";
 import { packageWaMessage, waLink, generalWaMessage } from "@/lib/whatsapp";
+import { departureLabel } from "@/lib/departures";
 
 export interface LeadState {
   ok: boolean;
@@ -23,7 +24,7 @@ function rateLimited(key: string): boolean {
 
 export async function submitLead(_prev: LeadState, formData: FormData): Promise<LeadState> {
   const raw = Object.fromEntries(
-    ["kind", "name", "whatsapp", "participants", "package_id", "message", "source_url", "utm_source", "utm_medium", "utm_campaign"].map(
+    ["kind", "name", "whatsapp", "participants", "package_id", "message", "departure_label", "source_url", "utm_source", "utm_medium", "utm_campaign"].map(
       (k) => [k, String(formData.get(k) ?? "")],
     ),
   );
@@ -47,8 +48,15 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
     const pkg = parsed.data.package_id ? await r.getPackageById(parsed.data.package_id) : null;
     if (pkg && pkg.status === "published") {
       packageTitle = pkg.title;
-      waUrl = waLink(settings, packageWaMessage(settings, pkg, { name: parsed.data.name, participants: parsed.data.participants }));
+      // Hanya terima label yang memang salah satu jadwal paket ini.
+      const label = pkg.departures.some((d) => departureLabel(d) === parsed.data.departure_label) ? parsed.data.departure_label : "";
+      parsed.data.departure_label = label;
+      waUrl = waLink(
+        settings,
+        packageWaMessage(settings, pkg, { name: parsed.data.name, participants: parsed.data.participants, departureLabel: label || undefined }),
+      );
     } else {
+      parsed.data.departure_label = "";
       waUrl = waLink(settings, generalWaMessage(settings));
     }
     await r.createLead({

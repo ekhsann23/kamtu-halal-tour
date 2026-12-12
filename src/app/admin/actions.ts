@@ -7,14 +7,17 @@ import { requireAdmin, signIn, signOut } from "@/lib/auth";
 import { uploadImage } from "@/lib/storage";
 import {
   articleSchema,
+  departureSchema,
   faqSchema,
+  gallerySchema,
   packageSchema,
   settingsSchema,
   testimonialSchema,
   zodErrors,
   type FieldErrors,
 } from "@/lib/validation";
-import type { Article, LeadStatus, PublishStatus, TourPackage } from "@/lib/types";
+import type { Article, Departure, LeadStatus, PublishStatus, TourPackage } from "@/lib/types";
+import { deriveDates } from "@/lib/departures";
 import { LEAD_STATUSES } from "@/lib/types";
 import { newId, slugify } from "@/lib/format";
 
@@ -88,12 +91,13 @@ export async function savePackageAction(_prev: FormState, fd: FormData): Promise
   }
   const existing = data.id ? await r.getPackageById(data.id) : null;
   const now = new Date().toISOString();
-  const pkg: TourPackage = {
+  // Tanggal ringkas paket (kartu, filter, SEO) selalu mengikuti jadwal terdekat.
+  const pkg: TourPackage = deriveDates({
     ...data,
     id,
     created_at: existing?.created_at ?? now,
     updated_at: now,
-  };
+  });
   try {
     await r.savePackage(pkg);
   } catch (e) {
@@ -149,6 +153,80 @@ export async function deletePackageAction(fd: FormData) {
   await repo().deletePackage(str(fd, "id"));
   refresh();
   redirect("/admin/paket?dihapus=1");
+}
+
+// ---------- Jadwal keberangkatan (menu Jadwal) ----------
+function readDeparture(fd: FormData, id: string) {
+  const n = (k: string) => {
+    const d = str(fd, k).replace(/\D/g, "");
+    return d === "" ? null : Number(d);
+  };
+  const status = str(fd, "status");
+  return departureSchema.safeParse({
+    id,
+    start_date: str(fd, "start_date"),
+    end_date: str(fd, "end_date"),
+    price: n("price"),
+    price_original: n("price_original"),
+    status: status === "" ? null : status,
+    status_verified: fd.get("status_verified") === "on",
+    seats_note: str(fd, "seats_note"),
+    note: str(fd, "note"),
+  });
+}
+
+async function writeDepartures(pkgId: string, fn: (list: Departure[]) => Departure[]): Promise<FormState> {
+  const r = repo();
+  const p = await r.getPackageById(pkgId);
+  if (!p) return { ok: false, message: "Paket tidak ditemukan.", errors: {} };
+  await r.savePackage(deriveDates({ ...p, departures: fn(p.departures), updated_at: new Date().toISOString() }));
+  refresh();
+  return { ok: true, message: "Jadwal tersimpan.", errors: {}, savedAt: Date.now() };
+}
+
+export async function saveDepartureAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const pkgId = str(fd, "package_id");
+  if (!pkgId) return { ok: false, message: "Pilih paket.", errors: { package_id: "Pilih paket" } };
+  const depId = str(fd, "id") || Math.random().toString(36).slice(2, 10);
+  const parsed = readDeparture(fd, depId);
+  if (!parsed.success) return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
+  if (parsed.data.status_verified && !parsed.data.status) {
+    return { ok: false, message: "Pilih status sebelum menandai terverifikasi.", errors: { status: "Pilih status" } };
+  }
+  return writeDepartures(pkgId, (list) =>
+    list.some((d) => d.id === depId) ? list.map((d) => (d.id === depId ? parsed.data : d)) : [...list, parsed.data],
+  );
+}
+
+export async function deleteDepartureAction(fd: FormData) {
+  await requireAdmin();
+  const [pkgId, depId] = str(fd, "id").split("::");
+  await writeDepartures(pkgId, (list) => list.filter((d) => d.id !== depId));
+}
+
+// ---------- Galeri ----------
+export async function saveGalleryAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = gallerySchema.safeParse({
+    id: str(fd, "id") || undefined,
+    url: str(fd, "url"),
+    alt: str(fd, "alt"),
+    caption: str(fd, "caption"),
+    destination: str(fd, "destination"),
+    sort_order: str(fd, "sort_order") || "0",
+    is_published: fd.get("is_published") === "on",
+  });
+  if (!parsed.success) return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
+  await repo().saveGalleryItem({ ...parsed.data, id: parsed.data.id || newId() });
+  refresh();
+  return { ok: true, message: "Foto galeri tersimpan.", errors: {}, savedAt: Date.now() };
+}
+
+export async function deleteGalleryAction(fd: FormData) {
+  await requireAdmin();
+  await repo().deleteGalleryItem(str(fd, "id"));
+  refresh();
 }
 
 // ---------- Artikel ----------

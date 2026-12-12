@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import type { SiteSettings } from "@/lib/types";
+import type { SiteSettings, Step } from "@/lib/types";
 import { saveSettingsAction, type FormState } from "@/app/admin/actions";
 import { FormMessage } from "./ui";
 import { ImageField } from "./ImageField";
@@ -32,6 +32,39 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         {o.hint && <p id={`${id}-hint`} className="field-hint">{o.hint}</p>}
         {e[k] && <p className="field-error">{e[k]}</p>}
       </div>
+    );
+  };
+
+  const steps = (k: "booking_steps" | "travel_process", legend: string, prefix: string) => {
+    const list = s[k] as Step[];
+    const upd = (v: Step[]) => set(k, v);
+    const move = (i: number, d: number) => {
+      const j = i + d;
+      if (j < 0 || j >= list.length) return;
+      const n = [...list];
+      [n[i], n[j]] = [n[j], n[i]];
+      upd(n);
+    };
+    return (
+      <fieldset>
+        <legend className="field-label">{legend}</legend>
+        <ol className="space-y-3">
+          {list.map((st, i) => (
+            <li key={i} className="rounded-xl border p-3">
+              <label htmlFor={`${prefix}-t-${i}`} className="field-label">Langkah {i + 1} — judul</label>
+              <input id={`${prefix}-t-${i}`} className="field" value={st.title} onChange={(ev) => upd(list.map((x, j) => (j === i ? { ...x, title: ev.target.value } : x)))} />
+              <label htmlFor={`${prefix}-d-${i}`} className="field-label mt-2">Langkah {i + 1} — keterangan</label>
+              <textarea id={`${prefix}-d-${i}`} rows={2} className="field" value={st.description} onChange={(ev) => upd(list.map((x, j) => (j === i ? { ...x, description: ev.target.value } : x)))} />
+              <div className="mt-2 flex gap-2">
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Naikkan langkah ${i + 1}`}>↑</button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => move(i, 1)} disabled={i === list.length - 1} aria-label={`Turunkan langkah ${i + 1}`}>↓</button>
+                <button type="button" className="btn btn-sm text-accent-600 hover:bg-red-50" onClick={() => upd(list.filter((_, j) => j !== i))}>Hapus</button>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {list.length < 8 && <button type="button" className="btn btn-outline btn-sm mt-2" onClick={() => upd([...list, { title: "", description: "" }])}>+ Tambah langkah</button>}
+      </fieldset>
     );
   };
 
@@ -89,6 +122,44 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
           </ul>
           <button type="button" className="btn btn-outline btn-sm mt-2" onClick={() => set("highlights", [...s.highlights, { title: "", description: "" }])}>+ Tambah keunggulan</button>
         </fieldset>
+      </section>
+
+      <section className="card space-y-4 p-5" aria-labelledby="s-promo">
+        <h2 id="s-promo" className="text-lg font-extrabold text-brand-800">Konten promosi</h2>
+        <label className="flex items-center gap-2 font-semibold">
+          <input type="checkbox" checked={s.promo_enabled} onChange={(ev) => set("promo_enabled", ev.target.checked)} className="h-5 w-5 accent-brand-700" />
+          Tampilkan bar promo di bagian atas situs
+        </label>
+        <div className="grid gap-4 md:grid-cols-2">
+          {f("promo_text", "Teks bar promo", { placeholder: "mis. Open trip Lebaran 2027 sudah dibuka" })}
+          {f("promo_link", "Tautan bar promo (opsional)", { placeholder: "/jadwal atau /paket/…", hint: "Diawali / untuk halaman situs ini, atau https://." })}
+        </div>
+        {f("cta_title", "Judul ajakan di bawah beranda")}
+        {f("cta_text", "Teks ajakan di bawah beranda", { area: true, rows: 2 })}
+      </section>
+
+      <section className="card space-y-4 p-5" aria-labelledby="s-company">
+        <h2 id="s-company" className="text-lg font-extrabold text-brand-800">Profil perusahaan & layanan</h2>
+        <p className="text-sm text-slate-600">Isi hanya informasi yang benar dan dapat dibuktikan. Nama badan usaha dan izin hanya tampil bila diisi.</p>
+        {f("company_profile", "Profil singkat (halaman Tentang)", { area: true, rows: 5, hint: "Format: ## subjudul, - poin." })}
+        <div className="grid gap-4 md:grid-cols-2">
+          {f("company_legal_name", "Nama badan usaha (opsional)", { placeholder: "PT …" })}
+          {f("company_license", "Nomor izin usaha (opsional)", { hint: "Kosongkan bila belum ada dokumen resmi." })}
+        </div>
+        {f("halal_service_info", "Informasi layanan wisata halal", { area: true, rows: 3 })}
+        {f("assistance_info", "Informasi fasilitas & pendampingan", { area: true, rows: 3 })}
+      </section>
+
+      <section className="card space-y-4 p-5" aria-labelledby="s-steps">
+        <h2 id="s-steps" className="text-lg font-extrabold text-brand-800">Cara pemesanan & proses perjalanan</h2>
+        {steps("booking_steps", "Tahapan cara pemesanan (beranda)", "bk")}
+        {steps("travel_process", "Proses perjalanan (halaman Tentang)", "tp")}
+      </section>
+
+      <section className="card space-y-4 p-5" aria-labelledby="s-policy">
+        <h2 id="s-policy" className="text-lg font-extrabold text-brand-800">Pembayaran & pembatalan</h2>
+        {f("payment_policy", "Kebijakan pembayaran", { area: true, rows: 5, hint: "Tampil di halaman /ketentuan. Format: ## subjudul, - poin." })}
+        {f("cancellation_policy", "Kebijakan pembatalan & pengembalian dana", { area: true, rows: 5 })}
       </section>
 
       <section className="card space-y-4 p-5" aria-labelledby="s-legal">

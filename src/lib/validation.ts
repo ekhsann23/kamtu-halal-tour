@@ -26,6 +26,21 @@ const strList = (maxItems: number, maxLen: number) =>
   z.array(z.string().trim().max(maxLen)).max(maxItems).transform((l) => l.filter(Boolean)).default([]);
 const status = z.enum(["draft", "published", "archived"]);
 
+const ymd = z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal wajib diisi (YYYY-MM-DD)");
+export const departureSchema = z
+  .object({
+    id: z.string().min(1).max(40),
+    start_date: ymd,
+    end_date: ymd,
+    price: money,
+    price_original: money,
+    status: z.enum(["terkonfirmasi", "menunggu_konfirmasi", "tersedia", "hampir_penuh", "penuh"]).nullable(),
+    status_verified: z.boolean(),
+    seats_note: text(80),
+    note: text(200),
+  })
+  .refine((d) => d.end_date >= d.start_date, { message: "Tanggal pulang tidak boleh sebelum tanggal berangkat", path: ["end_date"] });
+
 export const packageSchema = z
   .object({
     id: z.string().uuid().optional(),
@@ -89,6 +104,7 @@ export const packageSchema = z
       .max(45)
       .default([]),
     itinerary_is_sample: z.boolean(),
+    departures: z.array(departureSchema).max(50).default([]),
     seo_title: text(70),
     seo_description: text(200),
   })
@@ -112,6 +128,16 @@ export const articleSchema = z.object({
   status,
   seo_title: text(70),
   seo_description: text(200),
+});
+
+export const gallerySchema = z.object({
+  id: z.string().uuid().optional(),
+  url: imageUrl.refine((v) => v !== "", "Pilih atau unggah gambar"),
+  alt: reqText("Teks alternatif", 3, 200),
+  caption: text(120),
+  destination: text(80),
+  sort_order: z.coerce.number().int().min(0).max(9999),
+  is_published: z.boolean(),
 });
 
 export const faqSchema = z.object({
@@ -154,6 +180,7 @@ export const leadSchema = z.object({
     .nullable(),
   package_id: z.string().uuid().nullable().or(z.literal("").transform(() => null)),
   message: text(2000),
+  departure_label: text(120),
   consent: z.literal(true, { message: "Anda perlu menyetujui penggunaan data kontak" }),
   source_url: text(500),
   utm_source: text(100),
@@ -193,6 +220,20 @@ export const settingsSchema = z.object({
   price_disclaimer: text(500),
   consent_text: reqText("Teks persetujuan", 10, 500),
   privacy_policy: text(20000),
+  promo_enabled: z.boolean(),
+  promo_text: text(160),
+  promo_link: z.string().trim().max(300).refine((v) => v === "" || v.startsWith("/") || /^https:\/\//.test(v), "Tautan harus diawali / atau https://"),
+  cta_title: text(120),
+  cta_text: text(400),
+  company_profile: text(5000),
+  company_legal_name: text(150),
+  company_license: text(200),
+  booking_steps: z.array(z.object({ title: text(80), description: text(400) })).max(8).transform((l) => l.filter((x) => x.title)),
+  travel_process: z.array(z.object({ title: text(80), description: text(600) })).max(8).transform((l) => l.filter((x) => x.title)),
+  halal_service_info: text(3000),
+  assistance_info: text(3000),
+  payment_policy: text(5000),
+  cancellation_policy: text(5000),
 });
 
 export type FieldErrors = Record<string, string>;

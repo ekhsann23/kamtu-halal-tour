@@ -1,4 +1,4 @@
-import type { Article, Faq, SiteSettings, Testimonial, TourPackage, ItineraryDay } from "../lib/types";
+import type { Article, Departure, Faq, GalleryItem, SiteSettings, Testimonial, TourPackage, ItineraryDay } from "../lib/types";
 import { CONFIRM } from "../lib/types";
 
 /**
@@ -17,6 +17,11 @@ function sampleItinerary(days: { title: string; acts: string[] }[]): ItineraryDa
     date_label: "",
     activities: d.acts.map((t, j) => ({ id: `d${i + 1}a${j + 1}`, time: "", text: t })),
   }));
+}
+
+/** Jadwal dari poster. Status sengaja kosong: poster tidak menyebut ketersediaan kursi. */
+function dep(id: string, start: string, end: string): Departure {
+  return { id, start_date: start, end_date: end, price: null, price_original: null, status: null, status_verified: false, seats_note: "", note: "" };
 }
 
 const basePkg = {
@@ -61,6 +66,7 @@ export const seedPackages: TourPackage[] = [
     start_date: "2027-03-19",
     end_date: "2027-03-21",
     duration_days: 3,
+    departures: [dep("j1", "2027-03-19", "2027-03-21")],
     price_from: 6150000,
     price_original: 7200000,
     hotel_info: `Hotel termasuk dalam paket. Nama dan kelas hotel ${CONFIRM}`,
@@ -97,6 +103,7 @@ export const seedPackages: TourPackage[] = [
     start_date: "2027-03-20",
     end_date: "2027-03-30",
     duration_days: 11,
+    departures: [dep("j1", "2027-03-20", "2027-03-30")],
     price_from: 28900000,
     price_original: 35900000,
     hotel_info: `Hotel termasuk dalam paket. Nama dan kelas hotel ${CONFIRM}`,
@@ -135,6 +142,7 @@ export const seedPackages: TourPackage[] = [
     start_date: "2027-04-22",
     end_date: "2027-04-27",
     duration_days: 6,
+    departures: [dep("j1", "2027-04-22", "2027-04-27")],
     price_from: 13900000,
     price_original: 15900000,
     hotel_info: `Hotel termasuk dalam paket. Nama dan kelas hotel ${CONFIRM}`,
@@ -219,6 +227,13 @@ export const seedFaqs: Faq[] = [
 
 export const seedTestimonials: Testimonial[] = [];
 
+/** Galeri awal berisi ilustrasi buatan sendiri. Ganti dengan foto milik Kamtu lewat Admin → Galeri. */
+export const seedGallery: GalleryItem[] = [
+  { id: "9d2f3e1e-0b5d-4d0c-9a01-000000000001", url: "/images/destinasi/brunei.svg", alt: "Ilustrasi masjid berkubah emas di tepi air", caption: "Bandar Seri Begawan", destination: "Brunei Darussalam", sort_order: 1, is_published: true },
+  { id: "9d2f3e1e-0b5d-4d0c-9a01-000000000002", url: "/images/destinasi/united-kingdom.svg", alt: "Ilustrasi menara jam dan jembatan kota London", caption: "London", destination: "Inggris", sort_order: 2, is_published: true },
+  { id: "9d2f3e1e-0b5d-4d0c-9a01-000000000003", url: "/images/destinasi/japan.svg", alt: "Ilustrasi gunung bersalju, pagoda merah, dan bunga sakura", caption: "Tokyo", destination: "Jepang", sort_order: 3, is_published: true },
+];
+
 export const seedSettings: SiteSettings = {
   brand_name: "Kamtu Halal Tour",
   site_title: "Kamtu Tour Travel | Open Trip Brunei, Asia, Eropa, Turki",
@@ -263,4 +278,27 @@ export const seedSettings: SiteSettings = {
   consent_text:
     "Saya setuju data kontak saya (nama dan nomor WhatsApp) digunakan oleh Kamtu Halal Tour untuk menghubungi saya terkait paket ini, sesuai Kebijakan Privasi.",
   privacy_policy: "",
+  promo_enabled: true,
+  promo_text: "Open trip Edisi Lebaran 2027 ke Brunei & Inggris sudah dibuka.",
+  promo_link: "/jadwal",
+  cta_title: "Masih bingung pilih paket?",
+  cta_text: "Ceritakan rencana Anda — jumlah peserta, waktu cuti, dan destinasi impian. Tim kami bantu carikan pilihan yang pas.",
+  company_profile: `Kamtu Halal Tour (Kamtu Tour & Travel) menyelenggarakan open trip ke luar negeri untuk keluarga, pasangan, dan rombongan Muslim Indonesia, dengan perhatian pada waktu ibadah dan kenyamanan perjalanan. ${CONFIRM} — lengkapi profil, tahun berdiri, dan alamat kantor.`,
+  company_legal_name: "",
+  company_license: "",
+  booking_steps: [
+    { title: "Pilih paket & jadwal", description: "Bandingkan tanggal, harga, dan fasilitas di halaman paket atau jadwal keberangkatan." },
+    { title: "Konsultasi", description: "Chat via WhatsApp atau isi formulir. Tim kami menjelaskan ketersediaan kursi dan detail perjalanan." },
+    { title: "Daftar & bayar uang muka", description: `Kirim data peserta dan lakukan pembayaran sesuai ketentuan ${CONFIRM}.` },
+    { title: "Persiapan & berangkat", description: "Kami informasikan dokumen, perlengkapan, dan jadwal kumpul sebelum keberangkatan." },
+  ],
+  travel_process: [
+    { title: "Sebelum berangkat", description: `Pengumpulan dokumen, informasi itinerary final, dan briefing perjalanan ${CONFIRM}.` },
+    { title: "Selama perjalanan", description: "Didampingi tour leader sesuai fasilitas paket. Waktu ibadah diperhatikan dalam penyusunan jadwal." },
+    { title: "Setelah pulang", description: `Dokumentasi perjalanan untuk paket yang mencantumkan fasilitas dokumentasi ${CONFIRM}.` },
+  ],
+  halal_service_info: `Kami menyusun perjalanan dengan memperhatikan waktu salat dan pilihan makanan halal. Rincian per paket (lokasi salat, jenis makanan) dicantumkan di halaman paket bila sudah tersedia. ${CONFIRM}`,
+  assistance_info: "Paket yang sedang dibuka saat ini sudah termasuk tour leader. Fasilitas lain berbeda per paket — lihat daftar \"Termasuk\" di masing-masing paket.",
+  payment_policy: `${CONFIRM} Jelaskan besaran uang muka, batas pelunasan, dan metode pembayaran resmi.`,
+  cancellation_policy: `${CONFIRM} Jelaskan ketentuan pembatalan, pengembalian dana, dan penggantian peserta.`,
 };

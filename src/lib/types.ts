@@ -26,6 +26,28 @@ export interface PriceTier {
   note: string;
 }
 
+export type DepartureStatus = "terkonfirmasi" | "menunggu_konfirmasi" | "tersedia" | "hampir_penuh" | "penuh";
+export const DEPARTURE_STATUSES: { value: DepartureStatus; label: string; tone: string }[] = [
+  { value: "terkonfirmasi", label: "Terkonfirmasi berangkat", tone: "bg-green-100 text-green-900 border-green-300" },
+  { value: "menunggu_konfirmasi", label: "Menunggu konfirmasi", tone: "bg-slate-100 text-slate-800 border-slate-300" },
+  { value: "tersedia", label: "Tersedia", tone: "bg-sky-100 text-sky-900 border-sky-300" },
+  { value: "hampir_penuh", label: "Hampir penuh", tone: "bg-amber-100 text-amber-900 border-amber-300" },
+  { value: "penuh", label: "Penuh", tone: "bg-red-100 text-red-900 border-red-300" },
+];
+
+/** Satu jadwal keberangkatan. Status hanya ditampilkan bila diisi DAN diverifikasi admin. */
+export interface Departure {
+  id: string;
+  start_date: string; // YYYY-MM-DD
+  end_date: string;
+  price: number | null; // kosong = pakai harga "mulai dari" paket
+  price_original: number | null;
+  status: DepartureStatus | null;
+  status_verified: boolean;
+  seats_note: string; // mis. "Sisa 8 kursi" — hanya bila datanya pasti
+  note: string;
+}
+
 export interface TourPackage {
   id: string;
   slug: string;
@@ -67,6 +89,7 @@ export interface TourPackage {
   terms: string;
   itinerary: ItineraryDay[];
   itinerary_is_sample: boolean;
+  departures: Departure[];
   seo_title: string;
   seo_description: string;
   created_at: string;
@@ -93,6 +116,16 @@ export interface Faq {
   id: string;
   question: string;
   answer: string;
+  sort_order: number;
+  is_published: boolean;
+}
+
+export interface GalleryItem {
+  id: string;
+  url: string;
+  alt: string;
+  caption: string;
+  destination: string;
   sort_order: number;
   is_published: boolean;
 }
@@ -126,6 +159,7 @@ export interface Lead {
   package_id: string | null;
   package_title: string;
   message: string;
+  departure_label: string;
   consent: boolean;
   source_url: string;
   utm_source: string;
@@ -138,6 +172,11 @@ export interface Lead {
 export type NewLead = Omit<Lead, "id" | "created_at" | "status" | "admin_note">;
 
 export interface Highlight {
+  title: string;
+  description: string;
+}
+
+export interface Step {
   title: string;
   description: string;
 }
@@ -166,4 +205,20 @@ export interface SiteSettings {
   price_disclaimer: string;
   consent_text: string;
   privacy_policy: string;
+  // --- Konten promosi ---
+  promo_enabled: boolean;
+  promo_text: string;
+  promo_link: string;
+  cta_title: string;
+  cta_text: string;
+  // --- Kepercayaan & informasi perusahaan ---
+  company_profile: string;
+  company_legal_name: string; // tampil hanya bila diisi
+  company_license: string; // nomor izin usaha — tampil hanya bila diisi
+  booking_steps: Step[];
+  travel_process: Step[];
+  halal_service_info: string;
+  assistance_info: string;
+  payment_policy: string;
+  cancellation_policy: string;
 }

@@ -9,6 +9,15 @@ import { Marked } from "@/components/site/Marked";
 import { generalWaMessage, waLink } from "@/lib/whatsapp";
 import { CheckIcon } from "@/components/site/icons";
 import { formatDate } from "@/lib/format";
+import { nextDeparture, parseScheduleFilters, scheduleOptions, scheduleRows } from "@/lib/departures";
+import { packageWaLink } from "@/lib/whatsapp";
+import { ScheduleList } from "@/components/site/ScheduleList";
+import { ScheduleFilterForm } from "@/components/site/ScheduleFilterForm";
+import { GalleryGrid } from "@/components/site/GalleryGrid";
+import { Steps } from "@/components/site/Steps";
+import { FaqList } from "@/components/site/FaqList";
+import { LeadForm } from "@/components/site/LeadForm";
+import { MosqueIcon, UsersIcon, XIcon } from "@/components/site/icons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -22,16 +31,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const r = repo();
-  const [settings, packages, faqs, testimonials, articles] = await Promise.all([
+  const [settings, packages, faqs, testimonials, articles, gallery] = await Promise.all([
     getSettings(),
     getPublishedPackages(),
     r.listFaqs(),
     r.listTestimonials(),
     r.listArticles(),
+    r.listGallery(),
   ]);
   const promoted = packages.filter((p) => p.is_promoted);
   const featured = (promoted.length ? promoted : packages).slice(0, 6);
   const wa = waLink(settings, generalWaMessage(settings));
+  const rows = scheduleRows(packages);
+  const airlines = [...new Set(packages.map((p) => p.airline).filter((a) => a && !a.includes("[PERLU")))];
+  const pubGallery = gallery.filter((g) => g.is_published).slice(0, 7);
+  const sectionTitle = "text-3xl font-extrabold text-brand-800";
 
   return (
     <>
@@ -40,8 +54,8 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10">
           <Img src={settings.hero_image} alt="" sizes="100vw" priority />
         </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/90 via-brand-800/70 to-brand-700/10" />
-        <div className="container-page py-16 md:py-24">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/90 via-brand-800/75 to-brand-700/20" />
+        <div className="container-page py-14 md:py-20">
           <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">#LiburanNyaman · #SholatTerjaga</p>
           <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">{settings.hero_title}</h1>
           {settings.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-brand-50 md:text-xl">{settings.hero_subtitle}</p>}
@@ -63,34 +77,32 @@ export default async function HomePage() {
               </ul>
             </div>
           )}
+          {rows.length > 0 && (
+            <div className="mt-10 max-w-4xl rounded-2xl bg-brand-900/60 p-4 backdrop-blur md:p-5">
+              <p className="mb-3 font-bold">Cari jadwal keberangkatan</p>
+              <ScheduleFilterForm f={parseScheduleFilters({})} opts={scheduleOptions(rows)} compact />
+            </div>
+          )}
         </div>
       </section>
 
-      {/* PAKET UNGGULAN */}
-      <section aria-labelledby="h-paket" className="container-page py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 id="h-paket" className="text-3xl font-extrabold text-brand-800">Paket pilihan</h2>
-            <p className="mt-1 text-slate-600">Jadwal keberangkatan terdekat yang sedang kami buka.</p>
-          </div>
-          <Link href="/paket" className="font-bold text-brand-700 underline underline-offset-4">Semua paket →</Link>
-        </div>
-        {featured.length ? (
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((p) => (
-              <li key={p.id} className="flex"><PackageCard pkg={p} /></li>
-            ))}
+      {/* RINGKASAN — hanya angka dari data paket yang diterbitkan, bukan klaim pemasaran */}
+      {packages.length > 0 && (
+        <section aria-label="Ringkasan paket" className="border-b border-slate-200 bg-white">
+          <ul className="container-page grid grid-cols-2 gap-4 py-5 text-center md:grid-cols-4">
+            <li><p className="text-2xl font-extrabold text-brand-700">{packages.length}</p><p className="text-sm text-slate-600">paket dibuka</p></li>
+            <li><p className="text-2xl font-extrabold text-brand-700">{rows.length}</p><p className="text-sm text-slate-600">jadwal keberangkatan</p></li>
+            <li><p className="text-2xl font-extrabold text-brand-700">{new Set(packages.flatMap((p) => p.destinations)).size}</p><p className="text-sm text-slate-600">negara tujuan</p></li>
+            {airlines.length > 0 && <li><p className="text-base font-extrabold text-brand-700 md:text-lg">{airlines.join(", ")}</p><p className="text-sm text-slate-600">maskapai paket saat ini</p></li>}
           </ul>
-        ) : (
-          <p className="card mt-8 p-6 text-slate-600">Paket baru segera hadir. Hubungi kami untuk info jadwal terbaru.</p>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* KEUNGGULAN */}
       {settings.highlights.length > 0 && (
         <section aria-labelledby="h-why" className="bg-brand-50 py-14">
           <div className="container-page">
-            <h2 id="h-why" className="text-3xl font-extrabold text-brand-800">Kenapa berangkat bersama {settings.brand_name}?</h2>
+            <h2 id="h-why" className={sectionTitle}>Kenapa berangkat bersama {settings.brand_name}?</h2>
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {settings.highlights.map((h) => (
                 <li key={h.title} className="card p-5">
@@ -104,31 +116,121 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* CARA DAFTAR */}
-      <section aria-labelledby="h-steps" className="container-page py-14">
-        <h2 id="h-steps" className="text-3xl font-extrabold text-brand-800">Cara mendaftar</h2>
-        <ol className="mt-8 grid gap-5 md:grid-cols-3">
-          {[
-            ["Pilih paket", "Bandingkan tanggal, harga, dan fasilitas di halaman paket."],
-            ["Tanya atau isi formulir", "Chat via WhatsApp atau isi formulir minat di halaman paket."],
-            ["Tim kami menghubungi", "Kami jelaskan ketersediaan kursi dan langkah pendaftaran berikutnya."],
-          ].map(([t, d], i) => (
-            <li key={t} className="flex gap-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-500 text-lg font-extrabold text-white">{i + 1}</span>
-              <div>
-                <h3 className="text-lg font-bold">{t}</h3>
-                <p className="text-slate-700">{d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      {/* PAKET UNGGULAN */}
+      <section aria-labelledby="h-paket" className="container-page py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="h-paket" className={sectionTitle}>Paket pilihan</h2>
+            <p className="mt-1 text-slate-600">Open trip yang sedang kami buka — lengkap dengan jadwal, harga, dan fasilitas.</p>
+          </div>
+          <Link href="/paket" className="font-bold text-brand-700 underline underline-offset-4">Semua paket →</Link>
+        </div>
+        {featured.length ? (
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((p) => (
+              <li key={p.id} className="flex"><PackageCard pkg={p} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>
+            ))}
+          </ul>
+        ) : (
+          <p className="card mt-8 p-6 text-slate-600">Paket baru segera hadir. Hubungi kami untuk info jadwal terbaru.</p>
+        )}
       </section>
+
+      {/* JADWAL TERDEKAT */}
+      {rows.length > 0 && (
+        <section aria-labelledby="h-jadwal" className="bg-sky-50 py-14">
+          <div className="container-page">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="h-jadwal" className={sectionTitle}>Jadwal & harga terdekat</h2>
+                <p className="mt-1 text-slate-600">Harga per orang mulai dari. Status kursi tampil bila sudah diverifikasi tim kami.</p>
+              </div>
+              <Link href="/jadwal" className="font-bold text-brand-700 underline underline-offset-4">Semua jadwal →</Link>
+            </div>
+            <div className="mt-8"><ScheduleList rows={rows.slice(0, 5)} settings={settings} caption="Jadwal keberangkatan terdekat" /></div>
+          </div>
+        </section>
+      )}
+
+      {/* LAYANAN HALAL + TERMASUK/TIDAK TERMASUK */}
+      <section aria-labelledby="h-layanan" className="container-page py-14">
+        <h2 id="h-layanan" className={sectionTitle}>Layanan & fasilitas perjalanan</h2>
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+          <div className="space-y-4">
+            {settings.halal_service_info && (
+              <div className="card p-5">
+                <h3 className="flex items-center gap-2 text-lg font-bold"><MosqueIcon className="h-6 w-6 text-leaf-600" /> Wisata halal</h3>
+                <p className="mt-2 text-slate-700"><Marked text={settings.halal_service_info} /></p>
+              </div>
+            )}
+            {settings.assistance_info && (
+              <div className="card p-5">
+                <h3 className="flex items-center gap-2 text-lg font-bold"><UsersIcon className="h-6 w-6 text-brand-600" /> Pendampingan</h3>
+                <p className="mt-2 text-slate-700"><Marked text={settings.assistance_info} /></p>
+              </div>
+            )}
+            <Link href="/tentang" className="inline-block font-bold text-brand-700 underline underline-offset-4">Selengkapnya tentang layanan kami →</Link>
+          </div>
+          {featured.length > 0 && (
+            <div>
+              <h3 className="text-lg font-bold">Biaya termasuk & tidak termasuk per paket</h3>
+              <div className="mt-3 space-y-3">
+                {featured.map((p, i) => (
+                  <details key={p.id} className="card group p-0" open={i === 0}>
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+                      {p.title}
+                      <span aria-hidden="true" className="text-2xl text-brand-600 transition group-open:rotate-45">+</span>
+                    </summary>
+                    <div className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
+                      <div>
+                        <p className="font-semibold text-leaf-600">Termasuk</p>
+                        {p.includes.length ? (
+                          <ul className="mt-2 space-y-1 text-sm">{p.includes.map((x) => <li key={x} className="flex gap-2"><CheckIcon className="h-4 w-4 shrink-0 text-leaf-500" /><Marked text={x} /></li>)}</ul>
+                        ) : <p className="mt-2 text-sm text-slate-600">Akan diinformasikan.</p>}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-accent-600">Tidak termasuk</p>
+                        {p.excludes.length ? (
+                          <ul className="mt-2 space-y-1 text-sm">{p.excludes.map((x) => <li key={x} className="flex gap-2"><XIcon className="h-4 w-4 shrink-0 text-accent-500" /><Marked text={x} /></li>)}</ul>
+                        ) : <p className="mt-2 text-sm text-slate-600">Tanyakan rincian biaya di luar paket.</p>}
+                      </div>
+                      <Link href={`/paket/${p.slug}#fasilitas`} className="text-sm font-bold text-brand-700 underline sm:col-span-2">Detail fasilitas {p.title}</Link>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* GALERI */}
+      {pubGallery.length > 0 && (
+        <section aria-labelledby="h-galeri" className="bg-brand-50 py-14">
+          <div className="container-page">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="h-galeri" className={sectionTitle}>Galeri destinasi</h2>
+              <Link href="/galeri" className="font-bold text-brand-700 underline underline-offset-4">Lihat galeri →</Link>
+            </div>
+            <div className="mt-8"><GalleryGrid items={pubGallery} /></div>
+          </div>
+        </section>
+      )}
+
+      {/* CARA PEMESANAN */}
+      {settings.booking_steps.length > 0 && (
+        <section aria-labelledby="h-steps" className="container-page py-14">
+          <h2 id="h-steps" className={sectionTitle}>Cara pemesanan</h2>
+          <div className="mt-8"><Steps steps={settings.booking_steps} /></div>
+          <p className="mt-6 text-sm text-slate-600">Baca <Link href="/ketentuan" className="font-semibold text-brand-700 underline">ketentuan pembayaran & pembatalan</Link> sebelum mendaftar.</p>
+        </section>
+      )}
 
       {/* TESTIMONI — hanya tampil bila ada testimoni nyata yang diterbitkan admin */}
       {testimonials.length > 0 && (
         <section aria-labelledby="h-testi" className="bg-brand-50 py-14">
           <div className="container-page">
-            <h2 id="h-testi" className="text-3xl font-extrabold text-brand-800">Cerita jamaah</h2>
+            <h2 id="h-testi" className={sectionTitle}>Cerita peserta</h2>
             <ul className="mt-8 grid gap-5 md:grid-cols-3">
               {testimonials.map((t) => (
                 <li key={t.id} className="card p-5">
@@ -146,7 +248,7 @@ export default async function HomePage() {
       {articles.length > 0 && (
         <section aria-labelledby="h-art" className="container-page py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="h-art" className="text-3xl font-extrabold text-brand-800">Panduan perjalanan</h2>
+            <h2 id="h-art" className={sectionTitle}>Panduan perjalanan</h2>
             <Link href="/artikel" className="font-bold text-brand-700 underline underline-offset-4">Semua artikel →</Link>
           </div>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
@@ -163,32 +265,32 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* FAQ */}
-      {faqs.length > 0 && (
-        <section aria-labelledby="h-faq" className="container-page py-14">
-          <h2 id="h-faq" className="text-3xl font-extrabold text-brand-800">Pertanyaan umum</h2>
-          <div className="mt-6 max-w-3xl space-y-3">
-            {faqs.map((f) => (
-              <details key={f.id} className="card group p-0">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-bold">
-                  {f.question}
-                  <span aria-hidden="true" className="text-2xl text-brand-600 transition group-open:rotate-45">+</span>
-                </summary>
-                <div className="px-5 pb-5 text-slate-700"><Marked text={f.answer} /></div>
-              </details>
-            ))}
+      {/* FAQ + FORMULIR KONSULTASI */}
+      <section className="container-page grid gap-10 py-14 lg:grid-cols-2">
+        {faqs.length > 0 && (
+          <div aria-labelledby="h-faq" role="region">
+            <h2 id="h-faq" className={sectionTitle}>Pertanyaan umum</h2>
+            <div className="mt-6"><FaqList faqs={faqs.slice(0, 5)} /></div>
+            {faqs.length > 5 && <Link href="/faq" className="mt-4 inline-block font-bold text-brand-700 underline underline-offset-4">Semua pertanyaan →</Link>}
           </div>
-        </section>
-      )}
+        )}
+        <div id="konsultasi" className="scroll-mt-24" aria-labelledby="h-konsul" role="region">
+          <h2 id="h-konsul" className={sectionTitle}>Konsultasi gratis</h2>
+          <p className="mt-1 text-slate-600">Isi data singkat, tim kami akan menghubungi Anda via WhatsApp.</p>
+          <div className="card mt-6 p-5">
+            <LeadForm kind="minat" packages={packages.map((p) => ({ id: p.id, title: p.title }))} consentText={settings.consent_text} submitLabel="Kirim permintaan konsultasi" />
+          </div>
+        </div>
+      </section>
 
       {/* CTA */}
       <section className="container-page">
         <div className="rounded-3xl bg-gradient-to-r from-brand-700 to-brand-500 p-8 text-white md:p-12">
-          <h2 className="text-2xl font-extrabold md:text-3xl">Masih bingung pilih paket?</h2>
-          <p className="mt-2 max-w-xl text-brand-50">Ceritakan rencana Anda — jumlah peserta, waktu cuti, dan destinasi impian. Tim kami bantu carikan pilihan yang pas.</p>
+          <h2 className="text-2xl font-extrabold md:text-3xl">{settings.cta_title || "Siap merencanakan perjalanan?"}</h2>
+          {settings.cta_text && <p className="mt-2 max-w-xl text-brand-50">{settings.cta_text}</p>}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <WaButton href={wa} label="Konsultasi via WhatsApp" className="btn btn-wa" />
-            <Link href="/kontak" className="btn btn-light">Kirim pesan</Link>
+            <WaButton href={wa} label="Konsultasi via WhatsApp" className="btn btn-wa" fallbackHref="#konsultasi" fallbackLabel="Isi formulir konsultasi" />
+            <Link href="/jadwal" className="btn btn-light">Lihat jadwal</Link>
           </div>
         </div>
       </section>
