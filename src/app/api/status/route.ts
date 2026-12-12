@@ -50,8 +50,10 @@ export async function GET() {
     }
     const all = Object.values(checks).join(" ");
     if (/does not exist|schema cache|Could not find the table|PGRST205|42P01/i.test(all)) hints.push("Tabel belum ada: jalankan supabase/setup-lengkap.sql di Supabase SQL Editor.");
-    if (/Invalid API key|JWT|apikey|HTTP 401|No API key|unregistered/i.test(all)) hints.push("Kunci Supabase salah/tidak cocok dengan proyek: salin ulang publishable key dari proyek yang sama, lalu deploy ulang.");
-    if (/HTTP 403/i.test(all)) hints.push("Akses ditolak (403): pastikan setup-lengkap.sql dijalankan sampai selesai (bagian GRANT & kebijakan RLS) dan kunci yang dipakai adalah publishable/anon.");
+    const permission = /42501|permission denied/i.test(all);
+    if (permission) hints.push("Hak akses tabel belum diberikan (42501): jalankan supabase/migrations/20261213000000_grants.sql (atau seluruh supabase/setup-lengkap.sql versi terbaru) di Supabase SQL Editor. Tidak perlu deploy ulang.");
+    if (!permission && /Invalid API key|JWT|apikey|HTTP 401|No API key|unregistered/i.test(all)) hints.push("Kunci Supabase salah/tidak cocok dengan proyek: salin ulang publishable key dari proyek yang sama, lalu deploy ulang.");
+    if (!permission && /HTTP 403/i.test(all)) hints.push("Akses ditolak (403): pastikan setup-lengkap.sql dijalankan sampai selesai (bagian GRANT & kebijakan RLS) dan kunci yang dipakai adalah publishable/anon.");
     if (/HTTP 5\d\d|paused|ENOTFOUND/i.test(all)) hints.push("Proyek Supabase mungkin sedang dijeda, masih dibuat, atau URL salah: buka dashboard Supabase dan pastikan proyek aktif (Restore project bila dijeda).");
     if (/fetch failed|ECONNREFUSED|timeout/i.test(all)) hints.push("Supabase tidak dapat dihubungi: cek NEXT_PUBLIC_SUPABASE_URL (https://xxxx.supabase.co) dan pastikan proyek tidak sedang dijeda.");
     if (checks.packages === "ok (0 baris terlihat publik)") hints.push("Tidak ada paket terbit: data awal mungkin belum dimasukkan (bagian akhir setup-lengkap.sql).");

@@ -101,7 +101,9 @@ test("formulir minat: publik boleh kirim, tidak boleh membaca; status/consent di
   assert.ok((await anon().from("leads").insert(lead({ status: "deal" }))).error, "status selain 'baru' harus ditolak");
   assert.ok((await anon().from("leads").insert(lead({ consent: false }))).error, "tanpa persetujuan harus ditolak");
   assert.ok((await anon().from("leads").insert(lead({ whatsapp: "abc" }))).error, "nomor tidak valid harus ditolak");
-  assert.deepEqual((await anon().from("leads").select("*")).data, []);
+  // Publik tidak boleh melihat data minat: ditolak (tanpa GRANT SELECT) atau hasil kosong (RLS).
+  const pub = await anon().from("leads").select("*");
+  assert.ok(pub.error || (pub.data ?? []).length === 0, "publik dapat membaca data minat");
   assert.deepEqual((await user().from("leads").select("*")).data, []);
   const adm = await admin().from("leads").select("*").eq("name", "Uji RLS");
   assert.ok(adm.data!.length >= 1);

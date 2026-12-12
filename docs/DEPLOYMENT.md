@@ -44,7 +44,7 @@ Perkiraan waktu: **30–45 menit**. Tidak perlu kartu kredit, tidak membeli doma
 3. Klik **Run**. Hasil yang benar: *Success. No rows returned* (pesan berwarna kuning bertuliskan `NOTICE … does not exist, skipping` itu normal).
 4. Cek: menu **Table Editor** → harus ada tabel `packages` (3 baris), `faqs`, `gallery_items`, `leads`, dll.
 
-File ini berisi kedua migrasi + data awal, dan **aman dijalankan ulang** (tidak membuat data ganda). Sudah diuji dua kali berturut-turut di Postgres versi Supabase.
+File ini berisi semua migrasi (tabel, jadwal & galeri, hak akses) + data awal, dan **aman dijalankan ulang** (tidak membuat data ganda). Sudah diuji dua kali berturut-turut di Postgres versi Supabase.
 
 ### 1.3 Matikan pendaftaran publik
 Supaya orang lain tidak bisa membuat akun:
@@ -166,6 +166,7 @@ Log lengkap ada di Netlify → **Logs → Functions** (cari baris `[kamtu]` atau
 | Gejala | Penyebab paling mungkin | Solusi |
 |---|---|---|
 | Layar hitam "This page couldn't load … ERROR <angka>" (versi lama) atau "Maaf, terjadi gangguan" | Situs tidak bisa membaca database Supabase | Buka `/api/status` dan ikuti `hints`: jalankan `setup-lengkap.sql`, salin ulang URL/kunci dari proyek yang sama, atau *restore* proyek yang dijeda. Setelah mengubah variabel → deploy ulang |
+| `/api/status` berisi `42501 — permission denied for table …` | Proyek Supabase tidak memberi hak akses tabel otomatis | Jalankan `supabase/migrations/20261213000000_grants.sql` (atau `setup-lengkap.sql` versi terbaru) di SQL Editor → muat ulang situs, tanpa deploy ulang |
 | Build Netlify gagal | Lihat log di **Deploys → (deploy yang gagal)** | Pastikan Node 22 (dari `netlify.toml`). Kirim potongan log errornya (tanpa kunci) ke developer |
 | Situs tampil, tapi admin menyimpan gagal dengan pesan "Mode penyimpanan lokal tidak dapat menyimpan data…" | Variabel Supabase belum diisi / salah ketik | Cek `NEXT_PUBLIC_SUPABASE_URL` & kunci → deploy ulang |
 | Login: "Login admin lokal belum dikonfigurasi…" | Variabel Supabase belum terbaca oleh build | Isi `NEXT_PUBLIC_SUPABASE_URL` + kunci di Netlify → deploy ulang |

@@ -55,7 +55,7 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
 ## Menjalankan dengan Supabase (mode produksi)
 
 1. Buat proyek di https://supabase.com (paket Free).
-2. **SQL Editor** → tempel seluruh isi `supabase/setup-lengkap.sql` (gabungan kedua migrasi + data awal, aman dijalankan ulang) → Run. File ini dibuat ulang dengan `npm run db:setup-sql` bila migrasi/seed berubah.
+2. **SQL Editor** → tempel seluruh isi `supabase/setup-lengkap.sql` (gabungan semua migrasi + data awal, aman dijalankan ulang) → Run. File ini dibuat ulang dengan `npm run db:setup-sql` bila migrasi/seed berubah.
 3. **Project Settings → API**: salin *Project URL* dan *publishable key* (atau *anon key*) ke `.env.local`:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
