@@ -106,3 +106,56 @@ Temuan yang diperbaiki selama pengujian:
   - Kunci formulir: tanpa kunci atau kunci salah → ditolak (401); kunci benar → diterima. Skema `private` tidak bisa dibaca publik.
 - **Turnstile**, dengan kunci uji resmi Cloudflare: server menolak kiriman tanpa token dengan pesan yang jelas. **Belum diuji:** widget asli dan verifikasi token sungguhan, karena domain Cloudflare diblokir di jaringan pengembangan. Perlu dicek setelah deploy (DEPLOYMENT.md langkah 5.2).
 - **Belum diuji di situs live:** semua perubahan ini, karena situs Netlify dan Supabase tidak bisa diakses dari lingkungan pengembangan.
+
+## Hasil tahap 3 — pengunjung iklan & kesiapan konten (12 Desember 2026, lingkungan pengembangan)
+
+- `npm run check`: typecheck + lint bersih, **unit test 24/24 lulus**. Tes baru `public-content` memastikan:
+  - tidak ada penanda `[PERLU DIKONFIRMASI]` di data paket/pengaturan yang dikirim ke publik;
+  - itinerary contoh disembunyikan dan itinerary final tetap tampil;
+  - artikel `[CONTOH]` & FAQ bertanda disembunyikan;
+  - pesan WA "minta itinerary" memuat nama paket + URL.
+- `npm run build` berhasil. **UAT otomatis 26/26 lulus, 0 error konsol** (build produksi, mode lokal, data awal bersih). Skenario baru:
+  - **C1 (iPhone 13):**
+    - ringkasan harga/tanggal/durasi terlihat di layar pertama tanpa tertutup bar WA;
+    - tidak ada penanda konfirmasi di 10 halaman publik;
+    - itinerary contoh Brunei tidak tampil, diganti kotak "sedang difinalkan" dengan WA berisi nama paket + URL;
+    - bar WA tetap membawa nama paket + URL;
+    - artikel contoh 404.
+  - **C2 (admin):** halaman Kesiapan konten mendaftar itinerary Brunei & artikel contoh; pratinjau admin = tampilan publik + daftar kekurangan.
+  - **P2** diperbarui: kartu paket pertama terlihat di layar pertama ponsel; filter dibuka lewat tombol.
+  - **A5** diperbarui ke alur nyata: hapus penanda + hapus centang "itinerary contoh" → itinerary tampil publik.
+- **Tidak dijalankan ulang:** uji RLS Supabase. Perubahan tahap ini tidak mengubah skema, migrasi, kebijakan RLS, atau cara menulis data.
+- **Belum diuji:**
+  - situs live, Deploy Preview Netlify, dan kedua situs referensi (domain-domainnya tidak dapat diakses dari jaringan pengembangan);
+  - mode Supabase penuh (login Supabase Auth & unggah Storage), sama seperti sebelumnya.
+
+## Hasil tahap 4 — poster, unggahan & tinjauan (12 Desember 2026, lingkungan pengembangan)
+
+- `npm run check`: typecheck + lint bersih, **unit test 30/30 lulus**. Tes baru `poster-import`:
+  - data 5 draf sesuai poster (harga per jadwal, durasi dari tanggal, harga coret UK kosong);
+  - tidak ada nomor PPIU, klaim Google, atau nomor WA poster di kolom publik;
+  - slug unik;
+  - impor ulang tidak menimpa atau mengunggah ulang;
+  - unggahan gagal → tidak ada draf;
+  - poster tersembunyi/tanpa alt tidak dikirim ke publik.
+- `npm run build` berhasil. File poster ikut dalam bundle fungsi admin (diperiksa di berkas jejak `.nft.json`).
+- **UAT otomatis 28/28 lulus, 0 error konsol** (build produksi, mode lokal, data awal bersih). Skenario baru:
+  - **D1:** impor 5 poster → 5 file tersimpan di penyimpanan lokal, 5 draf dibuat; draf 404 di publik dan tidak ada di /paket; paket UK lama tetap ada.
+  - **D2:**
+    - daftar tinjauan memuat catatan "350+ Google Reviews" & konflik; centang catatan berfungsi;
+    - pratinjau ponsel (bingkai 390 px) menampilkan ringkasan & "belum dikonfirmasi", tanpa poster tersembunyi;
+    - terbit tanpa konfirmasi → ditolak dan paket tetap 404; dengan konfirmasi → terbit;
+    - di ponsel: tidak ada teks PPIU/Google; fasilitas tampil sebagai teks; 4 jadwal tampil; WA jadwal ke-2 memuat nama paket + "15–17 Januari 2027" + URL;
+    - poster dapat diperbesar (gambar termuat) dan diunduh (200, image/webp); tidak ada scroll horizontal.
+- Bug yang ditemukan dan diperbaiki selama UAT:
+  - pratinjau ponsel kosong karena CSP `frame-src` belum mengizinkan situs sendiri;
+  - gambar poster dalam tampilan besar tingginya 0 sehingga tidak terlihat;
+  - draf poster tidak bisa terbit karena teks alternatif foto sampul kosong (kini diisi untuk ilustrasi umum + catatan "ganti foto sampul").
+- **Uji RLS 9/9 lulus** (`supabase/postgres:17.12` + PostgREST, tanpa hak bawaan seperti proyek produksi; `setup-lengkap.sql` dijalankan dua kali tanpa error):
+  - draf poster dengan `facilities_pending` tersimpan oleh admin, tidak terlihat publik, dan tidak bisa diterbitkan oleh anon/non-admin;
+  - `package_review_items`: anon & non-admin tidak bisa membaca, menambah, atau mencentang; admin bisa;
+  - kebijakan `storage.objects` proyek: anon & non-admin tidak bisa mengunggah/mengganti/menghapus; admin bisa mengunggah ke bucket `media` (tidak ke bucket lain) dan menghapus.
+  - Uji ini menemukan bahwa kebijakan ubah/hapus Storage milik admin tidak pernah berlaku (tidak ada kebijakan SELECT), sehingga ditambahkan kebijakan "media: admin lihat".
+- **Belum diuji:**
+  - layanan Storage API & Auth Supabase asli: image Docker-nya gagal diunduh (batas registry). Tabel `storage.objects` di uji ini tiruan; yang diuji adalah kebijakan RLS proyek. Unggahan sungguhan ke Supabase Storage harus dicek di Deploy Preview (DEPLOYMENT.md, "Meninjau impor poster di preview");
+  - Deploy Preview & situs live.

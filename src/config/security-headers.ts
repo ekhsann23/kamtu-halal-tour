@@ -14,7 +14,8 @@ export function buildCsp(opts: { supabaseOrigin?: string | null; dev?: boolean }
     `img-src 'self' data: blob:${sb}`,
     "font-src 'self' data:",
     `connect-src 'self'${sb} ${turnstile}${opts.dev ? " ws: wss:" : ""}`,
-    `frame-src ${turnstile}`,
+    // 'self': bingkai pratinjau ponsel di admin (iframe halaman sendiri).
+    `frame-src 'self' ${turnstile}`,
     "frame-ancestors 'self'",
     "object-src 'none'",
     "base-uri 'self'",

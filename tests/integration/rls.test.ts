@@ -10,6 +10,9 @@ import http from "node:http";
 import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { seedPackages } from "../../src/data/seed";
+import { posterDrafts } from "../../src/data/poster-drafts";
+import { deriveDates } from "../../src/lib/departures";
+import type { TourPackage } from "../../src/lib/types";
 
 const REST = process.env.POSTGREST_URL!;
 const SECRET = process.env.JWT_SECRET!;
@@ -132,7 +135,74 @@ test("admin bisa mengubah pengaturan; publik bisa membaca", async () => {
   await admin().from("site_settings").upsert({ id: 1, data: cur.data!.data });
 });
 
+// ---------- Tahap 4: draf dari poster, catatan tinjauan, unggahan Storage ----------
+const posterPkg = (() => {
+  const d = posterDrafts.find((x) => x.key === "brunei-jan-feb")!;
+  const row: Record<string, unknown> = {
+    ...deriveDates({ ...d.pkg, id: "55555555-5555-4555-8555-555555555555", created_at: "", updated_at: "" } as TourPackage),
+    gallery: [{ url: "https://contoh.supabase.co/storage/v1/object/public/media/uji/poster.webp", alt: d.posterAlt, caption: "", kind: "poster", is_public: false }],
+  };
+  delete row.created_at;
+  delete row.updated_at;
+  return row;
+})();
+
+test("draf poster: admin bisa simpan (kolom facilities_pending), publik tidak melihat draf", async () => {
+  const up = await admin().from("packages").upsert(posterPkg);
+  assert.equal(up.error, null, up.error?.message);
+  const row = await admin().from("packages").select("status, facilities_pending, gallery, departures").eq("id", posterPkg.id as string).single();
+  assert.equal(row.data!.status, "draft");
+  assert.ok(row.data!.facilities_pending.length > 0);
+  assert.equal(row.data!.gallery[0].kind, "poster");
+  assert.equal(row.data!.departures.length, 4);
+  const pub = await anon().from("packages").select("id").eq("id", posterPkg.id as string);
+  assert.deepEqual(pub.data ?? [], []);
+  for (const c of [anon(), user()]) {
+    const upd = await c.from("packages").update({ status: "published" }).eq("id", posterPkg.id as string).select();
+    assert.ok(upd.error || upd.data!.length === 0, "non-admin bisa menerbitkan draf");
+  }
+});
+
+test("catatan tinjauan (package_review_items): hanya admin yang bisa baca/tulis", async () => {
+  const ins = await admin().from("package_review_items").insert({ package_id: posterPkg.id, text: "Konfirmasi jadwal (uji RLS)", source: "poster" }).select().single();
+  assert.equal(ins.error, null, ins.error?.message);
+  for (const c of [anon(), user()]) {
+    const r = await c.from("package_review_items").select("*");
+    assert.ok(r.error || (r.data ?? []).length === 0, "non-admin bisa membaca catatan tinjauan");
+    const w = await c.from("package_review_items").insert({ package_id: posterPkg.id, text: "tidak boleh" });
+    assert.ok(w.error, "non-admin bisa menambah catatan tinjauan");
+    const u = await c.from("package_review_items").update({ done: true }).eq("id", ins.data!.id).select();
+    assert.ok(u.error || (u.data ?? []).length === 0, "non-admin bisa mencentang catatan");
+  }
+  const upd = await admin().from("package_review_items").update({ done: true }).eq("id", ins.data!.id).select();
+  assert.equal(upd.data![0].done, true);
+  assert.ok((await admin().from("package_review_items").insert({ package_id: posterPkg.id, text: "x" })).error, "teks < 3 karakter harus ditolak");
+});
+
+// Tabel storage.objects pada stack uji adalah tiruan; kebijakan yang diuji adalah milik migrasi proyek.
+const obj = (name: string, bucket = "media") => ({ bucket_id: bucket, name });
+test("Storage: hanya admin yang bisa mengunggah/mengubah/menghapus objek di bucket media", async () => {
+  const st = (c: SupabaseClient) => c.schema("storage").from("objects");
+  assert.ok((await st(anon()).insert(obj("uji/anon.webp"))).error, "anon bisa mengunggah");
+  assert.ok((await st(user()).insert(obj("uji/user.webp"))).error, "non-admin bisa mengunggah");
+  // Tanpa .select(): bucket publik tidak punya kebijakan SELECT (file dibaca lewat URL publik).
+  const id = "66666666-6666-4666-8666-666666666666";
+  const ok = await st(admin()).insert({ id, ...obj("uji/poster.webp") });
+  assert.equal(ok.error, null, ok.error?.message);
+  assert.ok((await st(admin()).insert(obj("uji/lain.webp", "bucket-lain"))).error, "admin bisa mengunggah ke bucket lain");
+  for (const c of [anon(), user()]) {
+    const u = await st(c).update({ name: "uji/diganti.webp" }, { count: "exact" }).eq("id", id);
+    assert.ok(u.error || u.count === 0, "non-admin bisa mengganti objek");
+    const d = await st(c).delete({ count: "exact" }).eq("id", id);
+    assert.ok(d.error || d.count === 0, "non-admin bisa menghapus objek");
+  }
+  const del = await st(admin()).delete({ count: "exact" }).eq("id", id);
+  assert.equal(del.error, null, del.error?.message);
+  assert.equal(del.count, 1, "admin tidak bisa menghapus objek");
+});
+
 test("bersihkan data uji", async () => {
+  await admin().from("packages").delete().eq("id", posterPkg.id as string);
   await admin().from("packages").delete().eq("slug", "uji-draf-rls");
   await admin().from("leads").delete().eq("name", "Uji RLS");
 });

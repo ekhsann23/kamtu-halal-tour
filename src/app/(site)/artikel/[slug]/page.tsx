@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { repo } from "@/lib/data";
+import { getPublicArticle } from "@/lib/data/cached";
 import { ArticleView } from "@/components/site/ArticleView";
 
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const a = await repo().getArticleBySlug(slug);
+  const a = await getPublicArticle(slug);
   if (!a) return { title: "Artikel tidak ditemukan" };
   const title = a.seo_title || a.title;
   const description = a.seo_description || a.excerpt;
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Params) {
   const { slug } = await params;
-  const a = await repo().getArticleBySlug(slug);
+  const a = await getPublicArticle(slug);
   if (!a) notFound();
   return <ArticleView article={a} />;
 }

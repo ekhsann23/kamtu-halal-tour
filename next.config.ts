@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   poweredByHeader: false,
+  // File poster untuk fitur "Impor draf dari poster" dibaca dari disk oleh Server Action admin;
+  // pastikan ikut terbawa ke fungsi serverless (Netlify/Vercel).
+  outputFileTracingIncludes: {
+    "/admin/**": ["./src/data/poster-import/*.webp"],
+  },
   turbopack: {
     rules: {
       "*.css": {

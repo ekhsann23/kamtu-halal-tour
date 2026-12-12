@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { repo } from "@/lib/data";
-import { getSettings } from "@/lib/data/cached";
+import { getPublicFaqs, getSettings } from "@/lib/data/cached";
 import { FaqList } from "@/components/site/FaqList";
 import { WaButton } from "@/components/site/WaButton";
 import { generalWaMessage, waLink } from "@/lib/whatsapp";
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FaqPage() {
-  const [faqs, settings] = await Promise.all([repo().listFaqs(), getSettings()]);
+  const [faqs, settings] = await Promise.all([getPublicFaqs(), getSettings()]);
   return (
     <div className="container-page max-w-3xl py-10">
       <h1 className="text-3xl font-extrabold text-brand-800">Pertanyaan umum</h1>

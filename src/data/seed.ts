@@ -42,6 +42,7 @@ const basePkg = {
   muslim_friendly_notes: "",
   terms: "",
   itinerary_is_sample: true,
+  facilities_pending: [] as string[],
   description: "",
   created_at: now,
   updated_at: now,

@@ -4,7 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Repository } from "./repository";
 import { sortPackages } from "./repository";
-import type { Article, Faq, GalleryItem, Lead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
+import type { Article, Faq, GalleryItem, Lead, ReviewItem, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
 import { seedArticles, seedFaqs, seedGallery, seedPackages, seedSettings, seedTestimonials } from "@/data/seed";
 import { normalizePackage } from "@/lib/departures";
 import { newId } from "@/lib/format";
@@ -21,6 +21,7 @@ interface Db {
   testimonials: Testimonial[];
   gallery: GalleryItem[];
   leads: Lead[];
+  reviews: ReviewItem[];
 }
 
 export const LOCAL_DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
@@ -35,6 +36,7 @@ async function read(): Promise<Db> {
     db.settings = { ...seedSettings, ...db.settings };
     db.packages = db.packages.map(normalizePackage);
     db.gallery ??= seedGallery;
+    db.reviews ??= [];
     db.leads = db.leads.map((l) => ({ ...l, departure_label: l.departure_label ?? "" }));
     return db;
   } catch (e: unknown) {
@@ -47,6 +49,7 @@ async function read(): Promise<Db> {
       testimonials: seedTestimonials,
       gallery: seedGallery,
       leads: [],
+      reviews: [],
     };
   }
 }
@@ -108,6 +111,7 @@ export const localRepository: Repository = {
   async deletePackage(id) {
     await mutate((db) => {
       db.packages = db.packages.filter((x) => x.id !== id);
+      db.reviews = db.reviews.filter((r) => r.package_id !== id); // seperti ON DELETE CASCADE
     });
   },
 
@@ -193,6 +197,18 @@ export const localRepository: Repository = {
     });
   },
 
+  async listReviewItems(packageId) {
+    const all = (await read()).reviews;
+    return (packageId ? all.filter((r) => r.package_id === packageId) : all).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  },
+  async saveReviewItem(r) {
+    await mutate((db) => upsert(db.reviews, r));
+  },
+  async deleteReviewItem(id) {
+    await mutate((db) => {
+      db.reviews = db.reviews.filter((x) => x.id !== id);
+    });
+  },
   async slugExists(table, slug, exceptId) {
     const db = await read();
     const list: { id: string; slug: string }[] = table === "packages" ? db.packages : db.articles;

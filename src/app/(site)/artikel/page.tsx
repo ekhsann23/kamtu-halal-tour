@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { repo } from "@/lib/data";
+import { getPublicArticles } from "@/lib/data/cached";
 import { Img } from "@/components/site/Img";
 import { formatDate } from "@/lib/format";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ArticlesPage() {
-  const articles = await repo().listArticles();
+  const articles = await getPublicArticles();
   return (
     <div className="container-page py-10">
       <h1 className="text-3xl font-extrabold text-brand-800 md:text-4xl">Panduan perjalanan</h1>

@@ -13,6 +13,7 @@ import {
   faqSchema,
   gallerySchema,
   packageSchema,
+  reviewItemSchema,
   settingsSchema,
   testimonialSchema,
   zodErrors,
@@ -22,6 +23,8 @@ import type { Article, Departure, LeadStatus, PublishStatus, TourPackage } from 
 import { deriveDates } from "@/lib/departures";
 import { LEAD_STATUSES } from "@/lib/types";
 import { newId, slugify } from "@/lib/format";
+import { importPosterDrafts } from "@/lib/poster-import";
+import { posterDrafts } from "@/data/poster-drafts";
 
 export interface FormState {
   ok: boolean;
@@ -40,6 +43,13 @@ function str(fd: FormData, k: string) {
 }
 
 const STATUSES: PublishStatus[] = ["draft", "published", "archived"];
+
+/** Jumlah catatan tinjauan yang belum selesai untuk paket ini. */
+async function openReviews(packageId: string): Promise<number> {
+  return (await repo().listReviewItems(packageId)).filter((r) => !r.done).length;
+}
+const REVIEW_GUARD = (n: number) =>
+  `Masih ada ${n} catatan tinjauan yang belum dicentang. Selesaikan dulu, atau centang "Saya sudah meninjau data paket ini" untuk tetap menerbitkan.`;
 
 // ---------- Auth ----------
 export async function loginAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -92,6 +102,13 @@ export async function savePackageAction(_prev: FormState, fd: FormData): Promise
     return { ok: false, message: "Slug sudah dipakai paket lain.", errors: { slug: "Slug sudah dipakai paket lain" } };
   }
   const existing = data.id ? await r.getPackageById(data.id) : null;
+  // Penerbitan selalu manual: bila masih ada catatan tinjauan terbuka, minta konfirmasi eksplisit.
+  if (data.status === "published" && existing?.status !== "published" && data.id) {
+    const n = await openReviews(data.id);
+    if (n > 0 && fd.get("confirm_reviewed") !== "1") {
+      return { ok: false, message: REVIEW_GUARD(n), errors: { confirm_reviewed: "Konfirmasi diperlukan" } };
+    }
+  }
   const now = new Date().toISOString();
   // Tanggal ringkas paket (kartu, filter, SEO) selalu mengikuti jadwal terdekat.
   const pkg: TourPackage = deriveDates({
@@ -122,6 +139,9 @@ export async function setPackageStatusAction(fd: FormData) {
   const p = await r.getPackageById(str(fd, "id"));
   const status = str(fd, "status") as PublishStatus;
   if (!p || !STATUSES.includes(status)) return;
+  if (status === "published" && p.status !== "published" && (await openReviews(p.id)) > 0 && fd.get("confirm_reviewed") !== "1") {
+    redirect(`/admin/paket/${p.id}/pratinjau?perlu_konfirmasi=1`);
+  }
   await r.savePackage({ ...p, status, updated_at: new Date().toISOString() });
   refresh();
 }
@@ -351,4 +371,52 @@ export async function saveSettingsAction(_prev: FormState, fd: FormData): Promis
   await repo().updateSettings(parsed.data);
   refresh();
   return { ok: true, message: "Pengaturan tersimpan.", errors: {}, savedAt: Date.now() };
+}
+
+// ---------- Impor draf dari poster ----------
+export async function importPostersAction(fd: FormData) {
+  await requireAdmin();
+  const key = str(fd, "key");
+  const keys = key === "semua" ? posterDrafts.map((d) => d.key) : posterDrafts.some((d) => d.key === key) ? [key] : [];
+  if (!keys.length) redirect("/admin/impor-poster");
+  const results = await importPosterDrafts(keys, { repo: repo(), upload: uploadImage });
+  refresh();
+  const q = new URLSearchParams();
+  for (const r of results) q.append("h", `${r.key}:${r.outcome}${r.message ? ":" + r.message.slice(0, 200) : ""}`);
+  redirect(`/admin/impor-poster?${q.toString()}`);
+}
+
+// ---------- Catatan tinjauan (khusus admin) ----------
+function reviewBack(packageId: string, back: string) {
+  revalidatePath(`/admin/paket/${packageId}`);
+  revalidatePath("/admin/kesiapan");
+  if (back === "pratinjau") redirect(`/admin/paket/${packageId}/pratinjau#tinjauan`);
+  redirect(`/admin/paket/${packageId}#tinjauan`);
+}
+
+export async function addReviewAction(fd: FormData) {
+  await requireAdmin();
+  const parsed = reviewItemSchema.safeParse({ package_id: str(fd, "package_id"), text: str(fd, "text"), done: false, source: "admin" });
+  if (!parsed.success) redirect(`/admin/paket/${str(fd, "package_id")}?catatan_gagal=1#tinjauan`);
+  const pkg = await repo().getPackageById(parsed.data.package_id);
+  if (!pkg) redirect("/admin/paket");
+  await repo().saveReviewItem({ id: newId(), package_id: pkg.id, text: parsed.data.text, done: false, source: "admin", created_at: new Date().toISOString() });
+  reviewBack(pkg.id, str(fd, "back"));
+}
+
+export async function toggleReviewAction(fd: FormData) {
+  await requireAdmin();
+  const r = repo();
+  const items = await r.listReviewItems(str(fd, "package_id"));
+  const item = items.find((x) => x.id === str(fd, "id"));
+  if (item) await r.saveReviewItem({ ...item, done: !item.done });
+  reviewBack(str(fd, "package_id"), str(fd, "back"));
+}
+
+export async function deleteReviewAction(fd: FormData) {
+  await requireAdmin();
+  const r = repo();
+  const items = await r.listReviewItems(str(fd, "package_id"));
+  if (items.some((x) => x.id === str(fd, "id"))) await r.deleteReviewItem(str(fd, "id"));
+  reviewBack(str(fd, "package_id"), str(fd, "back"));
 }

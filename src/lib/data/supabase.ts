@@ -2,7 +2,7 @@ import "server-only";
 import type { Repository } from "./repository";
 import { sortPackages } from "./repository";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { Article, Faq, GalleryItem, Lead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
+import type { Article, Faq, GalleryItem, Lead, ReviewItem, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
 import { normalizePackage } from "@/lib/departures";
 import { seedSettings } from "@/data/seed";
 
@@ -145,6 +145,21 @@ export const supabaseRepository: Repository = {
   async deleteLead(id) {
     const c = await db();
     check(await c.from("leads").delete().eq("id", id));
+  },
+
+  async listReviewItems(packageId) {
+    const c = await db();
+    let q = c.from("package_review_items").select("*").order("created_at").order("id");
+    if (packageId) q = q.eq("package_id", packageId);
+    return check(await q) as ReviewItem[];
+  },
+  async saveReviewItem(r) {
+    const c = await db();
+    check(await c.from("package_review_items").upsert(strip(r, ["created_at"])));
+  },
+  async deleteReviewItem(id) {
+    const c = await db();
+    check(await c.from("package_review_items").delete().eq("id", id));
   },
 
   async slugExists(table, slug, exceptId) {

@@ -2,9 +2,26 @@ export type PublishStatus = "draft" | "published" | "archived";
 
 export const CONFIRM = "[PERLU DIKONFIRMASI]";
 
+export type ImageKind = "foto" | "poster";
+
+/** Gambar paket (foto atau poster promosi). Urutan = urutan di array. */
 export interface ImageRef {
   url: string;
   alt: string;
+  caption: string;
+  kind: ImageKind;
+  /** false = hanya terlihat admin (mis. poster yang memuat klaim yang belum diverifikasi). */
+  is_public: boolean;
+}
+
+/** Catatan tinjauan admin per paket — TIDAK pernah ditampilkan ke publik (tabel khusus admin). */
+export interface ReviewItem {
+  id: string;
+  package_id: string;
+  text: string;
+  done: boolean;
+  source: string; // mis. "poster" atau "admin"
+  created_at: string;
 }
 
 export interface ItineraryActivity {
@@ -83,6 +100,8 @@ export interface TourPackage {
   payment_terms: string;
   includes: string[];
   excludes: string[];
+  /** Fasilitas yang belum pasti termasuk/tidak — ditampilkan sebagai "tanyakan ke tim kami". */
+  facilities_pending: string[];
   prayer_info: string;
   halal_food_info: string;
   muslim_friendly_notes: string;

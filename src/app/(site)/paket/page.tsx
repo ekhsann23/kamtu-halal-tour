@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MobileFilters } from "@/components/site/MobileFilters";
 import { getPublishedPackages, getSettings } from "@/lib/data/cached";
 import { packageWaLink } from "@/lib/whatsapp";
 import { nextDeparture } from "@/lib/departures";
@@ -22,15 +23,16 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
   const active = Object.values(f).some(Boolean);
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-6 md:py-10">
       <h1 className="text-3xl font-extrabold text-brand-800 md:text-4xl">Paket tour</h1>
       <p className="mt-2 text-slate-600">Temukan perjalanan sesuai tujuan dan waktu liburan Anda.</p>
 
-      <form method="get" action="/paket" role="search" aria-label="Cari dan filter paket" className="card mt-6 grid gap-4 p-4 md:grid-cols-6 md:items-end">
+      <form method="get" action="/paket" role="search" aria-label="Cari dan filter paket" className="card mt-4 grid gap-3 p-4 md:mt-6 md:grid-cols-6 md:items-end md:gap-4">
         <div className="md:col-span-2">
           <label htmlFor="q" className="field-label">Cari</label>
           <input id="q" name="q" type="search" className="field" placeholder="mis. London, Tokyo" defaultValue={f.q} />
         </div>
+        <MobileFilters defaultOpen={Boolean(f.destinasi || f.bulan || f.durasi || f.jenis)} label="Filter destinasi, bulan, durasi">
         <div>
           <label htmlFor="destinasi" className="field-label">Destinasi</label>
           <select id="destinasi" name="destinasi" className="field" defaultValue={f.destinasi}>
@@ -59,6 +61,7 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
             {opts.types.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
+        </MobileFilters>
         <div className="flex gap-2 md:col-span-6">
           <button type="submit" className="btn btn-primary">Terapkan</button>
           {active && <Link href="/paket" className="btn btn-outline">Reset</Link>}

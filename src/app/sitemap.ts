@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { repo } from "@/lib/data";
+import { getPublicArticles, getPublishedPackages } from "@/lib/data/cached";
 import { siteConfig } from "@/config/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
-  const [packages, articles] = await Promise.all([repo().listPackages(), repo().listArticles()]);
+  const [packages, articles] = await Promise.all([getPublishedPackages(), getPublicArticles()]);
   return [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/paket`, changeFrequency: "weekly", priority: 0.9 },

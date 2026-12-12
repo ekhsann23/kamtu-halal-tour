@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { repo } from "@/lib/data";
+import { getPublicPackage } from "@/lib/data/cached";
 import { formatDateRange, formatJuta } from "@/lib/format";
 
 export const alt = "Paket tour Kamtu Halal Tour";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const pkg = await repo().getPackageBySlug(slug);
+  const pkg = await getPublicPackage(slug);
   const title = pkg?.title ?? "Kamtu Halal Tour";
   return new ImageResponse(
     (

@@ -9,13 +9,20 @@ export function todayJakarta(now = new Date()): string {
 
 /** Paket lama (tanpa daftar jadwal) diubah otomatis menjadi satu jadwal dari tanggalnya. */
 export function normalizePackage(p: TourPackage): TourPackage {
-  if (Array.isArray(p.departures)) return p;
-  return {
-    ...p,
-    departures: p.start_date
+  const departures = Array.isArray(p.departures)
+    ? p.departures
+    : p.start_date
       ? [{ id: "j1", start_date: p.start_date, end_date: p.end_date || p.start_date, price: null, price_original: null, status: null, status_verified: false, seats_note: "", note: "" }]
-      : [],
-  };
+      : [];
+  // Data lama: galeri hanya {url, alt}; kolom fasilitas belum dikonfirmasi belum ada.
+  const gallery = (Array.isArray(p.gallery) ? p.gallery : []).map((g) => ({
+    url: g.url ?? "",
+    alt: g.alt ?? "",
+    caption: g.caption ?? "",
+    kind: g.kind === "poster" ? ("poster" as const) : ("foto" as const),
+    is_public: g.is_public ?? true,
+  }));
+  return { ...p, departures, gallery, facilities_pending: Array.isArray(p.facilities_pending) ? p.facilities_pending : [] };
 }
 
 export function sortDepartures(list: Departure[]): Departure[] {
