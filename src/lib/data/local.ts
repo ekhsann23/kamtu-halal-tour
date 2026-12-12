@@ -1,4 +1,5 @@
 import "server-only";
+import { isServerlessHost } from "@/config/site";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Repository } from "./repository";
@@ -51,7 +52,7 @@ async function read(): Promise<Db> {
 }
 
 function assertWritable() {
-  if (process.env.VERCEL || process.env.CF_PAGES) {
+  if (isServerlessHost()) {
     throw new Error(
       "Mode penyimpanan lokal tidak dapat menyimpan data di hosting serverless. Atur variabel Supabase terlebih dahulu.",
     );

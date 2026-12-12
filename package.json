@@ -13,7 +13,9 @@
     "uat": "node tests/uat/run-uat.mjs",
     "hash-password": "node scripts/hash-password.mjs",
     "gen-secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\"",
-    "db:seed-sql": "tsx scripts/generate-seed-sql.ts"
+    "db:seed-sql": "tsx scripts/generate-seed-sql.ts",
+    "db:setup-sql": "tsx scripts/generate-seed-sql.ts && node scripts/bundle-setup-sql.mjs",
+    "check-deploy": "node scripts/check-deploy.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

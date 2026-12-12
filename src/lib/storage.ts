@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { getDataMode, siteConfig } from "@/config/site";
+import { getDataMode, isServerlessHost, siteConfig } from "@/config/site";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { LOCAL_DATA_DIR } from "@/lib/data/local";
 import { newId } from "@/lib/format";
@@ -32,7 +32,7 @@ export async function uploadImage(file: File): Promise<string> {
     return supabase.storage.from("media").getPublicUrl(name).data.publicUrl;
   }
 
-  if (process.env.VERCEL || process.env.CF_PAGES) throw new Error("Unggah lokal tidak didukung di hosting serverless.");
+  if (isServerlessHost()) throw new Error("Unggah lokal tidak didukung di hosting serverless.");
   const flat = name.replace("/", "-");
   const dir = path.join(LOCAL_DATA_DIR, "uploads");
   await fs.mkdir(dir, { recursive: true });

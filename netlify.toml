@@ -1,0 +1,10 @@
+# Konfigurasi Netlify. Next.js dideteksi otomatis dan dijalankan memakai
+# adapter resmi Netlify (@netlify/plugin-nextjs) — tidak perlu dipasang manual.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Matikan telemetri anonim Next.js saat build
+  NEXT_TELEMETRY_DISABLED = "1"

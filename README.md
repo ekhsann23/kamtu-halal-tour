@@ -55,7 +55,7 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
 ## Menjalankan dengan Supabase (mode produksi)
 
 1. Buat proyek di https://supabase.com (paket Free).
-2. **SQL Editor** → jalankan **berurutan** `supabase/migrations/20261211000000_init.sql` lalu `supabase/migrations/20261212000000_jadwal_galeri.sql` (jadwal & galeri) → Run. Lalu tempel `supabase/seed.sql` → Run (data awal).
+2. **SQL Editor** → tempel seluruh isi `supabase/setup-lengkap.sql` (gabungan kedua migrasi + data awal, aman dijalankan ulang) → Run. File ini dibuat ulang dengan `npm run db:setup-sql` bila migrasi/seed berubah.
 3. **Project Settings → API**: salin *Project URL* dan *publishable key* (atau *anon key*) ke `.env.local`:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
@@ -66,10 +66,7 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
    - **Authentication → Users → Add user → Create new user**: isi email & kata sandi kuat, centang *Auto Confirm User*.
    - **Authentication → Sign In / Providers**: matikan *Allow new users to sign up* agar orang lain tidak bisa mendaftar.
    - **SQL Editor**, jalankan (ganti emailnya):
-     ```sql
-     insert into public.admin_users (user_id)
-     select id from auth.users where email = 'admin@contoh.com';
-     ```
+     jalankan `supabase/tambah-admin.sql` (ganti emailnya).
    Hanya akun yang ada di tabel `admin_users` yang bisa masuk admin dan mengubah data (ditegakkan oleh RLS di database, bukan hanya di aplikasi).
 5. `npm run dev` lalu masuk di `/admin/login`.
 
@@ -90,6 +87,10 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
 Penanda **[PERLU DIKONFIRMASI]** sengaja disorot kuning di situs agar mudah ditemukan; hapus dari teks setelah datanya pasti.
 
 Tombol WhatsApp membuka `wa.me/<nomor>` dengan pesan berisi nama paket, tanggal/jadwal pilihan, dan URL halaman. Tombol ada di header, hero, setiap kartu paket, setiap baris jadwal, halaman detail (tombol tetap di ponsel), tombol mengambang, dan ajakan di bawah beranda. Formulir minat di detail paket punya pilihan "Jadwal pilihan" yang ikut tersimpan & masuk CSV. Selama nomor belum diisi, tombol diarahkan ke formulir minat/halaman kontak.
+
+## Deployment
+
+Panduan lengkap langkah demi langkah (Supabase + Netlify, gratis): **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. Setelah online, periksa dengan `npm run check-deploy -- https://<domain>`.
 
 ## Pemeriksaan
 

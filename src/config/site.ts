@@ -28,3 +28,10 @@ export function supabasePublicKey(): string {
 export function getDataMode(): DataMode {
   return process.env.NEXT_PUBLIC_SUPABASE_URL && supabasePublicKey() ? "supabase" : "local";
 }
+
+/** Berjalan di hosting serverless (sistem berkas tidak permanen) — mode lokal tidak boleh menulis. */
+export function isServerlessHost(): boolean {
+  return Boolean(
+    process.env.VERCEL || process.env.CF_PAGES || process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME,
+  );
+}
