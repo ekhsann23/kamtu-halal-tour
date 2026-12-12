@@ -205,6 +205,18 @@ Tanpa kunci ini, bot pintar masih bisa memanggil database langsung, walau tetap 
 - **Header keamanan**: HSTS (paksa HTTPS), Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy, dan Permissions-Policy.
 - **`/api/status` dikunci**: publik hanya melihat `{"ok": true/false}`. Rincian hanya terlihat setelah login admin. Saat menyiapkan situs dan login admin belum bisa, isi variabel `STATUS_DEBUG=1` di Netlify → deploy. **Hapus lagi** setelah selesai.
 
+### 5.6 Migrasi poster & catatan tinjauan (wajib untuk kode versi poster, SEBELUM membuka preview)
+
+Supabase → **SQL Editor** → tempel isi `supabase/migrations/20261215000000_poster_tinjauan.sql` → **Run**.
+(Atau jalankan ulang `supabase/setup-lengkap.sql` terbaru. Aman diulang; data lama tidak terhapus atau berubah.)
+
+Isinya:
+- kolom `facilities_pending` pada paket (fasilitas "belum dikonfirmasi");
+- tabel `package_review_items` (daftar tinjauan per paket), dengan RLS: hanya admin yang bisa membaca/menulis;
+- kebijakan Storage "media: admin lihat" agar admin bisa mengganti/menghapus file. Publik tetap hanya bisa membuka file lewat URL publik.
+
+> ⚠️ Preview memakai database yang sama dengan situs live. Jalankan migrasi ini **sebelum** membuka admin di preview. Jika belum dijalankan, menyimpan paket gagal, dan `/api/status` (login admin) menampilkan `migrasi_poster_tinjauan: GAGAL` beserta petunjuknya. Situs live versi lama tetap berjalan normal setelah migrasi, karena kolom/tabel baru tidak dipakai kode lama.
+
 ## Preview sebelum dipublikasikan (Netlify Deploy Preview)
 
 Perubahan besar dikirim ke **branch terpisah**, bukan langsung ke `main`, agar bisa ditinjau dulu.
@@ -224,6 +236,17 @@ Penting saat meninjau preview:
 - Tautan WhatsApp di preview tetap memakai URL situs live (`NEXT_PUBLIC_SITE_URL`). Ini wajar.
 - Jika Turnstile aktif, tambahkan domain `deploy-preview-<nomor>--kamtu-halal-tour.netlify.app` (atau `netlify.app`) di widget Cloudflare. Tanpa itu, formulir di preview akan ditolak.
 - Jika Deploy Preview tidak muncul: Netlify → **Site configuration → Build & deploy → Continuous deployment → Deploy Previews** → pilih "Any pull request against your production branch".
+
+### Meninjau impor poster di preview
+
+1. Pastikan migrasi 5.6 sudah dijalankan.
+2. Buka `https://deploy-preview-<nomor>--kamtu-halal-tour.netlify.app/admin` → login → **Impor poster**.
+3. Klik **Impor sebagai draf** per poster (atau "Impor … sebagai draf" untuk semuanya). Setiap poster **diunggah ke Supabase Storage** (bucket `media`), lalu dibuatkan **draf** paket beserta daftar tinjauannya. Tidak ada yang terbit otomatis. Paket lama tidak diubah; hanya ditambah catatan tinjauan (konflik jadwal/harga).
+   - Karena database dan Storage-nya sama dengan situs live, draf dan file poster ini **langsung ada di data asli**, tetapi tetap tersembunyi dari pengunjung sampai diterbitkan. Jika batal, hapus drafnya di Admin → Paket.
+   - Impor yang sama tidak bisa terulang: draf yang sudah ada ditandai "Sudah ada — tidak ditimpa".
+4. Buka **Tinjau & edit** → centang tiap catatan setelah datanya dikonfirmasi → **Pratinjau desktop & ponsel**.
+5. Poster disembunyikan secara bawaan karena memuat klaim yang belum diverifikasi (PPIU, "350+ Google Reviews"). Centang **Tampil ke publik** pada poster hanya jika klaimnya sudah benar, atau unggah versi poster tanpa klaim.
+6. Terbitkan: centang "Saya sudah meninjau data paket ini" → **Simpan & terbitkan**. Tanpa centang ini, penerbitan ditolak selama masih ada catatan terbuka.
 
 ---
 

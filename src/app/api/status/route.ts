@@ -58,6 +58,20 @@ export async function GET() {
     if (!permission && /HTTP 403/i.test(all)) hints.push("Akses ditolak (403): pastikan setup-lengkap.sql dijalankan sampai selesai (bagian GRANT & kebijakan RLS) dan kunci yang dipakai adalah publishable/anon.");
     if (/HTTP 5\d\d|paused|ENOTFOUND/i.test(all)) hints.push("Proyek Supabase mungkin sedang dijeda, masih dibuat, atau URL salah: buka dashboard Supabase dan pastikan proyek aktif (Restore project bila dijeda).");
     if (/fetch failed|ECONNREFUSED|timeout/i.test(all)) hints.push("Supabase tidak dapat dihubungi: cek NEXT_PUBLIC_SUPABASE_URL (https://xxxx.supabase.co) dan pastikan proyek tidak sedang dijeda.");
+    // Migrasi poster & tinjauan (kolom facilities_pending). Dicek terpisah agar pesannya spesifik.
+    if (checks.packages?.startsWith("ok")) {
+      try {
+        const r = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/packages?select=facilities_pending&limit=1`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        });
+        checks.migrasi_poster_tinjauan = r.ok ? "ok" : `GAGAL: HTTP ${r.status}`;
+        if (!r.ok) hints.push("Migrasi terbaru belum dijalankan: jalankan supabase/migrations/20261215000000_poster_tinjauan.sql di Supabase SQL Editor (aman diulang). Tanpa ini admin tidak bisa menyimpan paket.");
+      } catch (e) {
+        checks.migrasi_poster_tinjauan = `GAGAL: ${(e as Error).message}`;
+      }
+    }
     if (checks.packages === "ok (0 baris terlihat publik)") hints.push("Tidak ada paket terbit: data awal mungkin belum dimasukkan (bagian akhir setup-lengkap.sql).");
   }
   const ok = mode === "supabase" ? Object.values(checks).every((v) => v.startsWith("ok")) : !isServerlessHost();

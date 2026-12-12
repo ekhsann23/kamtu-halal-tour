@@ -1,4 +1,4 @@
-import type { Article, Faq, GalleryItem, Lead, LeadStatus, NewLead, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
+import type { Article, Faq, GalleryItem, Lead, LeadStatus, NewLead, ReviewItem, SiteSettings, Testimonial, TourPackage } from "@/lib/types";
 
 export interface Repository {
   getSettings(): Promise<SiteSettings>;
@@ -32,6 +32,11 @@ export interface Repository {
   listLeads(): Promise<Lead[]>;
   updateLead(id: string, patch: { status: LeadStatus; admin_note: string }): Promise<void>;
   deleteLead(id: string): Promise<void>;
+
+  /** Catatan tinjauan admin (khusus admin, tidak pernah publik). */
+  listReviewItems(packageId?: string): Promise<ReviewItem[]>;
+  saveReviewItem(r: ReviewItem): Promise<void>;
+  deleteReviewItem(id: string): Promise<void>;
 
   slugExists(table: "packages" | "articles", slug: string, exceptId?: string): Promise<boolean>;
 }

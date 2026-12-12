@@ -7,7 +7,7 @@
  * Jalankan hanya pada data lokal/uji, JANGAN pada situs produksi.
  */
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 let pw;
 try { pw = require("playwright"); } catch { pw = require("@playwright/test"); }
@@ -660,6 +660,113 @@ await scenario("C2", "Admin: halaman Kesiapan konten & pratinjau menampilkan dat
   await p.close();
 });
 
+// ---------------- TAHAP 4: POSTER → DRAF → TINJAUAN → TERBIT MANUAL ----------------
+const POSTER_SLUGS = [
+  "umrah-premium-comfort-pelataran-garuda-indonesia-2027",
+  "umrah-premium-comfort-pelataran-oman-air-2027",
+  "south-korea-brunei-darussalam-batch-2-januari-2027",
+  "brunei-darussalam-bandar-seri-begawan-januari-februari-2027",
+  "united-kingdom-brunei-darussalam-13-23-maret-2027",
+];
+const BRUNEI_JAN = "/paket/brunei-darussalam-bandar-seri-begawan-januari-februari-2027";
+const countUploads = () => (existsSync("data/uploads") ? readdirSync("data/uploads").filter((f) => f.endsWith(".webp")).length : 0);
+
+await scenario("D1", "Impor 5 poster: poster terunggah ke penyimpanan, 5 draf dibuat, tidak tampil publik, tidak menimpa data lama", async () => {
+  const before = countUploads();
+  const p = await admin.newPage();
+  await p.goto(BASE + "/admin/impor-poster");
+  await p.getByRole("button", { name: /Impor 5 poster/ }).click();
+  await p.waitForURL(/impor-poster\?h=/);
+  const st = await p.getByRole("status").filter({ hasText: "Draf dibuat" }).textContent();
+  expect((st.match(/Draf dibuat & poster terunggah/g) || []).length === 5, "Tidak semua draf dibuat: " + st);
+  expect(countUploads() - before === 5, `File poster terunggah: ${countUploads() - before} (harus 5)`);
+  expect((await p.getByRole("button", { name: /Impor/ }).count()) === 0, "Tombol impor masih ada setelah impor");
+  await p.screenshot({ path: `${OUT}/admin-impor-poster.png`, fullPage: true });
+  await p.goto(BASE + "/admin/paket");
+  for (const t of ["Umrah Premium Comfort Pelataran — Garuda Indonesia", "Umrah Premium Comfort Pelataran — Oman Air", "South Korea + Brunei Darussalam — Batch 2"]) {
+    expect(await p.getByTestId("admin-package-row").filter({ hasText: t }).count() === 1, "Draf tidak ada di daftar admin: " + t);
+  }
+  // Paket lama tetap ada & terbit
+  expect(await p.getByTestId("admin-package-row").filter({ hasText: "United Kingdom + Brunei Darussalam — Edisi" }).count() === 1, "Paket UK lama hilang/berubah");
+  await p.close();
+  const pub = await desktop.newPage();
+  for (const slug of POSTER_SLUGS) {
+    const r = await pub.goto(BASE + "/paket/" + slug);
+    expect(r.status() === 404, `Draf ${slug} terlihat publik (${r.status()})`);
+  }
+  await pub.goto(BASE + "/paket");
+  const list = await pub.locator("body").innerText();
+  expect(!list.includes("Umrah") && !list.includes("South Korea"), "Draf muncul di daftar paket publik");
+  await pub.close();
+});
+
+await scenario("D2", "Tinjauan & pratinjau ponsel → terbit manual dengan konfirmasi → poster bisa diperbesar, WA membawa paket + jadwal", async () => {
+  const p = await admin.newPage();
+  await p.goto(BASE + "/admin/impor-poster");
+  await p.getByTestId("poster-row").filter({ hasText: "Brunei Darussalam — Bandar Seri Begawan" }).getByRole("link", { name: "Tinjau & edit" }).click();
+  await p.waitForURL(/\/admin\/paket\/[0-9a-f-]+$/);
+  const items = p.getByTestId("review-item");
+  expect((await items.count()) >= 8, "Catatan tinjauan dari poster tidak lengkap");
+  const panel = await p.getByTestId("review-panel").innerText();
+  expect(panel.includes("350+ Google Reviews") && panel.includes("Konflik"), "Catatan klaim ulasan/konflik tidak ada");
+  await p.getByRole("button", { name: /^Tandai selesai: Konfirmasi paket & keempat jadwal/ }).click();
+  await p.getByRole("button", { name: /^Batalkan centang: Konfirmasi paket & keempat jadwal/ }).waitFor();
+  const editUrl = p.url().split("#")[0];
+
+  // Pratinjau ponsel (bingkai iframe): poster belum disetujui → tidak tampil
+  await p.goto(editUrl + "/pratinjau?tampilan=ponsel");
+  const frame = p.frameLocator('[data-testid="mobile-preview-frame"]');
+  await frame.getByTestId("quick-summary").waitFor();
+  expect(await frame.getByTestId("facilities-pending").isVisible(), "Fasilitas belum dikonfirmasi tidak tampil di pratinjau ponsel");
+  expect((await frame.getByTestId("poster-section").count()) === 0, "Poster yang belum disetujui tampil di pratinjau publik");
+  await p.screenshot({ path: `${OUT}/admin-pratinjau-ponsel.png`, fullPage: true });
+
+  // Setujui poster & coba terbitkan tanpa konfirmasi → ditolak
+  await p.goto(editUrl);
+  await p.getByTestId("gallery-item").first().getByRole("checkbox", { name: "Tampil ke publik" }).check();
+  await p.getByLabel("Caption gambar 1 (opsional)").fill("Poster promosi Kamtu — UAT");
+  await p.getByRole("button", { name: "Simpan & terbitkan" }).click();
+  await p.getByText(/^Masih ada \d+ catatan tinjauan yang belum dicentang/).waitFor();
+  const stillDraft = await (await desktop.newPage()).goto(BASE + BRUNEI_JAN);
+  expect(stillDraft.status() === 404, "Paket terbit tanpa konfirmasi");
+  await p.getByLabel(/Saya sudah meninjau data paket ini/).check();
+  await p.getByRole("button", { name: "Simpan & terbitkan" }).click();
+  await p.getByRole("status").filter({ hasText: "sudah tampil di situs" }).waitFor();
+  await p.close();
+
+  // Publik (ponsel)
+  const m = await mobile.newPage();
+  const res = await m.goto(BASE + BRUNEI_JAN);
+  expect(res.status() === 200, "Paket yang sudah diterbitkan tidak bisa dibuka");
+  const body = await m.locator("body").innerText();
+  expect(!/PPIU|Google|350\+/.test(body), "Klaim PPIU/ulasan tampil sebagai teks");
+  expect(body.includes("Tiket museum") && body.includes("Bagasi 20 kg"), "Fasilitas poster tidak tampil sebagai teks");
+  expect(await m.getByTestId("detail-departure").count() === 4, "Jadwal per tanggal tidak lengkap");
+  const dep2 = m.getByTestId("detail-departure").nth(1);
+  const msg = decodeURIComponent((await dep2.getByRole("link", { name: /Tanya jadwal/ }).getAttribute("href")).split("text=")[1]);
+  expect(msg.includes("Brunei Darussalam — Bandar Seri Begawan") && msg.includes("15–17 Januari 2027") && msg.includes(BRUNEI_JAN), "Pesan WA jadwal tidak memuat paket/jadwal/URL: " + msg);
+  await m.getByTestId("poster-thumb").first().click();
+  const dlg = m.getByTestId("poster-dialog");
+  await dlg.locator("img").waitFor();
+  await m.waitForFunction(() => { const i = document.querySelector('[data-testid="poster-dialog"] img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
+  const full = await dlg.getByRole("link", { name: "Buka / unduh gambar" }).getAttribute("href");
+  const fr = await m.request.get(BASE + full);
+  expect(fr.status() === 200 && (fr.headers()["content-type"] || "").includes("image/webp"), `Poster asli tidak bisa diunduh (${fr.status()})`);
+  await m.screenshot({ path: `${OUT}/ponsel-poster-diperbesar.png` });
+  await dlg.getByRole("button", { name: "Tutup" }).click();
+  const overflow = await m.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow <= 1, `Halaman melebar ${overflow}px`);
+  await m.screenshot({ path: `${OUT}/ponsel-paket-poster.png`, fullPage: true });
+  await m.close();
+
+  // Desktop: poster tampil
+  const d = await desktop.newPage();
+  await d.goto(BASE + BRUNEI_JAN);
+  expect(await d.getByTestId("poster-section").isVisible(), "Poster tidak tampil di desktop");
+  await d.screenshot({ path: `${OUT}/desktop-paket-poster.png`, fullPage: true });
+  await d.close();
+});
+
 await scenario("A9", "Logout menutup akses admin", async () => {
   const p = await admin.newPage();
   await p.goto(BASE + "/admin");
@@ -673,7 +780,9 @@ await scenario("A9", "Logout menutup akses admin", async () => {
 await browser.close();
 
 // 404 artikel contoh memang diuji (C1), jadi bukan error.
-const relevantErrors = consoleErrors.filter((e) => !e.includes("favicon") && !e.includes("/artikel/contoh-checklist"));
+// 404 yang memang diuji: artikel contoh (C1) dan draf poster yang belum terbit (D1).
+const expected404 = ["/artikel/contoh-checklist-persiapan-perjalanan-luar-negeri", ...POSTER_SLUGS.map((x) => "/paket/" + x)];
+const relevantErrors = consoleErrors.filter((e) => !e.includes("favicon") && !(e.includes("404") && expected404.some((x) => e.includes(x + ":"))));
 const passed = results.filter((r) => r.status === "LULUS").length;
 const report = [
   `# Hasil UAT otomatis — ${new Date().toISOString()}`,

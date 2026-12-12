@@ -58,7 +58,21 @@ export const packageSchema = z
     description: text(5000),
     cover_image: imageUrl,
     cover_alt: text(200),
-    gallery: z.array(z.object({ url: imageUrl, alt: text(200) })).max(12).default([]),
+    gallery: z
+      .array(
+        z
+          .object({
+            url: imageUrl,
+            alt: text(200),
+            caption: text(300),
+            kind: z.enum(["foto", "poster"]).default("foto"),
+            is_public: z.boolean().default(true),
+          })
+          .refine((g) => !g.is_public || !g.url || g.alt.length >= 3, { message: "Teks alternatif wajib diisi untuk gambar yang tampil publik", path: ["alt"] }),
+      )
+      .max(20)
+      .transform((l) => l.filter((g) => g.url))
+      .default([]),
     start_date: dateStr,
     end_date: dateStr,
     duration_days: z.number().int().min(1).max(90).nullable(),
@@ -80,6 +94,7 @@ export const packageSchema = z
     payment_terms: text(2000),
     includes: strList(40, 200),
     excludes: strList(40, 200),
+    facilities_pending: strList(40, 200),
     prayer_info: text(1000),
     halal_food_info: text(1000),
     muslim_friendly_notes: text(1000),
@@ -245,3 +260,11 @@ export function zodErrors(err: z.ZodError): FieldErrors {
   }
   return out;
 }
+
+export const reviewItemSchema = z.object({
+  id: z.string().uuid().optional(),
+  package_id: z.string().uuid(),
+  text: reqText("Catatan", 3, 500),
+  done: z.boolean().default(false),
+  source: text(40),
+});

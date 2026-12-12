@@ -31,6 +31,8 @@ test("CSP produksi: tanpa unsafe-eval, memuat Supabase & Turnstile", () => {
   assert.match(csp, /img-src[^;]*https:\/\/abc\.supabase\.co/);
   assert.match(csp, /connect-src[^;]*https:\/\/abc\.supabase\.co/);
   assert.match(csp, /frame-src[^;]*challenges\.cloudflare\.com/);
+  assert.match(csp, /frame-src 'self'/, "pratinjau ponsel admin (iframe) harus diizinkan");
+  assert.match(csp, /frame-ancestors 'self'/);
   assert.match(csp, /object-src 'none'/);
   assert.match(buildCsp({ supabaseOrigin: null, dev: true }), /unsafe-eval/);
 });

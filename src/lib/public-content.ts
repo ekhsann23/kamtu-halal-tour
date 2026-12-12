@@ -67,6 +67,9 @@ export function publicPackage(p: TourPackage): TourPackage {
     payment_terms: publicText(p.payment_terms),
     includes: publicList(p.includes),
     excludes: publicList(p.excludes),
+    facilities_pending: publicList(p.facilities_pending ?? []),
+    // Hanya gambar yang disetujui tampil publik, ber-URL, dan punya teks alternatif.
+    gallery: (p.gallery ?? []).filter((g) => g.is_public !== false && g.url && !isPlaceholder(g.alt) && !isPlaceholder(g.caption)),
     prayer_info: publicText(p.prayer_info),
     halal_food_info: publicText(p.halal_food_info),
     muslim_friendly_notes: publicText(p.muslim_friendly_notes),
@@ -123,6 +126,8 @@ export function packageGaps(p: TourPackage): Gap[] {
   if (!p.includes.length || p.includes.some(isPlaceholder)) add("Fasilitas termasuk", "Lengkapi daftar fasilitas termasuk.");
   if (!p.excludes.length || p.excludes.some(isPlaceholder)) add("Biaya tidak termasuk", "Lengkapi daftar biaya di luar paket (transparansi harga).");
   if (!p.cover_image || p.cover_image.startsWith("/images/")) add("Foto paket", "Masih memakai ilustrasi bawaan. Unggah foto milik Kamtu / berlisensi.", "opsional");
+  const hidden = (p.gallery ?? []).filter((g) => g.is_public === false).length;
+  if (hidden) add("Poster/foto disembunyikan", `${hidden} gambar belum disetujui tampil publik (centang "Tampil ke publik" setelah klaim di poster diverifikasi).`, "opsional");
   if (isPlaceholder(p.summary) || isPlaceholder(p.description)) add("Ringkasan/deskripsi", `Masih bertanda ${CONFIRM}.`);
   return g;
 }

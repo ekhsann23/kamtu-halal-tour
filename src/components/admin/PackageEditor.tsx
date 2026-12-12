@@ -8,10 +8,12 @@ import { PackageDetail } from "@/components/site/PackageDetail";
 import { daysBetweenInclusive, slugify } from "@/lib/format";
 import { FormMessage, StatusBadge } from "./ui";
 import { ImageField } from "./ImageField";
+import { GalleryEditor } from "./GalleryEditor";
 import { StringListEditor } from "./ListEditor";
 import { ItineraryEditor } from "./ItineraryEditor";
 import { DepartureEditor } from "./DepartureEditor";
 import { deriveDates } from "@/lib/departures";
+import { pendingPackageTopics, publicPackage, publicSettings } from "@/lib/public-content";
 
 type Draft = Omit<TourPackage, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
 
@@ -20,7 +22,7 @@ export const emptyPackage: Draft = {
   destinations: [], cities: [], summary: "", description: "", cover_image: "", cover_alt: "", gallery: [],
   start_date: null, end_date: null, duration_days: null, departure_city: "", price_from: null, price_original: null,
   price_note: "", price_tiers: [], airline: "", flight_info: "", baggage: "", hotel_info: "", transport_info: "",
-  tour_leader_info: "", documents_info: "", payment_terms: "", includes: [], excludes: [], prayer_info: "",
+  tour_leader_info: "", documents_info: "", payment_terms: "", includes: [], excludes: [], facilities_pending: [], prayer_info: "",
   halal_food_info: "", muslim_friendly_notes: "", terms: "", itinerary: [], itinerary_is_sample: false, departures: [], seo_title: "", seo_description: "",
 };
 
@@ -38,7 +40,7 @@ function Section({ title, children, id }: { title: string; children: React.React
   );
 }
 
-export function PackageEditor({ initial, settings, allPackages }: { initial: Draft; settings: SiteSettings; allPackages: { id: string; title: string }[] }) {
+export function PackageEditor({ initial, settings, allPackages, openReviews = 0 }: { initial: Draft; settings: SiteSettings; allPackages: { id: string; title: string }[]; openReviews?: number }) {
   const [p, setP] = useState<Draft>(initial);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.slug));
@@ -99,6 +101,15 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
         </div>
       </div>
 
+      {openReviews > 0 && initial.status !== "published" && (
+        <label className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <input type="checkbox" name="confirm_reviewed" value="1" className="mt-0.5 h-5 w-5 accent-brand-700" />
+          <span>
+            <strong>Saya sudah meninjau data paket ini.</strong> Masih ada {openReviews} catatan tinjauan yang belum dicentang. Centang ini hanya bila
+            harga, jadwal, dan fasilitas sudah dikonfirmasi, lalu tekan &quot;Simpan &amp; terbitkan&quot;.
+          </span>
+        </label>
+      )}
       <FormMessage state={state} />
       {state.ok && initial.slug && (
         <p className="text-sm">
@@ -108,8 +119,8 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
 
       {tab === "preview" ? (
         <div className="overflow-hidden rounded-2xl border-4 border-dashed border-sun-400">
-          <p className="bg-sun-300 px-4 py-2 text-sm font-bold">Pratinjau — belum tersimpan. Tekan tombol simpan untuk menerapkan.</p>
-          <PackageDetail pkg={previewPkg} settings={settings} allPackages={allPackages} preview />
+          <p className="bg-sun-300 px-4 py-2 text-sm font-bold">Pratinjau — belum tersimpan (sama dengan yang dilihat publik; gambar yang disembunyikan tidak tampil). Untuk tampilan ponsel, simpan dulu lalu buka &quot;Pratinjau desktop &amp; ponsel&quot;.</p>
+          <PackageDetail pkg={publicPackage(previewPkg)} pendingTopics={pendingPackageTopics(previewPkg)} settings={publicSettings(settings)} allPackages={allPackages} preview />
         </div>
       ) : (
         <div className="space-y-6">
@@ -160,22 +171,13 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
             </div>
             <ImageField id="pkg-cover" label="Foto sampul" value={p.cover_image} onChange={(v) => set("cover_image", v)} error={e.cover_image} />
             {text("cover_alt", "Teks alternatif foto sampul", { hint: "Jelaskan isi foto untuk pembaca layar, mis. 'Masjid berkubah emas di tepi sungai'." })}
-            <fieldset>
-              <legend className="field-label">Galeri (opsional)</legend>
-              <ul className="space-y-4">
-                {p.gallery.map((g, i) => (
-                  <li key={i} className="rounded-xl border p-3">
-                    <ImageField id={`gal-${i}`} label={`Foto ${i + 1}`} value={g.url} onChange={(url) => set("gallery", p.gallery.map((x, k) => (k === i ? { ...x, url } : x)))} />
-                    <div className="mt-2 flex gap-2">
-                      <label htmlFor={`gal-alt-${i}`} className="sr-only">Teks alternatif foto {i + 1}</label>
-                      <input id={`gal-alt-${i}`} className="field" placeholder="Teks alternatif" value={g.alt} onChange={(ev) => set("gallery", p.gallery.map((x, k) => (k === i ? { ...x, alt: ev.target.value } : x)))} />
-                      <button type="button" className="btn btn-sm text-accent-600 hover:bg-red-50" onClick={() => set("gallery", p.gallery.filter((_, k) => k !== i))}>Hapus</button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <button type="button" className="btn btn-outline btn-sm mt-2" onClick={() => set("gallery", [...p.gallery, { url: "", alt: "" }])}>+ Tambah foto</button>
-            </fieldset>
+            <GalleryEditor
+              items={p.gallery}
+              onChange={(v) => set("gallery", v)}
+              coverUrl={p.cover_image}
+              onSetCover={(img) => setP((x) => ({ ...x, cover_image: img.url, cover_alt: x.cover_alt || img.alt }))}
+              errors={e}
+            />
           </Section>
 
           <Section title="Jadwal & harga" id="sec-harga">
@@ -224,6 +226,8 @@ export function PackageEditor({ initial, settings, allPackages }: { initial: Dra
               <StringListEditor idPrefix="inc" label="Termasuk" items={p.includes} onChange={(v) => set("includes", v)} />
               <StringListEditor idPrefix="exc" label="Tidak termasuk" items={p.excludes} onChange={(v) => set("excludes", v)} />
             </div>
+            <StringListEditor idPrefix="pend" label="Belum dikonfirmasi" items={p.facilities_pending} onChange={(v) => set("facilities_pending", v)} placeholder="mis. Makan siang & malam di Makkah" />
+            <p className="field-hint">Masukkan ke &quot;Termasuk&quot; hanya fasilitas yang sudah pasti. Yang masih ragu, taruh di &quot;Belum dikonfirmasi&quot; — tampil ke publik sebagai &quot;tanyakan ke tim kami&quot;.</p>
           </Section>
 
           <Section title="Itinerary" id="sec-itin">

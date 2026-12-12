@@ -7,6 +7,7 @@ import { DepartureStatus } from "./DepartureStatus";
 import { Img } from "./Img";
 import { Marked, MultiLine } from "./Marked";
 import { WaButton } from "./WaButton";
+import { PosterViewer } from "./PosterViewer";
 import { LeadForm } from "./LeadForm";
 import { packageDuration } from "./PackageCard";
 import { CalendarIcon, CheckIcon, ClockIcon, MosqueIcon, PinIcon, PlaneIcon, XIcon } from "./icons";
@@ -41,6 +42,8 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
   const itinWa = waLink(settings, packageWaMessage(settings, pkg, { ask: "Mohon dikirimkan itinerary lengkap dan rincian fasilitasnya. Terima kasih." }));
   const itinPending = pkg.itinerary.length === 0 && pkg.itinerary_is_sample;
   const priceText = headline.price != null ? formatIDR(headline.price) : null;
+  const photos = pkg.gallery.filter((g) => g.kind !== "poster");
+  const posters = pkg.gallery.filter((g) => g.kind === "poster");
   const muslim = [
     { label: "Waktu salat", value: pkg.prayer_info },
     { label: "Makanan halal", value: pkg.halal_food_info },
@@ -197,16 +200,29 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             </section>
           )}
 
-          {pkg.gallery.length > 0 && (
+          {photos.length > 0 && (
             <section aria-labelledby="h-gal">
               <h2 id="h-gal" className="text-2xl font-extrabold text-brand-800">Galeri</h2>
               <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
-                {pkg.gallery.map((g, i) => (
-                  <li key={i} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-brand-100">
-                    <Img src={g.url} alt={g.alt} sizes="(max-width: 768px) 50vw, 25vw" />
+                {photos.map((g, i) => (
+                  <li key={g.url + i}>
+                    <figure>
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-brand-100">
+                        <Img src={g.url} alt={g.alt} sizes="(max-width: 768px) 50vw, 25vw" />
+                      </div>
+                      {g.caption && <figcaption className="mt-1 text-sm text-slate-600">{g.caption}</figcaption>}
+                    </figure>
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {posters.length > 0 && (
+            <section aria-labelledby="h-poster" data-testid="poster-section">
+              <h2 id="h-poster" className="text-2xl font-extrabold text-brand-800">Poster promosi</h2>
+              <p className="mt-1 text-sm text-slate-600">Ketuk poster untuk memperbesar. Rincian paket di halaman ini adalah acuan terbaru.</p>
+              <PosterViewer posters={posters} title={pkg.title} />
             </section>
           )}
 
@@ -301,6 +317,14 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
                 ) : <p className="mt-2 text-slate-600">Tanyakan kepada tim kami untuk rincian biaya di luar paket.</p>}
               </div>
             </div>
+            {pkg.facilities_pending.length > 0 && (
+              <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4" data-testid="facilities-pending">
+                <h3 className="font-bold text-amber-900">Belum dikonfirmasi — tanyakan ke tim kami</h3>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-800">
+                  {pkg.facilities_pending.map((x) => <li key={x}>{x}</li>)}
+                </ul>
+              </div>
+            )}
           </section>
 
           <section id="info" aria-labelledby="h-info" className="scroll-mt-24">

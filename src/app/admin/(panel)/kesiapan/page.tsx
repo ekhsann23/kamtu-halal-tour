@@ -10,13 +10,16 @@ const ORDER: Gap["level"][] = ["kritis", "penting", "opsional"];
 
 export default async function ReadinessPage() {
   const r = repo();
-  const [packages, settings, articles, faqs, testimonials] = await Promise.all([
+  const [packages, settings, articles, faqs, testimonials, reviews] = await Promise.all([
     r.listPackages({ includeUnpublished: true }),
     r.getSettings(),
     r.listArticles({ includeUnpublished: true }),
     r.listFaqs({ includeUnpublished: true }),
     r.listTestimonials({ includeUnpublished: true }),
+    r.listReviewItems(),
   ]);
+  const openBy = (id: string) => reviews.filter((x) => x.package_id === id && !x.done).length;
+  const reviewRows = packages.filter((p) => p.status !== "archived" && openBy(p.id) > 0);
   const live = packages.filter((p) => p.status === "published");
   const gaps = [
     ...settingsGaps(settings, Boolean(waNumber(settings))),
@@ -42,6 +45,21 @@ export default async function ReadinessPage() {
         <li className="card p-4"><p className="text-sm text-slate-600">Penting</p><p className="text-3xl font-extrabold text-amber-700">{count("penting")}</p></li>
         <li className="card p-4"><p className="text-sm text-slate-600">Opsional</p><p className="text-3xl font-extrabold">{count("opsional")}</p></li>
       </ul>
+      {reviewRows.length > 0 && (
+        <section className="card p-5" aria-labelledby="h-review" data-testid="review-summary">
+          <h2 id="h-review" className="font-extrabold">Daftar tinjauan per paket</h2>
+          <p className="mt-1 text-sm text-slate-600">Catatan konfirmasi (termasuk konflik data dari poster). Draf tidak terbit sampai Anda menekan &quot;Terbitkan&quot;.</p>
+          <ul className="mt-3 divide-y divide-slate-100">
+            {reviewRows.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{openBy(p.id)} terbuka</span>
+                <Link href={`/admin/paket/${p.id}#tinjauan`} className="font-semibold text-brand-700 underline">{p.title}</Link>
+                <span className="text-slate-500">({p.status === "draft" ? "draf" : "terbit"})</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="card p-5" aria-labelledby="h-gaps">
         <h2 id="h-gaps" className="font-extrabold">Yang perlu dilengkapi ({gaps.length})</h2>
         {gaps.length ? <div className="mt-3"><GapList gaps={gaps} /></div> : <p className="mt-2 text-leaf-600">Semua data penting sudah lengkap.</p>}
