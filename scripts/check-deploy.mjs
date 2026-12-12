@@ -14,10 +14,15 @@ const get = (p, opt = {}) => fetch(base + p, { redirect: "manual", ...opt });
 const st = await get("/api/status");
 let status = {};
 try { status = await st.json(); } catch {}
-check("Koneksi database (/api/status)", status.ok === true, `${JSON.stringify(status.checks || {})}\n    ${(status.hints || []).join("\n    ")}`);
+check("Koneksi database (/api/status)", status.ok === true, status.checks ? `${JSON.stringify(status.checks)}\n    ${(status.hints || []).join("\n    ")}` : (status.info || `status ${st.status}`));
+check("/api/status tidak membuka rincian ke publik", !status.checks && !status.supabase_host, "Rincian terlihat publik — kosongkan STATUS_DEBUG setelah selesai menyiapkan, lalu deploy ulang");
 
 const home = await get("/");
 const html = await home.text();
+const hh = home.headers;
+check("Header CSP (Content-Security-Policy)", /default-src 'self'/.test(hh.get("content-security-policy") || ""), "Header tidak ditemukan");
+check("Header nosniff & X-Frame-Options", hh.get("x-content-type-options") === "nosniff" && !!hh.get("x-frame-options"));
+if (base.startsWith("https://")) check("Header HSTS (Strict-Transport-Security)", /max-age=\d+/.test(hh.get("strict-transport-security") || ""));
 check("Beranda dapat dibuka (200)", home.status === 200, `status ${home.status}`);
 const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1] || "";
 check("NEXT_PUBLIC_SITE_URL sesuai domain ini", canon.startsWith(base), `canonical = ${canon || "(tidak ada)"} — perbarui NEXT_PUBLIC_SITE_URL lalu deploy ulang`);

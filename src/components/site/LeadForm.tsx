@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useId } from "react";
 import { submitLead, type LeadState } from "@/app/actions/leads";
 import { WhatsAppIcon } from "./icons";
+import { TurnstileWidget } from "./TurnstileWidget";
 
 interface Props {
   kind: "minat" | "kontak";
@@ -162,6 +163,7 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
         </div>
         {err.consent && <p id={id("consent-err")} className="field-error">{err.consent}</p>}
       </div>
+      {!preview && <TurnstileWidget resetKey={state} />}
       <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={pending || preview}>
         {preview ? "Formulir nonaktif di pratinjau" : pending ? "Mengirim…" : submitLabel || (kind === "kontak" ? "Kirim pesan" : "Kirim data minat")}
       </button>

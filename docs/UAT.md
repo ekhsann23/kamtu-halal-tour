@@ -86,3 +86,23 @@ Temuan yang diperbaiki selama pengujian:
 - Migrasi `20261211000000_init.sql` + `20261212000000_jadwal_galeri.sql` + `seed.sql` dijalankan **dua kali** di `supabase/postgres:17.12` tanpa error (idempoten). Diperiksa: peran `anon` bisa membaca galeri terbit, **ditolak** saat menambah foto galeri (RLS), dan tidak bisa mengubah jadwal paket (0 baris berubah).
 - **Belum diuji:** aplikasi tahap 2 dalam mode Supabase penuh (login Supabase Auth & unggah ke Storage belum pernah diuji, sama seperti tahap 1), skenario manual M1–M7, dan deployment.
 - Catatan: situs https://payungmadinah.id tidak bisa diakses dari lingkungan pengembangan (DNS diblokir). Struktur dibuat berdasarkan daftar konsep di brief, dengan desain, teks, dan aset orisinal.
+
+## Hasil perbaikan keamanan (dijalankan 12 Desember 2026, oleh Claude di lingkungan pengembangan)
+
+- `npm run check`: typecheck + lint bersih, **unit test 17/17 lulus** (baru: verifikasi Turnstile sukses/ditolak/gagal-tertutup, pembacaan IP, isi CSP & header keamanan).
+- `npm run build` berhasil. **UAT otomatis 24/24 lulus, 0 error konsol** (build produksi, data awal bersih).
+  - UAT ini menemukan bug baru pada pembatas login, yaitu email admin lokal selalu dianggap salah. Bug diperbaiki sebelum commit.
+- **Pembatas login** (diuji langsung di browser): 5 kali salah ditolak dengan jeda ±1,5 detik. Percobaan ke-6 diblokir "Terlalu banyak percobaan". Login benar dari IP yang sama tetap berhasil.
+- **Header keamanan**: CSP, HSTS, X-Frame-Options, nosniff, dan Permissions-Policy tampil di respons. Halaman admin dan publik dibuka tanpa error CSP di konsol.
+- **`/api/status`**: publik hanya melihat `{ok, info}`, sedangkan admin yang login melihat rincian lengkap.
+- **Database** (`supabase/postgres:17.12` + PostgREST, proyek disimulasikan tanpa hak bawaan seperti proyek produksi):
+  - `setup-lengkap.sql` (4 migrasi + seed) dijalankan dua kali tanpa error.
+  - Uji RLS **6/6 lulus**, mencakup:
+    - insert langsung ke `leads` oleh publik ditolak;
+    - `submit_lead` berhasil;
+    - `status` tidak bisa disisipkan (tetap `baru`);
+    - tanpa persetujuan atau nomor tidak valid ditolak;
+    - kiriman ke-6 dari nomor yang sama dalam 10 menit ditolak `RATE_LIMIT`.
+  - Kunci formulir: tanpa kunci atau kunci salah → ditolak (401); kunci benar → diterima. Skema `private` tidak bisa dibaca publik.
+- **Turnstile**, dengan kunci uji resmi Cloudflare: server menolak kiriman tanpa token dengan pesan yang jelas. **Belum diuji:** widget asli dan verifikasi token sungguhan, karena domain Cloudflare diblokir di jaringan pengembangan. Perlu dicek setelah deploy (DEPLOYMENT.md langkah 5.2).
+- **Belum diuji di situs live:** semua perubahan ini, karena situs Netlify dan Supabase tidak bisa diakses dari lingkungan pengembangan.

@@ -4,6 +4,8 @@ import { repo } from "@/lib/data";
 import { leadSchema, zodErrors, type FieldErrors } from "@/lib/validation";
 import { packageWaMessage, waLink, generalWaMessage } from "@/lib/whatsapp";
 import { departureLabel } from "@/lib/departures";
+import { headers } from "next/headers";
+import { clientIp, turnstileEnabled, verifyTurnstile } from "@/lib/turnstile";
 
 export interface LeadState {
   ok: boolean;
@@ -14,12 +16,12 @@ export interface LeadState {
 }
 
 const recent = new Map<string, number[]>();
-function rateLimited(key: string): boolean {
+function rateLimited(key: string, max = 5): boolean {
   const now = Date.now();
   const list = (recent.get(key) || []).filter((t) => now - t < 10 * 60 * 1000);
   list.push(now);
   recent.set(key, list);
-  return list.length > 5;
+  return list.length > max;
 }
 
 export async function submitLead(_prev: LeadState, formData: FormData): Promise<LeadState> {
@@ -36,8 +38,23 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
   if (!parsed.success) {
     return { ok: false, message: "Periksa kembali isian yang ditandai.", errors: zodErrors(parsed.error), values: raw };
   }
-  if (rateLimited(parsed.data.whatsapp)) {
+  const ip = clientIp(await headers());
+  if (rateLimited(parsed.data.whatsapp) || (ip && rateLimited("ip:" + ip, 10))) {
     return { ok: false, message: "Terlalu banyak pengiriman. Silakan coba lagi beberapa menit lagi.", errors: {}, values: raw };
+  }
+  if (turnstileEnabled()) {
+    const t = await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip);
+    if (!t.ok) {
+      return {
+        ok: false,
+        message:
+          t.reason === "unavailable"
+            ? "Verifikasi anti-spam sedang tidak tersedia. Silakan coba lagi sebentar lagi atau hubungi kami via WhatsApp."
+            : "Mohon selesaikan verifikasi anti-spam di atas tombol kirim, lalu kirim ulang.",
+        errors: {},
+        values: raw,
+      };
+    }
   }
 
   const r = repo();
@@ -75,6 +92,9 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
       waUrl,
     };
   } catch (e) {
+    if (/RATE_LIMIT/.test(String((e as Error)?.message))) {
+      return { ok: false, message: "Terlalu banyak pengiriman. Silakan coba lagi beberapa menit lagi.", errors: {}, values: raw };
+    }
     console.error("submitLead", e);
     return {
       ok: false,

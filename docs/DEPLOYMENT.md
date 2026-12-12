@@ -155,11 +155,61 @@ https://<domain>/paket/<slug>?utm_source=instagram&utm_medium=ads&utm_campaign=l
 | Mengganti kata sandi admin | Supabase → **Authentication → Users** → pilih user → kirim reset / ubah kata sandi |
 | Mencabut akses admin | Hapus user di **Authentication → Users** (otomatis keluar dari `admin_users`) |
 
+## Langkah 5 — Pengamanan tambahan (disarankan sebelum iklan berjalan)
+
+Semua langkah di bawah memakai layanan **gratis**. Tidak ada kunci yang perlu dikirim ke developer atau lewat chat.
+
+### 5.1 Jalankan migrasi anti-spam (wajib untuk kode versi ini)
+
+Supabase → **SQL Editor** → tempel isi `supabase/migrations/20261214000000_anti_spam.sql` → **Run**.
+(Atau jalankan ulang `supabase/setup-lengkap.sql` terbaru. Aman diulang; data tidak terhapus.)
+
+Isinya:
+- Formulir minat kini hanya bisa masuk lewat fungsi `submit_lead`, bukan dengan menulis langsung ke tabel.
+- Batas kirim: maksimal **5 kiriman per nomor WhatsApp per 10 menit** dan **100 kiriman total per 10 menit**.
+
+> ⚠️ Kode baru membutuhkan migrasi ini. Jika kode sudah ter-deploy tetapi migrasi belum dijalankan, formulir minat akan gagal ("Gagal mengirim"). Jalankan migrasinya, lalu coba lagi. Tidak perlu deploy ulang.
+
+### 5.2 Cloudflare Turnstile — penangkal bot (gratis, opsional tapi disarankan)
+
+1. Buat akun gratis di dash.cloudflare.com → **Turnstile** → **Add widget**.
+2. Isi kolom **Domain** dengan `kamtu-halal-tour.netlify.app` (tambahkan `localhost` jika ingin mencoba di komputer). Pilih mode **Managed**.
+3. Salin dua nilai ke Netlify → **Site configuration → Environment variables**:
+   - **Site Key** → `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+   - **Secret Key** → `TURNSTILE_SECRET_KEY` (rahasia: hanya disimpan di Netlify)
+4. **Deploys → Trigger deploy**.
+5. Buka halaman paket dan pastikan kotak verifikasi muncul di atas tombol kirim. Kirim satu formulir uji.
+
+Isi **keduanya** atau kosongkan keduanya. `/api/status` (saat login admin) menampilkan `"turnstile": "aktif"`. Jika Cloudflare sedang tidak bisa dihubungi, kiriman ditolak sementara, sehingga tidak ada spam yang lolos.
+
+### 5.3 Kunci formulir — hanya situs ini yang boleh mengirim (opsional)
+
+Tanpa kunci ini, bot pintar masih bisa memanggil database langsung, walau tetap terkena batas kirim di 5.1. Ikuti **urutan ini** agar formulir tidak sempat mati:
+
+1. Supabase → SQL Editor → jalankan `select encode(gen_random_bytes(32), 'hex');`, lalu salin hasilnya.
+2. Netlify → buat variabel `LEAD_SUBMIT_SECRET` = hasil tadi → **Trigger deploy**, lalu tunggu sampai selesai.
+3. Supabase → SQL Editor → jalankan (ganti `HASIL-TADI` dengan nilai yang sama):
+   ```sql
+   insert into private.config (key, value) values ('lead_secret', 'HASIL-TADI')
+   on conflict (key) do update set value = excluded.value;
+   ```
+4. Kirim satu formulir uji. Jika gagal, nilai di Netlify dan Supabase berbeda. Untuk menonaktifkan sementara, jalankan `delete from private.config where key = 'lead_secret';`.
+
+### 5.4 Pengaturan di dashboard Supabase
+
+- **Authentication → Sign In / Providers**: pastikan **Allow new users to sign up** dimatikan (lihat 1.3).
+- **Authentication → Rate Limits**: biarkan bawaan atau perketat. Aplikasi ini juga membatasi login: 5 kali salah per email atau 20 kali per IP dalam 15 menit.
+
+### 5.5 Yang otomatis aktif tanpa langkah apa pun
+
+- **Header keamanan**: HSTS (paksa HTTPS), Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy, dan Permissions-Policy.
+- **`/api/status` dikunci**: publik hanya melihat `{"ok": true/false}`. Rincian hanya terlihat setelah login admin. Saat menyiapkan situs dan login admin belum bisa, isi variabel `STATUS_DEBUG=1` di Netlify → deploy. **Hapus lagi** setelah selesai.
+
 ---
 
 ## Jika ada masalah
 
-**Langkah pertama untuk masalah apa pun:** buka `https://<domain>/api/status`. Halaman ini menampilkan mode data, host Supabase, jenis kunci (bukan isi kuncinya), hasil membaca tiap tabel, dan saran perbaikan. `"ok": true` berarti koneksi database beres.
+**Langkah pertama untuk masalah apa pun:** login admin, lalu buka `https://<domain>/api/status`. Jika belum bisa login, isi sementara `STATUS_DEBUG=1` di Netlify → deploy. Halaman ini menampilkan mode data, host Supabase, jenis kunci (bukan isi kuncinya), hasil membaca tiap tabel, dan saran perbaikan. `"ok": true` berarti koneksi database beres.
 
 Log lengkap ada di Netlify → **Logs → Functions** (cari baris `[kamtu]` atau `Database:`).
 
@@ -173,6 +223,10 @@ Log lengkap ada di Netlify → **Logs → Functions** (cari baris `[kamtu]` atau
 | Login admin: "Email atau kata sandi salah" padahal benar | User belum dikonfirmasi | Supabase → Users → pastikan user *Confirmed* (centang *Auto Confirm* saat membuat) |
 | Login: "Akun ini belum terdaftar sebagai admin." | Belum didaftarkan di `admin_users` | Jalankan ulang `tambah-admin.sql` dengan email yang benar |
 | Semua halaman error 500 setelah lama tidak dibuka | Proyek Supabase dijeda | Supabase dashboard → **Restore project** |
+| Formulir minat: "Gagal mengirim" setelah update kode | Migrasi anti-spam belum dijalankan, atau `LEAD_SUBMIT_SECRET` ≠ `lead_secret` | Jalankan langkah 5.1; samakan nilai di 5.3 atau hapus `lead_secret` |
+| Formulir: "Mohon selesaikan verifikasi anti-spam…" terus-menerus | Domain belum didaftarkan di widget Turnstile, atau site key/secret salah pasangan | Cek domain di Cloudflare Turnstile; salin ulang kedua kunci → deploy ulang |
+| Formulir: "Terlalu banyak pengiriman…" | Batas kirim (5/nomor/10 menit) | Tunggu 10 menit. Wajar saat uji coba berulang |
+| Login: "Terlalu banyak percobaan…" | 5 kali salah sandi | Tunggu 15 menit |
 | Foto gagal diunggah | File > 2 MB atau bukan JPG/PNG/WebP | Kecilkan/ubah format foto |
 | Foto hasil unggahan tidak tampil | Build dibuat sebelum `NEXT_PUBLIC_SUPABASE_URL` diisi | Deploy ulang |
 | Tautan di sitemap / pratinjau WA memakai domain salah | `NEXT_PUBLIC_SITE_URL` belum diperbarui | Perbarui → deploy ulang |

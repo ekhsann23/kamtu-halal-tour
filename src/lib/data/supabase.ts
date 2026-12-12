@@ -130,8 +130,9 @@ export const supabaseRepository: Repository = {
 
   async createLead(l) {
     const c = await db();
-    // Tanpa .select(): pengunjung anonim hanya boleh INSERT, tidak boleh membaca kembali.
-    check(await c.from("leads").insert(l));
+    // Lewat fungsi database submit_lead (batas kirim + kunci formulir opsional);
+    // INSERT langsung ke tabel leads ditutup untuk publik.
+    check(await c.rpc("submit_lead", { p: l, p_secret: process.env.LEAD_SUBMIT_SECRET || "" }));
   },
   async listLeads() {
     const c = await db();

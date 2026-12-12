@@ -1,10 +1,12 @@
 import { getDataMode, isServerlessHost, siteConfig, supabasePublicKey } from "@/config/site";
+import { getAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Diagnosis deployment (hanya membaca, TANPA menampilkan kunci apa pun):
- * mode data, host Supabase, jenis kunci, dan hasil baca tabel publik.
+ * Diagnosis deployment (hanya membaca, TANPA menampilkan kunci apa pun).
+ * Publik hanya melihat {ok}. Rincian (host Supabase, jenis kunci, hasil baca tabel,
+ * saran) hanya untuk admin yang login, atau sementara bila STATUS_DEBUG=1 diatur di hosting.
  */
 export async function GET() {
   const mode = getDataMode();
@@ -59,8 +61,25 @@ export async function GET() {
     if (checks.packages === "ok (0 baris terlihat publik)") hints.push("Tidak ada paket terbit: data awal mungkin belum dimasukkan (bagian akhir setup-lengkap.sql).");
   }
   const ok = mode === "supabase" ? Object.values(checks).every((v) => v.startsWith("ok")) : !isServerlessHost();
+  const tsSite = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+  const tsSecret = Boolean(process.env.TURNSTILE_SECRET_KEY);
+  if (tsSite !== tsSecret) hints.push("Turnstile setengah terpasang: isi KEDUA variabel NEXT_PUBLIC_TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY, atau kosongkan keduanya, lalu deploy ulang.");
+  const security = {
+    turnstile: tsSite && tsSecret ? "aktif" : tsSite || tsSecret ? "setengah terpasang" : "nonaktif",
+    kunci_formulir_di_server: process.env.LEAD_SUBMIT_SECRET ? "terisi" : "kosong",
+  };
+  const headersOut = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+  const status = ok ? 200 : 503;
+
+  const showDetails = process.env.STATUS_DEBUG === "1" || Boolean(await getAdmin().catch(() => null));
+  if (!showDetails) {
+    return Response.json(
+      { ok, info: ok ? "Situs & database berjalan normal." : "Ada masalah. Login sebagai admin (atau atur STATUS_DEBUG=1 sementara) untuk melihat rinciannya." },
+      { status, headers: headersOut },
+    );
+  }
   return Response.json(
-    { ok, mode, supabase_host: host || null, key_type: keyType, site_url: siteConfig.url, checks, hints },
-    { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
+    { ok, mode, supabase_host: host || null, key_type: keyType, site_url: siteConfig.url, checks, security, hints },
+    { status, headers: headersOut },
   );
 }

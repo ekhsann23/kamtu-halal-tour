@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { clientIp } from "@/lib/turnstile";
 import { repo } from "@/lib/data";
 import { requireAdmin, signIn, signOut } from "@/lib/auth";
 import { uploadImage } from "@/lib/storage";
@@ -44,7 +46,7 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   const email = str(fd, "email").trim();
   const password = str(fd, "password");
   if (!email || !password) return { ok: false, message: "Isi email dan kata sandi.", errors: {} };
-  const res = await signIn(email, password);
+  const res = await signIn(email, password, clientIp(await headers()));
   if (!res.ok) return { ok: false, message: res.error, errors: {} };
   redirect("/admin");
 }

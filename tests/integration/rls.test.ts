@@ -95,18 +95,28 @@ test("anon & pengguna non-admin tidak bisa mengubah paket atau pengaturan", asyn
   assert.equal(still.data!.title, seedPackages[0].title);
 });
 
-test("formulir minat: publik boleh kirim, tidak boleh membaca; status/consent dijaga", async () => {
-  const ok = await anon().from("leads").insert(lead());
+const submit = (l: object, secret = "") => anon().rpc("submit_lead", { p: l, p_secret: secret });
+
+test("formulir minat: hanya lewat submit_lead; status/consent dijaga; batas kirim aktif", async () => {
+  assert.ok((await anon().from("leads").insert(lead())).error, "insert langsung oleh publik harus ditolak");
+  const ok = await submit(lead());
   assert.equal(ok.error, null, ok.error?.message);
-  assert.ok((await anon().from("leads").insert(lead({ status: "deal" }))).error, "status selain 'baru' harus ditolak");
-  assert.ok((await anon().from("leads").insert(lead({ consent: false }))).error, "tanpa persetujuan harus ditolak");
-  assert.ok((await anon().from("leads").insert(lead({ whatsapp: "abc" }))).error, "nomor tidak valid harus ditolak");
+  // Kolom status tidak bisa disisipkan lewat fungsi: tetap 'baru'.
+  assert.equal((await submit(lead({ status: "deal", whatsapp: "6281234567891" }))).error, null);
+  assert.ok((await submit(lead({ consent: false }))).error, "tanpa persetujuan harus ditolak");
+  assert.ok((await submit(lead({ whatsapp: "abc" }))).error, "nomor tidak valid harus ditolak");
+  // Batas: maksimal 5 kiriman per nomor per 10 menit.
+  const num = "6281200009999";
+  for (let i = 0; i < 5; i++) assert.equal((await submit(lead({ whatsapp: num }))).error, null);
+  const sixth = await submit(lead({ whatsapp: num }));
+  assert.match(sixth.error?.message || "", /RATE_LIMIT/);
   // Publik tidak boleh melihat data minat: ditolak (tanpa GRANT SELECT) atau hasil kosong (RLS).
   const pub = await anon().from("leads").select("*");
   assert.ok(pub.error || (pub.data ?? []).length === 0, "publik dapat membaca data minat");
   assert.deepEqual((await user().from("leads").select("*")).data, []);
   const adm = await admin().from("leads").select("*").eq("name", "Uji RLS");
-  assert.ok(adm.data!.length >= 1);
+  assert.ok(adm.data!.length >= 7);
+  assert.ok(adm.data!.every((r) => r.status === "baru"));
   const upd = await admin().from("leads").update({ status: "dihubungi", admin_note: "ok" }).eq("id", adm.data![0].id).select();
   assert.equal(upd.data![0].status, "dihubungi");
   const updUser = await user().from("leads").update({ status: "batal" }).eq("id", adm.data![0].id).select();
