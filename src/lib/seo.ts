@@ -1,3 +1,4 @@
+import { telHref } from "./format";
 /**
  * Helper SEO: URL absolut, structured data (JSON-LD), dan halaman destinasi.
  * Structured data HANYA memakai data yang benar-benar ada di database (tidak ada rating, ulasan,
@@ -41,7 +42,7 @@ export function organizationLd(s: SiteSettings): Json {
     logo: s.logo_url ? absoluteUrl(s.logo_url) : "",
     image: s.logo_url ? absoluteUrl(s.logo_url) : "",
     email: s.email,
-    telephone: s.whatsapp_number ? `+${s.whatsapp_number}` : "",
+    telephone: s.phone_number ? telHref(s.phone_number).slice(4) : s.whatsapp_number ? `+${s.whatsapp_number}` : "",
     // Alamat hanya ditulis bila admin sudah mengisinya (tidak dikarang).
     address: s.address ? { "@type": "PostalAddress", streetAddress: s.address, addressCountry: "ID" } : "",
     sameAs,

@@ -33,7 +33,7 @@ export function itineraryIsPublic(pkg: Pick<TourPackage, "itinerary" | "itinerar
 
 export function publicSettings(s: SiteSettings): SiteSettings {
   const keys: (keyof SiteSettings)[] = [
-    "tagline", "whatsapp_display", "email", "address", "operating_hours", "hero_subtitle", "price_disclaimer",
+    "tagline", "whatsapp_display", "phone_number", "email", "address", "operating_hours", "hero_subtitle", "price_disclaimer",
     "promo_text", "cta_text", "company_profile", "company_legal_name", "company_license", "halal_service_info",
     "assistance_info", "payment_policy", "cancellation_policy",
   ];

@@ -3,6 +3,15 @@ const MONTHS = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
+/** Tautan tel: dari nomor Indonesia yang diketik admin: "0812-3456" -> "tel:+62812…". */
+export function telHref(phone: string): string {
+  const digits = phone.replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) return "tel:" + digits;
+  if (digits.startsWith("62")) return "tel:+" + digits;
+  if (digits.startsWith("0")) return "tel:+62" + digits.slice(1);
+  return "tel:" + digits;
+}
+
 export function formatIDR(value: number | null | undefined): string {
   if (value == null || Number.isNaN(value)) return "";
   return "Rp" + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value);

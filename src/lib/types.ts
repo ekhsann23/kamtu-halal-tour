@@ -232,6 +232,8 @@ export interface SiteSettings {
   logo_url: string;
   whatsapp_number: string; // format internasional tanpa "+", mis. 62812xxxx
   whatsapp_display: string;
+  /** Telepon kantor untuk panggilan biasa (opsional). Kosong = tidak ada tombol telepon. */
+  phone_number: string;
   whatsapp_greeting: string;
   instagram_url: string;
   facebook_url: string;

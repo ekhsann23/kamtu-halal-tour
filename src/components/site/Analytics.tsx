@@ -85,14 +85,18 @@ function ConsentBanner() {
   };
 
   return (
-    <div role="region" aria-label="Persetujuan cookie" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white p-4 shadow-2xl md:inset-x-auto md:bottom-5 md:left-5 md:max-w-md md:rounded-2xl md:border">
-      <p className="text-sm text-slate-700">
-        Kami memakai cookie Google Analytics untuk memahami penggunaan situs dan mengukur iklan. Data kontak Anda tidak dikirim ke Google.{" "}
-        <Link href="/kebijakan-privasi" className="font-semibold text-brand-700 underline">Kebijakan privasi</Link>
-      </p>
-      <div className="mt-3 flex gap-2">
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => choose("granted")}>Terima</button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => choose("denied")}>Tolak</button>
+    <div role="region" aria-label="Persetujuan cookie" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white px-4 py-3 shadow-2xl md:inset-x-auto md:bottom-5 md:left-5 md:max-w-md md:rounded-2xl md:border md:p-4">
+      {/* Ponsel: ringkas agar tidak menutup tombol di layar pertama. */}
+      <div className="flex items-center gap-3 md:block">
+        <p className="min-w-0 flex-1 text-xs leading-snug text-slate-700 md:text-sm">
+          <span className="md:hidden">Kami memakai cookie Google Analytics untuk mengukur penggunaan situs &amp; iklan. Data kontak tidak dikirim ke Google. </span>
+          <span className="hidden md:inline">Kami memakai cookie Google Analytics untuk memahami penggunaan situs dan mengukur iklan. Data kontak Anda tidak dikirim ke Google. </span>
+          <Link href="/kebijakan-privasi" className="font-semibold text-brand-700 underline">Kebijakan privasi</Link>
+        </p>
+        <div className="flex shrink-0 flex-col gap-1.5 md:mt-3 md:flex-row md:gap-2">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => choose("granted")}>Terima</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => choose("denied")}>Tolak</button>
+        </div>
       </div>
     </div>
   );

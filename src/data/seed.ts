@@ -246,6 +246,7 @@ export const seedSettings: SiteSettings = {
   logo_url: "/brand/kamtu-logo.png",
   whatsapp_number: "", // [PERLU DIKONFIRMASI] isi dari Admin → Pengaturan, format 62xxxxxxxxxx
   whatsapp_display: "",
+  phone_number: "",
   whatsapp_greeting: "Assalamu'alaikum Kamtu Halal Tour, saya ingin konsultasi paket perjalanan.",
   instagram_url: "https://www.instagram.com/kamtu.halaltour/",
   facebook_url: "",
