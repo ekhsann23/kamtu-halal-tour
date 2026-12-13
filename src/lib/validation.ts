@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ARTICLE_CATEGORIES } from "./types";
 
 const text = (max: number) => z.string().trim().max(max, `Maksimal ${max} karakter`).default("");
 const reqText = (label: string, min: number, max: number) =>
@@ -14,6 +15,13 @@ const imageUrl = z
   .trim()
   .max(500)
   .refine((v) => v === "" || v.startsWith("/") || /^https:\/\//.test(v), "URL gambar harus diawali / atau https://")
+  .default("");
+/** Canonical khusus: kosong, path situs ini (/...), atau URL https lengkap. */
+const canonicalUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === "" || (v.startsWith("/") && !v.startsWith("//")) || /^https:\/\/[^\s]+$/.test(v), "Canonical harus diawali / atau https://")
   .default("");
 const dateStr = z
   .string()
@@ -122,6 +130,8 @@ export const packageSchema = z
     departures: z.array(departureSchema).max(50).default([]),
     seo_title: text(70),
     seo_description: text(200),
+    seo_image: imageUrl,
+    canonical_url: canonicalUrl,
   })
   .refine((p) => !p.start_date || !p.end_date || p.end_date >= p.start_date, {
     message: "Tanggal selesai tidak boleh sebelum tanggal mulai",
@@ -143,6 +153,8 @@ export const articleSchema = z.object({
   status,
   seo_title: text(70),
   seo_description: text(200),
+  category: z.string().trim().max(80).refine((v) => v === "" || (ARTICLE_CATEGORIES as readonly string[]).includes(v), "Pilih kategori dari daftar").default(""),
+  author_name: text(120),
 });
 
 export const gallerySchema = z.object({
@@ -201,6 +213,11 @@ export const leadSchema = z.object({
   utm_source: text(100),
   utm_medium: text(100),
   utm_campaign: text(150),
+  utm_content: text(150),
+  utm_term: text(150),
+  gclid: text(200),
+  landing_page: text(500),
+  referrer: text(300),
 });
 
 export const settingsSchema = z.object({
@@ -249,6 +266,19 @@ export const settingsSchema = z.object({
   assistance_info: text(3000),
   payment_policy: text(5000),
   cancellation_policy: text(5000),
+  seo_home_description: text(170),
+  destination_pages: z
+    .array(
+      z.object({
+        name: text(80),
+        seo_title: text(70),
+        seo_description: text(170),
+        intro: text(8000),
+      }),
+    )
+    .max(30)
+    .transform((l) => l.filter((d) => d.name))
+    .default([]),
 });
 
 export type FieldErrors = Record<string, string>;

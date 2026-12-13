@@ -2,6 +2,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { FloatingWa } from "@/components/site/FloatingWa";
 import { PromoBar } from "@/components/site/PromoBar";
+import { Analytics } from "@/components/site/Analytics";
 import { getSettings } from "@/lib/data/cached";
 import { generalWaMessage, waLink } from "@/lib/whatsapp";
 
@@ -21,6 +22,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="konten">{children}</main>
       <Footer settings={settings} />
       <FloatingWa href={wa} />
+      <Analytics />
     </>
   );
 }

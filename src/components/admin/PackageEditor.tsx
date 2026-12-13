@@ -14,6 +14,8 @@ import { ItineraryEditor } from "./ItineraryEditor";
 import { DepartureEditor } from "./DepartureEditor";
 import { deriveDates } from "@/lib/departures";
 import { pendingPackageTopics, publicPackage, publicSettings } from "@/lib/public-content";
+import { SerpPreview } from "./SerpPreview";
+import { siteConfig } from "@/config/site";
 
 type Draft = Omit<TourPackage, "id" | "created_at" | "updated_at"> & { id?: string; created_at?: string; updated_at?: string };
 
@@ -23,7 +25,7 @@ export const emptyPackage: Draft = {
   start_date: null, end_date: null, duration_days: null, departure_city: "", price_from: null, price_original: null,
   price_note: "", price_tiers: [], airline: "", flight_info: "", baggage: "", hotel_info: "", transport_info: "",
   tour_leader_info: "", documents_info: "", payment_terms: "", includes: [], excludes: [], facilities_pending: [], prayer_info: "",
-  halal_food_info: "", muslim_friendly_notes: "", terms: "", itinerary: [], itinerary_is_sample: false, departures: [], seo_title: "", seo_description: "",
+  halal_food_info: "", muslim_friendly_notes: "", terms: "", itinerary: [], itinerary_is_sample: false, departures: [], seo_title: "", seo_description: "", seo_image: "", canonical_url: "",
 };
 
 const num = (v: string) => {
@@ -261,8 +263,21 @@ export function PackageEditor({ initial, settings, allPackages, openReviews = 0 
           </Section>
 
           <Section title="SEO & berbagi tautan" id="sec-seo">
-            {text("seo_title", "Judul SEO (maks. 70 karakter)", { hint: `${p.seo_title.length}/70 — kosongkan untuk memakai nama paket.` })}
-            {text("seo_description", "Deskripsi SEO (maks. 200 karakter)", { area: true, rows: 2, hint: `${p.seo_description.length}/200` })}
+            <p className="text-sm text-slate-600">
+              Tulis untuk calon peserta, bukan untuk mesin: sebut destinasi, jenis perjalanan, dan bulan/tahun secara wajar
+              (mis. &quot;Open Trip Brunei Lebaran Maret 2027 | Paket Wisata Halal&quot;). Jangan menumpuk kata kunci. Slug URL diatur di bagian Info dasar.
+            </p>
+            {text("seo_title", "Judul SEO (maks. 70 karakter)", { hint: `${p.seo_title.length}/70 — kosongkan untuk memakai nama paket. " | Kamtu Halal Tour" ditambahkan otomatis.` })}
+            {text("seo_description", "Deskripsi SEO / meta description (maks. 200 karakter)", { area: true, rows: 2, hint: `${p.seo_description.length}/200 — ideal 70–160 karakter.` })}
+            <ImageField id="pkg-seo-image" label="Gambar SEO / berbagi tautan (opsional)" value={p.seo_image} onChange={(v) => set("seo_image", v)} error={e.seo_image} />
+            <p className="field-hint -mt-2">Ukuran ideal 1200×630 px (JPG/WebP). Kosongkan untuk memakai gambar otomatis berisi nama & harga paket.</p>
+            {text("canonical_url", "Canonical khusus (opsional — biasanya dikosongkan)", { placeholder: `/paket/${p.slug || "slug-paket"}`, hint: "Isi HANYA bila halaman ini duplikat dari paket lain dan Anda ingin Google memakai URL paket itu. Kosong = URL paket ini sendiri." })}
+            <SerpPreview
+              title={`${p.seo_title || p.title || "Nama paket"} | Kamtu Halal Tour`}
+              description={p.seo_description || p.summary}
+              url={`${siteConfig.url}/paket/${p.slug || "slug-paket"}`}
+            />
+            {p.status !== "published" && <p className="text-sm text-amber-800">Paket ini belum terbit: tidak tampil di situs, tidak masuk sitemap, dan tidak bisa diindeks Google.</p>}
           </Section>
         </div>
       )}

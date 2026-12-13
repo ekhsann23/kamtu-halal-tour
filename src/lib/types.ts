@@ -111,9 +111,23 @@ export interface TourPackage {
   departures: Departure[];
   seo_title: string;
   seo_description: string;
+  /** Gambar untuk Google/berbagi tautan (og:image). Kosong = foto sampul / gambar otomatis. */
+  seo_image: string;
+  /** Canonical khusus (jarang diperlukan). Kosong = URL halaman paket ini sendiri. */
+  canonical_url: string;
   created_at: string;
   updated_at: string;
 }
+
+/** Kategori artikel/panduan perjalanan. */
+export const ARTICLE_CATEGORIES = [
+  "Tips wisata halal",
+  "Panduan perjalanan internasional",
+  "Persiapan traveling",
+  "Destinasi Muslim-friendly",
+  "Informasi open trip",
+  "Tips perjalanan keluarga",
+] as const;
 
 export interface Article {
   id: string;
@@ -127,6 +141,9 @@ export interface Article {
   published_at: string | null;
   seo_title: string;
   seo_description: string;
+  category: string;
+  /** Penanggung jawab konten (opsional, tampil bila diisi). */
+  author_name: string;
   created_at: string;
   updated_at: string;
 }
@@ -184,6 +201,14 @@ export interface Lead {
   utm_source: string;
   utm_medium: string;
   utm_campaign: string;
+  utm_content: string;
+  utm_term: string;
+  /** ID klik Google Ads (dari URL iklan) — untuk mencocokkan konversi offline bila diperlukan. */
+  gclid: string;
+  /** Halaman pertama yang dibuka pengunjung pada sesi itu. */
+  landing_page: string;
+  /** Domain asal kunjungan (mis. www.google.com), tanpa path. */
+  referrer: string;
   status: LeadStatus;
   admin_note: string;
 }
@@ -240,4 +265,18 @@ export interface SiteSettings {
   assistance_info: string;
   payment_policy: string;
   cancellation_policy: string;
+  // --- SEO ---
+  /** Meta description beranda. Kosong = memakai subjudul hero. */
+  seo_home_description: string;
+  /** Teks pengantar halaman destinasi (/destinasi/...). Halaman hanya diindeks bila teksnya diisi. */
+  destination_pages: DestinationPage[];
+}
+
+export interface DestinationPage {
+  /** Nama destinasi persis seperti di kolom "Destinasi" paket, mis. "Brunei Darussalam". */
+  name: string;
+  seo_title: string;
+  seo_description: string;
+  /** Konten orisinal tentang destinasi (format: ## subjudul, - poin). */
+  intro: string;
 }

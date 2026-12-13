@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { submitLead, type LeadState } from "@/app/actions/leads";
 import { WhatsAppIcon } from "./icons";
 import { TurnstileWidget } from "./TurnstileWidget";
+import { getAttribution, track } from "@/lib/analytics";
 
 interface Props {
   kind: "minat" | "kontak";
@@ -25,14 +26,32 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
   const uid = useId();
   const id = (n: string) => `${uid}-${n}`;
 
-  // Sumber kunjungan (URL & parameter UTM iklan) dibaca saat formulir dikirim.
+  const started = useRef(false);
+  const counted = useRef(false);
+  const pkgTitle = (id?: string) => packages.find((p) => p.id === id)?.title;
+
+  // Sumber kunjungan (UTM iklan, gclid, halaman pertama, domain asal) dibaca saat formulir dikirim.
+  // URL sumber disimpan TANPA query string agar parameter lain tidak ikut tersimpan.
   const submit = (fd: FormData) => {
-    const p = new URLSearchParams(window.location.search);
-    fd.set("source_url", window.location.href.slice(0, 500));
-    fd.set("utm_source", p.get("utm_source")?.slice(0, 100) || "");
-    fd.set("utm_medium", p.get("utm_medium")?.slice(0, 100) || "");
-    fd.set("utm_campaign", p.get("utm_campaign")?.slice(0, 150) || "");
+    const a = getAttribution();
+    fd.set("source_url", (window.location.origin + window.location.pathname).slice(0, 500));
+    for (const [k, v] of Object.entries(a)) fd.set(k, v);
     action(fd);
+  };
+
+  // generate_lead HANYA setelah server berhasil menyimpan data (state.ok) — satu kali per kiriman.
+  useEffect(() => {
+    if (state.ok && !counted.current) {
+      counted.current = true;
+      track("generate_lead", { form_kind: kind, package_title: pkgTitle(defaultPackageId), page_path: window.location.pathname });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.ok]);
+
+  const onStart = () => {
+    if (started.current || preview) return;
+    started.current = true;
+    track("form_start", { form_kind: kind, page_path: window.location.pathname });
   };
 
   if (state.ok) {
@@ -41,7 +60,7 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
         <p className="font-bold text-leaf-600">Berhasil terkirim</p>
         <p className="mt-1 text-slate-700">{state.message}</p>
         {state.waUrl && (
-          <a href={state.waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-4">
+          <a href={state.waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-4" data-track="setelah_formulir">
             <WhatsAppIcon /> Lanjutkan chat di WhatsApp
           </a>
         )}
@@ -55,7 +74,7 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
     err[name] ? { "aria-invalid": true as const, "aria-describedby": id(name + "-err") } : {};
 
   return (
-    <form action={submit} noValidate className="space-y-4" aria-labelledby={title ? id("title") : undefined}>
+    <form action={submit} onFocus={onStart} noValidate className="space-y-4" aria-labelledby={title ? id("title") : undefined}>
       {title && (
         <h3 id={id("title")} className="text-lg font-extrabold text-brand-800">
           {title}

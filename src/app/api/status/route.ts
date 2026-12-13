@@ -19,6 +19,7 @@ export async function GET() {
 
   const checks: Record<string, string> = {};
   let roleMigration = mode === "supabase" ? "tidak dapat dicek" : "tidak berlaku (mode lokal)";
+  let seoMigration = mode === "supabase" ? "tidak dapat dicek" : "tidak berlaku (mode lokal)";
   const hints: string[] = [];
   if (mode === "local") {
     hints.push(isServerlessHost()
@@ -88,6 +89,18 @@ export async function GET() {
     } catch {
       roleMigration = "tidak dapat dicek";
     }
+    // Migrasi SEO & atribusi (20261217). Tidak memblokir situs: tanpa migrasi kolom baru diabaikan.
+    try {
+      const r = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/packages?select=seo_image&limit=1`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      seoMigration = r.ok ? "ok" : "belum dijalankan";
+      if (!r.ok) hints.push("Fitur SEO & atribusi iklan belum aktif penuh: jalankan supabase/migrations/20261217000000_seo_marketing.sql di Supabase SQL Editor (aman diulang).");
+    } catch {
+      seoMigration = "tidak dapat dicek";
+    }
     if (checks.packages === "ok (0 baris terlihat publik)") hints.push("Tidak ada paket terbit: data awal mungkin belum dimasukkan (bagian akhir setup-lengkap.sql).");
   }
   const ok = mode === "supabase" ? Object.values(checks).every((v) => v.startsWith("ok")) : !isServerlessHost();
@@ -98,6 +111,7 @@ export async function GET() {
     turnstile: tsSite && tsSecret ? "aktif" : tsSite || tsSecret ? "setengah terpasang" : "nonaktif",
     kunci_formulir_di_server: process.env.LEAD_SUBMIT_SECRET ? "terisi" : "kosong",
     migrasi_peran_akun: roleMigration,
+    migrasi_seo_marketing: seoMigration,
     undangan_pengguna: secretKeyConfigured() ? "aktif (SUPABASE_SECRET_KEY terisi di server)" : "nonaktif (hanya beri akses ke akun yang sudah ada)",
   };
   const headersOut = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };

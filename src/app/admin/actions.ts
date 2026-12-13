@@ -265,6 +265,8 @@ export async function saveArticleAction(_prev: FormState, fd: FormData): Promise
     status: str(fd, "status") || "draft",
     seo_title: str(fd, "seo_title"),
     seo_description: str(fd, "seo_description"),
+    category: str(fd, "category"),
+    author_name: str(fd, "author_name"),
   });
   if (!parsed.success) return { ok: false, message: "Ada isian yang perlu diperbaiki.", errors: zodErrors(parsed.error) };
   const r = repo();

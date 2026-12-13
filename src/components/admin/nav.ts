@@ -7,7 +7,7 @@ export const NAV_COOKIE = "kamtu_admin_nav";
 
 export type IconName =
   | "home" | "check" | "package" | "calendar" | "upload" | "image"
-  | "file" | "help" | "quote" | "inbox" | "settings" | "users" | "user";
+  | "file" | "help" | "quote" | "inbox" | "settings" | "users" | "user" | "chart";
 
 export interface NavItem {
   href: string;
@@ -44,7 +44,10 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: "Pelanggan",
-    items: [{ href: "/admin/minat", label: "Permintaan konsultasi", icon: "inbox" }],
+    items: [
+      { href: "/admin/minat", label: "Permintaan konsultasi", icon: "inbox" },
+      { href: "/admin/seo", label: "SEO & Marketing", icon: "chart" },
+    ],
   },
   {
     label: "Sistem",

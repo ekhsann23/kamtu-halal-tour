@@ -79,6 +79,7 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
 | Editor paket | Info dasar, destinasi, foto (unggah/URL), tanggal, harga + harga coret, harga per tipe kamar, fasilitas termasuk/tidak, **itinerary** (tambah/hapus/urutkan hari & aktivitas), info penerbangan/hotel/dokumen/pembayaran, info ramah Muslim, SEO. Tab **Pratinjau** menampilkan halaman sebelum disimpan; "Simpan sebagai draf" tidak tampil di publik |
 | Jadwal | Semua jadwal keberangkatan lintas paket: tambah, ubah (tanggal, harga per jadwal + harga coret, status, info kursi, catatan), hapus dengan konfirmasi. Status (Terkonfirmasi berangkat, Menunggu konfirmasi, Tersedia, Hampir penuh, Penuh) **hanya tampil di situs bila diisi dan dicentang "sudah diverifikasi"**. Jadwal juga bisa diedit dari editor paket |
 | Galeri | Foto destinasi untuk beranda & `/galeri` (alt wajib, urutan, tampil/sembunyi, hapus) |
+| SEO & Marketing | Kelengkapan SEO paket/artikel/destinasi, status sitemap/robots/GA4/Search Console/migrasi, leads per kanal (Google Ads, Google organik, sosial, langsung) dan per kampanye — hanya angka nyata dari database |
 | Data minat | Lihat formulir minat & pesan kontak (termasuk sumber iklan UTM), ubah status tindak lanjut + catatan, hapus atas permintaan pelanggan, **Unduh CSV** (UTF-8, aman dibuka di Excel) |
 | Artikel | Panduan perjalanan dengan draf/terbit/arsip + pratinjau |
 | FAQ / Testimoni | Testimoni hanya bisa diterbitkan setelah mencentang konfirmasi bahwa testimoni nyata dan diizinkan. Bagian testimoni di beranda tersembunyi bila kosong |
@@ -106,6 +107,8 @@ UAT_ADMIN_EMAIL=... UAT_ADMIN_PASSWORD=... npm run uat
 ```
 
 `npm run uat` memakai Playwright. Bila belum terpasang: `npm i -D playwright && npx playwright install chromium`.
+
+SEO & pemasaran: [docs/SEO-AUDIT.md](docs/SEO-AUDIT.md) (audit), [docs/SEO-GOOGLE-SETUP.md](docs/SEO-GOOGLE-SETUP.md) (Search Console, GA4, konversi, monitoring), [docs/GOOGLE-ADS.md](docs/GOOGLE-ADS.md) (struktur kampanye & iklan), [docs/CONTENT-PLAN.md](docs/CONTENT-PLAN.md) (artikel & halaman destinasi).
 
 Rencana & hasil UAT: [docs/UAT.md](docs/UAT.md). Deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Data yang perlu dikonfirmasi: [docs/PERLU-DIKONFIRMASI.md](docs/PERLU-DIKONFIRMASI.md).
 
