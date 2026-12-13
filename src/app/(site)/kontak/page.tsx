@@ -3,7 +3,8 @@ import { getPublishedPackages, getSettings } from "@/lib/data/cached";
 import { LeadForm } from "@/components/site/LeadForm";
 import { WaButton } from "@/components/site/WaButton";
 import { generalWaMessage, waLink } from "@/lib/whatsapp";
-import { ClockIcon, FacebookIcon, InstagramIcon, PinIcon, WhatsAppIcon } from "@/components/site/icons";
+import { ClockIcon, FacebookIcon, InstagramIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/site/icons";
+import { telHref } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Kontak",
@@ -16,6 +17,7 @@ export default async function ContactPage() {
   const wa = waLink(s, generalWaMessage(s));
   const items = [
     wa && { icon: <WhatsAppIcon />, label: "WhatsApp", value: s.whatsapp_display || "Chat sekarang", href: wa },
+    s.phone_number && { icon: <PhoneIcon />, label: "Telepon kantor", value: s.phone_number, href: telHref(s.phone_number) },
     s.instagram_url && { icon: <InstagramIcon />, label: "Instagram", value: s.instagram_url.replace(/^https:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, ""), href: s.instagram_url },
     s.facebook_url && { icon: <FacebookIcon />, label: "Facebook", value: "Kunjungi halaman", href: s.facebook_url },
     s.tiktok_url && { icon: null, label: "TikTok", value: "Kunjungi profil", href: s.tiktok_url },

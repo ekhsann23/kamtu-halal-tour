@@ -80,6 +80,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
           {f("whatsapp_number", "Nomor WhatsApp (format internasional)", { placeholder: "6281234567890", hint: "Tanpa + dan tanpa spasi. Nomor 08xx otomatis diubah ke 628xx. Kosongkan bila belum siap — tombol akan mengarah ke formulir." })}
           {f("whatsapp_display", "Nomor yang ditampilkan", { placeholder: "0812-3456-7890" })}
         </div>
+        {f("phone_number", "Telepon kantor (opsional)", { placeholder: "021-1234-5678", hint: "Isi hanya bila nomor ini bisa menerima panggilan telepon biasa. Akan tampil sebagai tombol “Telepon” di footer dan halaman Kontak." })}
         {f("whatsapp_greeting", "Pesan pembuka WhatsApp (umum)", { area: true, rows: 2 })}
         <div className="grid gap-4 md:grid-cols-2">
           {f("instagram_url", "Instagram (URL)", { placeholder: "https://www.instagram.com/…" })}

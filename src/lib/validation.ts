@@ -232,6 +232,12 @@ export const settingsSchema = z.object({
     .transform((v) => normalizeWhatsapp(v).replace(/^\+/, ""))
     .refine((v) => v === "" || /^[1-9][0-9]{7,14}$/.test(v), "Nomor WhatsApp harus format internasional, mis. 6281234567890"),
   whatsapp_display: text(40),
+  phone_number: z
+    .string()
+    .trim()
+    .max(30, "Maksimal 30 karakter")
+    .refine((v) => v === "" || (/^[+0-9\s\-().]+$/.test(v) && v.replace(/\D/g, "").length >= 8), "Nomor telepon hanya boleh berisi angka (min. 8 digit)")
+    .default(""),
   whatsapp_greeting: text(300),
   instagram_url: z.string().trim().max(300).refine((v) => v === "" || /^https:\/\//.test(v), "URL harus diawali https://"),
   facebook_url: z.string().trim().max(300).refine((v) => v === "" || /^https:\/\//.test(v), "URL harus diawali https://"),

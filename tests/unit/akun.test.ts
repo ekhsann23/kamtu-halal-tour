@@ -50,3 +50,11 @@ test("sesi lokal: hash scrypt & token membawa versi sesi", () => {
   const tampered = token.replace(/^[^.]+/, Buffer.from(JSON.stringify({ email: "admin@x", v: 3, exp: 9e9 })).toString("base64url"));
   assert.equal(readSessionToken(tampered), null);
 });
+
+import { telHref } from "../../src/lib/format";
+test("telepon kantor: tautan tel: dari format yang diketik admin", () => {
+  assert.equal(telHref("021-1234-5678"), "tel:+622112345678");
+  assert.equal(telHref("0813 1729 5505"), "tel:+6281317295505");
+  assert.equal(telHref("+62 813-1729-5505"), "tel:+6281317295505");
+  assert.equal(telHref("62 21 555 0000"), "tel:+62215550000");
+});

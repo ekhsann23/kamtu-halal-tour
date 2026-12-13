@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
-import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "./icons";
+import { FacebookIcon, InstagramIcon, PhoneIcon, WhatsAppIcon } from "./icons";
+import { telHref } from "@/lib/format";
 import { waLink, generalWaMessage } from "@/lib/whatsapp";
 
 export function Footer({ settings }: { settings: SiteSettings }) {
@@ -34,6 +35,13 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               <li>
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white">
                   <WhatsAppIcon /> {settings.whatsapp_display || "WhatsApp"}
+                </a>
+              </li>
+            )}
+            {settings.phone_number && (
+              <li>
+                <a href={telHref(settings.phone_number)} className="inline-flex items-center gap-2 hover:text-white" data-track="telepon">
+                  <PhoneIcon /> {settings.phone_number}
                 </a>
               </li>
             )}

@@ -204,3 +204,12 @@ Referensi: screenshot desain "Travel Agency Admin Dashboard" dari pengguna, dipa
   - setelah akses dicabut, `is_admin()` bernilai false.
   - Catatan stack uji: fungsi `auth.uid()` bawaan image dasar diganti dengan definisi yang dipakai Supabase saat ini (membaca `request.jwt.claims`), dan kolom `email_confirmed_at` GoTrue ditambahkan.
 - **Belum diuji:** login, undangan email, dan penggantian kata sandi melalui **Supabase Auth asli** (GoTrue tidak tersedia di lingkungan pengembangan). Juga belum diuji: pengiriman email undangan, halaman `/akun/undangan` dengan tautan sungguhan, Deploy Preview, dan situs live.
+
+## Hasil konversi ponsel (13 Desember 2026, lingkungan pengembangan)
+Perubahan: hero ponsel ringkas, banner cookie ringkas, tombol WA mengambang dinaikkan (tidak bertabrakan dengan badge Netlify), kolom opsional "Telepon kantor" (tautan `tel:`), dan kartu program per destinasi di beranda.
+- `npm run check`: typecheck + lint bersih, unit test 43/43 lulus (termasuk tes baru tautan `tel:`). `npm run build` berhasil.
+- **UAT otomatis 30/30 lulus, 0 error konsol** (build produksi, mode lokal, data awal bersih).
+- Pengukuran layar pertama (build uji dengan banner cookie GA aktif dan nomor WA uji): tombol "Lihat Paket" dan "Tanya via WA" berada di atas banner cookie pada iPhone 13 (bawah tombol 417 px, banner mulai 561 px), iPhone SE (357 / 461 px), dan Galaxy S9+ (357 / 551 px). Tidak ada scroll ke samping. Tombol WA mengambang berjarak 80 px dari bawah.
+- Ditemukan dan diperbaiki: tombol WA di hero tampil ganda di ponsel karena kelas `.btn` menimpa `hidden`.
+- Kartu destinasi menampilkan harga mulai, jumlah paket/jadwal, rentang hari, dan maskapai yang diambil dari data paket terbit. Telepon kantor hanya tampil bila diisi admin.
+- **Belum diuji:** Deploy Preview Netlify dan situs live.

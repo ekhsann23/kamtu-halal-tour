@@ -8,7 +8,7 @@ import { WaButton } from "@/components/site/WaButton";
 import { Marked } from "@/components/site/Marked";
 import { generalWaMessage, waLink } from "@/lib/whatsapp";
 import { CheckIcon } from "@/components/site/icons";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatJuta } from "@/lib/format";
 import { nextDeparture, parseScheduleFilters, scheduleOptions, scheduleRows } from "@/lib/departures";
 import { packageWaLink } from "@/lib/whatsapp";
 import { ScheduleList } from "@/components/site/ScheduleList";
@@ -69,19 +69,26 @@ export default async function HomePage() {
           <Img src={settings.hero_image} alt="" sizes="100vw" priority />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/90 via-brand-800/75 to-brand-700/20" />
-        <div className="container-page py-14 md:py-20">
-          <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">#LiburanNyaman · #SholatTerjaga</p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">
-            <span className="mb-2 block text-base font-bold tracking-wide text-sun-300 md:text-xl">{settings.brand_name} — open trip halal ke luar negeri</span>
+        {/* Ponsel: judul & tombol harus terlihat di layar pertama (pengunjung iklan). */}
+        <div className="container-page py-7 sm:py-14 md:py-20">
+          <p className="hidden rounded-full bg-white/15 px-3 py-1 text-sm font-semibold sm:inline-flex">#LiburanNyaman · #SholatTerjaga</p>
+          <h1 className="max-w-2xl text-[1.6rem] font-extrabold leading-[1.15] min-[360px]:text-[1.85rem] sm:mt-4 sm:text-4xl sm:leading-tight md:text-6xl">
+            <span className="mb-1.5 block text-sm font-bold tracking-wide text-sun-300 sm:mb-2 sm:text-base md:text-xl">{settings.brand_name} — open trip halal ke luar negeri</span>
             {settings.hero_title}
           </h1>
-          {settings.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-brand-50 md:text-xl">{settings.hero_subtitle}</p>}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/paket" className="btn bg-sun-400 text-ink hover:bg-sun-300">Lihat Paket</Link>
-            <WaButton href={wa} label="Tanya via WhatsApp" className="btn btn-wa" fallbackLabel="Hubungi Kami" />
+          {settings.hero_subtitle && <p className="mt-3 hidden max-w-xl text-base text-brand-50 min-[360px]:block sm:mt-4 sm:text-lg md:text-xl">{settings.hero_subtitle}</p>}
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-8 sm:flex sm:gap-3" data-testid="hero-cta">
+            <Link href="/paket" className="btn w-full bg-sun-400 px-3 text-ink hover:bg-sun-300 sm:w-auto sm:px-5">Lihat Paket</Link>
+            {/* Kelas .btn menimpa "hidden", jadi tampil/sembunyi diatur di pembungkus. */}
+            <div className="flex sm:hidden">
+              <WaButton href={wa} label="Tanya via WA" ariaLabel="Tanya via WhatsApp" className="btn btn-wa w-full px-3" fallbackLabel="Hubungi Kami" />
+            </div>
+            <div className="hidden sm:flex">
+              <WaButton href={wa} label="Tanya via WhatsApp" className="btn btn-wa" fallbackLabel="Hubungi Kami" />
+            </div>
           </div>
           {settings.hero_badges.length > 0 && (
-            <div className="mt-8">
+            <div className="mt-6 sm:mt-8">
               <p className="text-sm font-semibold text-brand-100">Destinasi unggulan</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {settings.hero_badges.map((b) => (
@@ -162,18 +169,43 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* DESTINASI — tautan internal ke halaman destinasi */}
+      {/* DESTINASI — ringkasan per negara dari data paket terbit (harga mulai, jumlah jadwal, durasi, maskapai) */}
       {destinations.length > 0 && (
         <section aria-labelledby="h-dest" className="container-page pb-14">
           <h2 id="h-dest" className="text-2xl font-extrabold text-brand-800">Open trip per destinasi</h2>
-          <ul className="mt-4 flex flex-wrap gap-3">
-            {destinations.map((d) => (
-              <li key={d.slug}>
-                <Link href={`/destinasi/${d.slug}`} className="inline-block rounded-full border border-brand-200 bg-white px-4 py-2 font-semibold text-brand-700 hover:bg-brand-50">
-                  Open trip {d.name} <span className="text-slate-500">({d.packages.length} paket)</span>
-                </Link>
-              </li>
-            ))}
+          <p className="mt-1 text-slate-600">Ringkasan dari jadwal yang sedang dibuka. Harga mulai dihitung dari jadwal termurah.</p>
+          <ul className={`mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 ${destinations.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`} data-testid="kartu-destinasi">
+            {destinations.map((d) => {
+              const dRows = scheduleRows(d.packages);
+              const prices = dRows.map((x) => x.price).filter((x): x is number => typeof x === "number" && x > 0);
+              const minPrice = prices.length ? Math.min(...prices) : null;
+              const days = [...new Set([...dRows.map((x) => x.days), ...d.packages.map((p) => p.duration_days)].filter((x): x is number => typeof x === "number" && x > 0))].sort((a, b) => a - b);
+              const dayLabel = days.length === 0 ? "" : days.length === 1 ? `${days[0]} hari` : `${days[0]}–${days[days.length - 1]} hari`;
+              const dAirlines = [...new Set(d.packages.map((p) => p.airline).filter((a) => a && !a.includes("[PERLU")))];
+              const cover = d.packages.find((p) => p.cover_image)?.cover_image || "";
+              return (
+                <li key={d.slug} className="flex">
+                  <Link href={`/destinasi/${d.slug}`} className="card group flex w-full flex-col overflow-hidden hover:shadow-lg">
+                    {cover && (
+                      <div className="relative aspect-[16/9] bg-brand-100">
+                        <Img src={cover} alt="" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" />
+                      </div>
+                    )}
+                    <div className="flex flex-1 flex-col p-4">
+                      <h3 className="text-lg font-extrabold text-ink group-hover:text-brand-700">Open trip {d.name}</h3>
+                      {minPrice !== null && (
+                        <p className="mt-1 text-sm text-slate-600">mulai <span className="text-lg font-extrabold text-accent-600">IDR {formatJuta(minPrice)}</span></p>
+                      )}
+                      <ul className="mt-2 space-y-0.5 text-sm text-slate-700">
+                        <li>{d.packages.length} paket{dRows.length > 0 && ` · ${dRows.length} jadwal`}{dayLabel && ` · ${dayLabel}`}</li>
+                        {dAirlines.length > 0 && <li className="text-slate-500">{dAirlines.join(" · ")}</li>}
+                      </ul>
+                      <span className="mt-auto pt-3 font-bold text-brand-700">{dRows.length > 0 ? `Lihat ${dRows.length} jadwal →` : "Lihat paket →"}</span>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
