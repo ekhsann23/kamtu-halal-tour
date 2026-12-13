@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { repo } from "@/lib/data";
 import { StatusBadge, ConfirmDelete } from "@/components/admin/ui";
@@ -8,11 +9,8 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
   const list = await repo().listArticles({ includeUnpublished: true });
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-brand-800">Artikel</h1>
-        <Link href="/admin/artikel/baru" className="btn btn-primary">+ Artikel baru</Link>
-      </div>
-      {sp.dihapus && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-900">Artikel dihapus.</p>}
+      <PageHeader title="Artikel" description="Panduan & tips perjalanan. Artikel berlabel [CONTOH] tidak tampil ke publik." actions={<Link href="/admin/artikel/baru" className="btn btn-primary">+ Artikel baru</Link>} />
+      {sp.dihapus && <p role="status" className="adm-alert adm-alert-ok">Artikel dihapus.</p>}
       {list.length === 0 ? <p className="card p-6 text-slate-600">Belum ada artikel.</p> : (
         <ul className="space-y-3">
           {list.map((a) => (

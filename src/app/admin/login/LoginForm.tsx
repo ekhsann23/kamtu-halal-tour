@@ -15,7 +15,7 @@ export function LoginForm() {
       }}
     >
       {state.message && (
-        <p role="alert" className="rounded-lg border border-accent-500 bg-red-50 p-3 text-sm text-accent-600">{state.message}</p>
+        <p role="alert" className="adm-alert adm-alert-error">{state.message}</p>
       )}
       <div>
         <label htmlFor="email" className="field-label">Email</label>

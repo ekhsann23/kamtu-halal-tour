@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { repo } from "@/lib/data";
 import { DepartureForm } from "@/components/admin/ScheduleForms";
@@ -11,13 +12,13 @@ export default async function AdminSchedule() {
   const total = packages.reduce((n, p) => n + p.departures.length, 0);
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-brand-800">Jadwal keberangkatan</h1>
-        <p className="mt-1 text-sm text-slate-600">
+      <PageHeader
+        title="Jadwal keberangkatan"
+        description={<>
           {total} jadwal di {packages.length} paket. Status hanya tampil di situs bila sudah diisi <strong>dan</strong> ditandai terverifikasi.
           Harga jadwal yang dikosongkan memakai harga paket.
-        </p>
-      </div>
+        </>}
+      />
       <section className="card p-5" aria-labelledby="new-dep">
         <h2 id="new-dep" className="mb-3 font-extrabold">Tambah jadwal</h2>
         {packages.length ? <DepartureForm packages={packages.map((p) => ({ id: p.id, title: p.title }))} label="Tambah jadwal" /> : <p className="text-slate-600">Buat paket terlebih dahulu.</p>}

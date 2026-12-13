@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { repo } from "@/lib/data";
 import { PackageEditor, emptyPackage } from "@/components/admin/PackageEditor";
@@ -7,8 +8,8 @@ export default async function NewPackage() {
   const [settings, all] = await Promise.all([r.getSettings(), r.listPackages()]);
   return (
     <div className="space-y-4">
-      <Link href="/admin/paket" className="text-sm text-brand-700 underline">← Daftar paket</Link>
-      <h1 className="text-2xl font-extrabold text-brand-800">Paket baru</h1>
+      <Link href="/admin/paket" className="text-sm font-semibold text-brand-700 hover:underline">← Daftar paket</Link>
+      <PageHeader title="Paket baru" description="Disimpan sebagai draf sampai Anda menerbitkannya." />
       <PackageEditor initial={emptyPackage} settings={settings} allPackages={all.map((p) => ({ id: p.id, title: p.title }))} />
     </div>
   );

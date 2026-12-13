@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { repo } from "@/lib/data";
 import { TestimonialForm } from "@/components/admin/SimpleForms";
 import { ConfirmDelete } from "@/components/admin/ui";
@@ -7,8 +8,8 @@ export default async function AdminTestimonials() {
   const list = await repo().listTestimonials({ includeUnpublished: true });
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-brand-800">Testimoni</h1>
-      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+      <PageHeader title="Testimoni" />
+      <p className="adm-alert adm-alert-warn">
         Hanya masukkan testimoni nyata dari pelanggan yang sudah memberi izin. Bagian testimoni di beranda otomatis tersembunyi bila belum ada testimoni yang ditampilkan.
       </p>
       <section className="card p-5" aria-labelledby="new-t">

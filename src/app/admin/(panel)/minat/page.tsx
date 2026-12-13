@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { repo } from "@/lib/data";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/types";
 import { ConfirmDelete, SubmitButton } from "@/components/admin/ui";
@@ -11,14 +12,15 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
   const waHref = (n: string) => `https://wa.me/${n.replace(/\D/g, "").replace(/^0/, "62")}`;
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-brand-800">Data minat & pesan</h1>
-        <a href={`/admin/minat/export${status ? `?status=${status}` : ""}`} className="btn btn-outline btn-sm" download>Unduh CSV</a>
-      </div>
+      <PageHeader
+        title="Permintaan konsultasi"
+        description="Data dari formulir minat & kontak. Ubah status tindak lanjut, lalu unduh CSV bila perlu."
+        actions={<a href={`/admin/minat/export${status ? `?status=${status}` : ""}`} className="btn btn-outline btn-sm" download>Unduh CSV</a>}
+      />
       <nav aria-label="Filter status" className="flex flex-wrap gap-2">
-        <a href="/admin/minat" aria-current={!status ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${!status ? "bg-brand-700 text-white" : "border bg-white"}`}>Semua ({all.length})</a>
+        <a href="/admin/minat" aria-current={!status ? "page" : undefined} className="adm-tab">Semua ({all.length})</a>
         {LEAD_STATUSES.map((s) => (
-          <a key={s.value} href={`/admin/minat?status=${s.value}`} aria-current={status === s.value ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${status === s.value ? "bg-brand-700 text-white" : "border bg-white"}`}>
+          <a key={s.value} href={`/admin/minat?status=${s.value}`} aria-current={status === s.value ? "page" : undefined} className="adm-tab">
             {s.label} ({all.filter((l) => l.status === s.value).length})
           </a>
         ))}
