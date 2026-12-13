@@ -1,24 +1,52 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   Design system "Modern Luxury Islamic Travel" — emerald, ivory, soft gold.
+   Token lama (brand-*, sun-*, leaf-*, ink, wa) dipetakan ke palet baru supaya seluruh
+   situs publik ikut berubah tanpa mengubah komponen. Admin (.adm) dikunci ke palet
+   lama di bagian bawah file; pratinjau publik di admin (.adm-public) memakai palet baru.
+   ============================================================================ */
 @theme {
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9ebff;
-  --color-brand-200: #b6d8fb;
-  --color-brand-500: #1f7fd6;
-  --color-brand-600: #1569bb;
-  --color-brand-700: #0b4f94;
-  --color-brand-800: #0a3f75;
-  --color-brand-900: #0b2c52;
-  --color-leaf-500: #4f8a52;
-  --color-leaf-600: #3f7342;
-  --color-accent-500: #d6262f;
-  --color-accent-600: #b71d25;
-  --color-sun-300: #ffe27a;
-  --color-sun-400: #f6c63b;
-  --color-ink: #0f1b2d;
-  --color-wa: #1f8f4e;
-  --color-wa-dark: #187540;
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Palet dasar */
+  --color-kamtu-50: #e8f2ec;
+  --color-kamtu-100: #cfe4d8;
+  --color-kamtu-200: #a3cbb5;
+  --color-kamtu-500: #1e7a5e;
+  --color-kamtu-600: #137055;
+  --color-kamtu-700: #0b5d45;
+  --color-kamtu-800: #084a37;
+  --color-kamtu-900: #073d2e;
+  --color-kamtu-950: #062f24;
+  --color-gold-300: #e2c27a;
+  --color-gold-400: #d4b062;
+  --color-gold-500: #c5a04a;
+  --color-gold-600: #a8862f;
+  --color-gold-700: #8c6a1f; /* teks emas di atas ivory (kontras ≥ 4.5:1) */
+  --color-ivory: #fbf8f1;
+  --color-cream: #f2ecdd;
+  --color-line: #e6dbc2;
+
+  /* Token semantik (nama lama dipertahankan) */
+  --color-brand-50: var(--color-kamtu-50);
+  --color-brand-100: var(--color-kamtu-100);
+  --color-brand-200: var(--color-kamtu-200);
+  --color-brand-500: var(--color-kamtu-500);
+  --color-brand-600: var(--color-kamtu-600);
+  --color-brand-700: var(--color-kamtu-700);
+  --color-brand-800: var(--color-kamtu-800);
+  --color-brand-900: var(--color-kamtu-900);
+  --color-leaf-500: var(--color-kamtu-500);
+  --color-leaf-600: var(--color-kamtu-700);
+  --color-accent-500: #c4302b;
+  --color-accent-600: #a3241f;
+  --color-sun-300: var(--color-gold-300);
+  --color-sun-400: var(--color-gold-500);
+  --color-ink: #1c2a26;
+  --color-wa: var(--color-kamtu-700);
+  --color-wa-dark: var(--color-kamtu-900);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
 }
 
 html {
@@ -32,11 +60,19 @@ html {
 
 body {
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-ivory);
+}
+
+/* Judul situs publik: Playfair Display. Admin tetap sans (kecuali pratinjau publik). */
+:is(h1, h2, h3):not(.adm *),
+.adm-public :is(h1, h2, h3) {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-sun-400);
+  outline: 3px solid var(--color-gold-600);
   outline-offset: 2px;
 }
 
@@ -59,40 +95,70 @@ body {
   gap: 0.5rem;
   border-radius: 9999px;
   padding: 0.75rem 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   min-height: 44px;
-  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
   text-align: center;
 }
-.btn-primary { background: var(--color-brand-700); color: #fff; }
+.btn-primary { background: var(--color-brand-700); color: #fff; box-shadow: 0 10px 24px -14px rgb(11 93 69 / 0.8); }
 .btn-primary:hover { background: var(--color-brand-800); }
-.btn-wa { background: var(--color-wa); color: #fff; }
+.btn-wa { background: var(--color-wa); color: #fff; box-shadow: 0 10px 24px -14px rgb(11 93 69 / 0.8); }
 .btn-wa:hover { background: var(--color-wa-dark); }
-.btn-outline { border: 2px solid var(--color-brand-700); color: var(--color-brand-700); background: #fff; }
+.btn-gold { background: var(--color-gold-500); color: var(--color-ink); }
+.btn-gold:hover { background: var(--color-gold-400); }
+.btn-outline { border: 1px solid var(--color-brand-700); color: var(--color-brand-700); background: #fff; }
 .btn-outline:hover { background: var(--color-brand-50); }
 .btn-light { background: #fff; color: var(--color-brand-800); }
 .btn-light:hover { background: var(--color-brand-50); }
+/* Tombol garis untuk latar gelap/foto */
+.btn-ghost { border: 1px solid rgb(255 255 255 / 0.6); color: #fff; background: rgb(255 255 255 / 0.08); }
+.btn-ghost:hover { background: rgb(255 255 255 / 0.16); }
 .btn-danger { background: var(--color-accent-600); color: #fff; }
-.btn-danger:hover { background: #961820; }
+.btn-danger:hover { background: #7f1a16; }
 .btn-sm { padding: 0.45rem 0.9rem; min-height: 36px; font-size: 0.875rem; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .field-label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; }
 .field {
   width: 100%;
-  border: 1px solid #9fb3c8;
-  border-radius: 0.6rem;
-  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.85rem;
+  padding: 0.6rem 0.9rem;
   background: #fff;
-  min-height: 44px;
+  min-height: 48px;
+  transition: border-color 0.15s;
 }
-.field:focus { border-color: var(--color-brand-600); outline: 3px solid var(--color-brand-200); outline-offset: 0; }
+.field:hover { border-color: #cdbd98; }
+.field:focus { border-color: var(--color-brand-600); outline: 3px solid var(--color-brand-100); outline-offset: 0; }
 .field[aria-invalid="true"] { border-color: var(--color-accent-600); }
 .field-error { color: var(--color-accent-600); font-size: 0.85rem; margin-top: 0.25rem; }
-.field-hint { color: #4a5b70; font-size: 0.8rem; margin-top: 0.2rem; }
+.field-hint { color: #5a6661; font-size: 0.8rem; margin-top: 0.2rem; }
 
-.card { background: #fff; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgb(15 27 45 / 0.05); }
+.card {
+  background: #fff;
+  border-radius: 1.25rem;
+  border: 1px solid #efe6d3;
+  box-shadow: 0 14px 30px -24px rgb(7 61 46 / 0.35);
+}
+
+/* Label kecil di atas judul seksi, mis. "PAKET PILIHAN" */
+.eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold-700);
+}
+
+/* Animasi ringan saat muncul; nonaktif bila pengguna memilih gerak dikurangi */
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up { animation: fade-up 0.6s ease-out both; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
 
 .confirm-mark {
   background: #fff4cc;
@@ -105,7 +171,7 @@ body {
   white-space: nowrap;
 }
 
-.prose-simple h2 { font-size: 1.25rem; font-weight: 800; margin: 1.5rem 0 0.5rem; color: var(--color-brand-800); }
+.prose-simple h2 { font-size: 1.5rem; font-weight: 600; margin: 1.75rem 0 0.5rem; color: var(--color-brand-900); }
 .prose-simple p { margin: 0.75rem 0; line-height: 1.75; }
 .prose-simple ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
 .prose-simple li { margin: 0.3rem 0; line-height: 1.65; }
@@ -118,7 +184,54 @@ body {
    Admin — hanya berlaku di dalam .adm (AdminShell). Website publik tidak terpengaruh.
    Pratinjau tampilan publik di admin dibungkus .adm-public agar tetap persis seperti situs.
    ============================================================================ */
-.adm { font-size: 0.95rem; --adm-canvas: #e9f0fb; }
+.adm {
+  font-size: 0.95rem;
+  --adm-canvas: #e9f0fb;
+  /* Kunci admin ke palet lama (biru) — redesign publik tidak mengubah tampilan admin. */
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebff;
+  --color-brand-200: #b6d8fb;
+  --color-brand-500: #1f7fd6;
+  --color-brand-600: #1569bb;
+  --color-brand-700: #0b4f94;
+  --color-brand-800: #0a3f75;
+  --color-brand-900: #0b2c52;
+  --color-leaf-500: #4f8a52;
+  --color-leaf-600: #3f7342;
+  --color-accent-500: #d6262f;
+  --color-accent-600: #b71d25;
+  --color-sun-300: #ffe27a;
+  --color-sun-400: #f6c63b;
+  --color-ink: #0f1b2d;
+  --color-wa: #1f8f4e;
+  --color-wa-dark: #187540;
+  background-color: #fff;
+  color: var(--color-ink);
+}
+.adm :focus-visible { outline-color: #f6c63b; }
+/* Pratinjau halaman publik di dalam admin memakai palet situs. */
+.adm .adm-public {
+  --color-brand-50: var(--color-kamtu-50);
+  --color-brand-100: var(--color-kamtu-100);
+  --color-brand-200: var(--color-kamtu-200);
+  --color-brand-500: var(--color-kamtu-500);
+  --color-brand-600: var(--color-kamtu-600);
+  --color-brand-700: var(--color-kamtu-700);
+  --color-brand-800: var(--color-kamtu-800);
+  --color-brand-900: var(--color-kamtu-900);
+  --color-leaf-500: var(--color-kamtu-500);
+  --color-leaf-600: var(--color-kamtu-700);
+  --color-accent-500: #c4302b;
+  --color-accent-600: #a3241f;
+  --color-sun-300: var(--color-gold-300);
+  --color-sun-400: var(--color-gold-500);
+  --color-ink: #1c2a26;
+  --color-wa: var(--color-kamtu-700);
+  --color-wa-dark: var(--color-kamtu-900);
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+}
+.adm .adm-public :focus-visible { outline-color: var(--color-gold-600); }
 .adm-nav-group {
   padding: 0 0.75rem; margin: 0.5rem 0 0.25rem;
   font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b;
