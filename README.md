@@ -82,7 +82,11 @@ Buka http://localhost:3000 dan admin di http://localhost:3000/admin. Data tersim
 | Data minat | Lihat formulir minat & pesan kontak (termasuk sumber iklan UTM), ubah status tindak lanjut + catatan, hapus atas permintaan pelanggan, **Unduh CSV** (UTF-8, aman dibuka di Excel) |
 | Artikel | Panduan perjalanan dengan draf/terbit/arsip + pratinjau |
 | FAQ / Testimoni | Testimoni hanya bisa diterbitkan setelah mencentang konfirmasi bahwa testimoni nyata dan diizinkan. Bagian testimoni di beranda tersembunyi bila kosong |
-| Pengaturan & kontak | Nomor WhatsApp, sosial media, alamat, jam operasional, teks beranda, keunggulan, **bar promo** (aktif/nonaktif, teks, tautan), **ajakan di bawah beranda**, **profil perusahaan** (nama badan usaha & izin hanya tampil bila diisi), layanan halal & pendampingan, **cara pemesanan** & **proses perjalanan** (langkah bisa diurutkan), **kebijakan pembayaran & pembatalan**, teks hukum |
+| Akun & kata sandi | Semua peran: lihat peran sendiri dan ganti kata sandi (wajib isi kata sandi saat ini). Akun baru wajib membuat kata sandi sendiri saat login pertama |
+| Pengguna (khusus Admin) | Tambah Admin/Manager (undangan email bila `SUPABASE_SECRET_KEY` diisi di server, atau kata sandi sementara), ubah peran, cabut akses. Lihat `docs/DEPLOYMENT.md` 5.7 |
+| Pengaturan & kontak (khusus Admin) | Nomor WhatsApp, sosial media, alamat, jam operasional, teks beranda, keunggulan, **bar promo** (aktif/nonaktif, teks, tautan), **ajakan di bawah beranda**, **profil perusahaan** (nama badan usaha & izin hanya tampil bila diisi), layanan halal & pendampingan, **cara pemesanan** & **proses perjalanan** (langkah bisa diurutkan), **kebijakan pembayaran & pembatalan**, teks hukum |
+
+**Peran:** *Admin* punya akses penuh. *Manager* mengelola semua konten dan permintaan konsultasi, tetapi tidak bisa membuka Pengaturan & kontak maupun Pengguna. Batasan ini ditegakkan di server dan di RLS database, tidak hanya dengan menyembunyikan menu.
 
 Penanda **[PERLU DIKONFIRMASI]** sengaja disorot kuning di situs agar mudah ditemukan; hapus dari teks setelah datanya pasti.
 

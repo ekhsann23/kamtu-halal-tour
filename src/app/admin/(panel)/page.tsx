@@ -104,7 +104,7 @@ function Calendar({ month, deps, today }: { month: string; deps: { d: Departure;
   );
 }
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ urut?: string; bulan?: string }> }) {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ urut?: string; bulan?: string; akses?: string; sandi?: string }> }) {
   const sp = await searchParams;
   const r = repo();
   const [packages, leads, settings, articles, reviews] = await Promise.all([
@@ -177,6 +177,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <h1 className="sr-only">Ringkasan</h1>
+      {sp.akses === "terbatas" && (
+        <p role="alert" className="adm-alert adm-alert-warn">
+          Halaman itu hanya untuk peran Admin. Hubungi Admin bila perlu mengubah Pengaturan & kontak atau pengguna.
+        </p>
+      )}
+      {sp.sandi === "dibuat" && (
+        <p role="status" className="adm-alert adm-alert-ok">Kata sandi tersimpan. Selamat datang di admin Kamtu.</p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600">Semua angka dihitung langsung dari data yang tersimpan saat ini.</p>
         <div className="flex flex-wrap gap-2">

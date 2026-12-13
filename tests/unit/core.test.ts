@@ -69,7 +69,7 @@ test("sesi admin lokal: hash & token bertanda tangan", () => {
   assert.ok(verifyPassword("rahasia-panjang-123", hash));
   assert.ok(!verifyPassword("salah", hash));
   const { token } = createSessionToken("admin@contoh.test");
-  assert.deepEqual(readSessionToken(token), { email: "admin@contoh.test" });
+  assert.deepEqual(readSessionToken(token), { email: "admin@contoh.test", v: 0 });
   const tampered = token.slice(0, -2) + (token.endsWith("A") ? "BB" : "AA");
   assert.equal(readSessionToken(tampered), null);
   process.env.SESSION_SECRET = "y".repeat(40);

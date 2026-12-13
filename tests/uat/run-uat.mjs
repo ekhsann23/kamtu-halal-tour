@@ -826,7 +826,7 @@ await scenario("E1", "Tampilan admin: menu samping diciutkan & diingat, drawer p
   // Ponsel & tablet
   for (const [w, h] of [[390, 844], [820, 1180]]) {
     await p.setViewportSize({ width: w, height: h });
-    for (const path of ["/admin", "/admin/paket", "/admin/paket/baru", "/admin/jadwal", "/admin/minat", "/admin/pengaturan", "/admin/impor-poster", "/admin/kesiapan", "/admin/artikel/baru"]) {
+    for (const path of ["/admin", "/admin/paket", "/admin/paket/baru", "/admin/jadwal", "/admin/minat", "/admin/pengaturan", "/admin/impor-poster", "/admin/kesiapan", "/admin/artikel/baru", "/admin/pengguna", "/admin/akun"]) {
       await p.goto(BASE + path);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(over <= 1, `${path} melebar ${over}px pada lebar ${w}px`);
@@ -843,6 +843,127 @@ await scenario("E1", "Tampilan admin: menu samping diciutkan & diingat, drawer p
   expect(!(await drawer.isVisible()), "Drawer tidak tertutup setelah pindah halaman");
   await p.setViewportSize({ width: 1366, height: 900 });
   await p.close();
+});
+
+// ---------------- Akun: Admin & Manager, ganti kata sandi ----------------
+const MGR_EMAIL = "manager.uat@kamtu.local"; // akun UJI di data lokal, bukan akun asli
+const MGR_TEMP = "sementara-uji-" + Date.now().toString(36);
+const MGR_PASS1 = "unta biru makan kurma";
+const MGR_PASS2 = "kurma manis dari madinah";
+async function loginAs(ctx, email, pass) {
+  const p = await ctx.newPage();
+  await p.goto(BASE + "/admin/login");
+  await p.getByLabel("Email").fill(email);
+  await p.getByLabel("Kata sandi").fill(pass);
+  await p.getByRole("button", { name: "Masuk" }).click();
+  return p;
+}
+await scenario("F1", "Akun: admin menambah Manager, Manager wajib ganti kata sandi, akses terbatas, ganti kata sandi, cabut akses", async () => {
+  const a = await admin.newPage();
+  // Akun saya (admin .env.local): peran tampil, penggantian lewat .env dijelaskan
+  await a.goto(BASE + "/admin");
+  await a.getByRole("button", { name: "Akun" }).click();
+  await a.getByTestId("account-menu").getByRole("link", { name: "Akun & kata sandi" }).click();
+  await a.waitForURL(/\/admin\/akun$/);
+  expect((await a.getByTestId("akun-peran").innerText()).trim() === "Admin", "Peran admin tidak tampil");
+  await a.getByText("LOCAL_ADMIN_PASSWORD_HASH", { exact: false }).first().waitFor();
+  // Tambah Manager dengan kata sandi sementara
+  await a.goto(BASE + "/admin/pengguna");
+  await a.getByRole("heading", { level: 1, name: "Pengguna" }).waitFor();
+  const form = a.getByRole("form", { name: "Tambah pengguna" });
+  await form.getByLabel("Email", { exact: true }).fill(MGR_EMAIL);
+  await form.getByRole("radio", { name: "Manager" }).check();
+  await form.getByLabel("Kata sandi sementara", { exact: true }).fill("pendek");
+  await form.getByLabel("Kata sandi sementara", { exact: true }).evaluate((el) => el.removeAttribute("minlength"));
+  await form.getByRole("button", { name: "Buat akun" }).click();
+  await form.getByText("minimal 10 karakter").first().waitFor();
+  await form.getByLabel("Kata sandi sementara", { exact: true }).fill(MGR_TEMP);
+  await form.getByRole("button", { name: "Buat akun" }).click();
+  await form.getByText(`Akun ${MGR_EMAIL} dibuat sebagai Manager`).waitFor();
+  const row = a.getByTestId("baris-pengguna").filter({ hasText: MGR_EMAIL });
+  await row.getByText("Belum mengganti kata sandi").waitFor();
+  // Email ganda ditolak
+  await form.getByLabel("Email", { exact: true }).fill(MGR_EMAIL);
+  await form.getByLabel("Kata sandi sementara", { exact: true }).fill(MGR_TEMP);
+  await form.getByRole("button", { name: "Buat akun" }).click();
+  await form.getByText("sudah terdaftar").first().waitFor();
+  // Baris akun sendiri tidak bisa diubah
+  await a.getByTestId("baris-pengguna").filter({ hasText: EMAIL }).getByText("tidak bisa diubah").waitFor();
+
+  // Manager login pertama: wajib membuat kata sandi baru
+  const mctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const m = await loginAs(mctx, MGR_EMAIL, MGR_TEMP);
+  await m.getByRole("heading", { level: 1, name: "Buat kata sandi baru" }).waitFor();
+  expect(!(await m.getByRole("navigation", { name: "Menu admin" }).count()), "Menu admin tampil sebelum kata sandi dibuat");
+  await m.goto(BASE + "/admin/paket");
+  await m.getByRole("heading", { level: 1, name: "Buat kata sandi baru" }).waitFor();
+  expect(!(await m.getByLabel("Kata sandi saat ini", { exact: true }).count()), "Akun baru tidak perlu kata sandi saat ini");
+  await m.getByLabel("Kata sandi baru", { exact: true }).fill(MGR_PASS1);
+  await m.getByLabel("Ulangi kata sandi baru", { exact: true }).fill(MGR_PASS1 + "x");
+  await m.getByRole("button", { name: "Simpan kata sandi" }).click();
+  await m.getByText("Konfirmasi kata sandi tidak sama").first().waitFor();
+  await m.getByLabel("Ulangi kata sandi baru", { exact: true }).fill(MGR_PASS1);
+  await m.getByRole("button", { name: "Simpan kata sandi" }).click();
+  await m.waitForURL(/\/admin\?sandi=dibuat$/);
+  await m.getByText("Kata sandi tersimpan").waitFor();
+
+  // Manager: menu terbatas, halaman khusus Admin ditolak, konten tetap bisa
+  const nav = m.getByRole("navigation", { name: "Menu admin" }).first();
+  expect(await nav.getByRole("link", { name: "Paket & itinerary" }).count(), "Menu paket hilang untuk Manager");
+  expect(!(await nav.getByRole("link", { name: "Pengaturan & kontak" }).count()), "Menu Pengaturan tampil untuk Manager");
+  expect(!(await nav.getByRole("link", { name: "Pengguna" }).count()), "Menu Pengguna tampil untuk Manager");
+  expect((await m.getByRole("button", { name: "Akun" }).innerText()).includes("Manager"), "Label peran Manager tidak tampil");
+  for (const path of ["/admin/pengaturan", "/admin/pengguna"]) {
+    await m.goto(BASE + path);
+    await m.waitForURL(/\/admin\?akses=terbatas$/);
+    await m.getByText("hanya untuk peran Admin").waitFor();
+  }
+  await m.goto(BASE + "/admin/minat");
+  await m.getByRole("heading", { level: 1, name: "Permintaan konsultasi" }).waitFor();
+  await m.goto(BASE + "/admin/paket");
+  await m.getByRole("heading", { level: 1 }).waitFor();
+  expect(!(await m.getByRole("heading", { name: "Buat kata sandi baru" }).count()), "Masih diminta membuat kata sandi");
+
+  // Manager mengganti kata sandinya sendiri
+  await m.goto(BASE + "/admin/akun");
+  expect((await m.getByTestId("akun-peran").innerText()).trim() === "Manager", "Peran Manager tidak tampil di Akun saya");
+  await m.getByLabel("Kata sandi saat ini", { exact: true }).fill("bukan-kata-sandinya");
+  await m.getByLabel("Kata sandi baru", { exact: true }).fill(MGR_PASS2);
+  await m.getByLabel("Ulangi kata sandi baru", { exact: true }).fill(MGR_PASS2);
+  await m.getByRole("button", { name: "Ganti kata sandi" }).click();
+  await m.getByText("Kata sandi saat ini salah").first().waitFor();
+  await m.getByLabel("Kata sandi saat ini", { exact: true }).fill(MGR_PASS1);
+  await m.getByLabel("Kata sandi baru", { exact: true }).fill(MGR_PASS2);
+  await m.getByLabel("Ulangi kata sandi baru", { exact: true }).fill(MGR_PASS2);
+  await m.getByRole("button", { name: "Ganti kata sandi" }).click();
+  await m.getByText("Kata sandi berhasil diganti").waitFor();
+  await m.goto(BASE + "/admin/minat"); // sesi yang sedang dipakai tetap berlaku
+  await m.getByRole("heading", { level: 1, name: "Permintaan konsultasi" }).waitFor();
+  await mctx.close();
+  const old = await loginAs(await browser.newContext(), MGR_EMAIL, MGR_PASS1);
+  await old.getByText("Email atau kata sandi salah").waitFor();
+  const mctx2 = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const m2 = await loginAs(mctx2, MGR_EMAIL, MGR_PASS2);
+  await m2.waitForURL(/\/admin$/);
+
+  // Admin: ubah peran lalu cabut akses; sesi Manager langsung berakhir
+  await a.reload();
+  const row2 = a.getByTestId("baris-pengguna").filter({ hasText: MGR_EMAIL });
+  await row2.getByLabel(`Peran ${MGR_EMAIL}`).selectOption("admin");
+  await row2.getByRole("button", { name: "Simpan peran" }).click();
+  await row2.getByText("Peran diperbarui").waitFor();
+  await m2.goto(BASE + "/admin/pengguna");
+  await m2.getByRole("heading", { level: 1, name: "Pengguna" }).waitFor(); // kini Admin
+  await row2.getByRole("button", { name: "Cabut akses" }).click();
+  await a.getByRole("dialog").getByRole("button", { name: "Ya, cabut akses" }).click();
+  await a.getByText("Akses dicabut").first().waitFor();
+  expect(!(await a.getByTestId("baris-pengguna").filter({ hasText: MGR_EMAIL }).count()), "Baris pengguna masih ada");
+  await m2.goto(BASE + "/admin/minat");
+  await m2.waitForURL(/\/admin\/login$/);
+  const gone = await loginAs(await browser.newContext(), MGR_EMAIL, MGR_PASS2);
+  await gone.getByText("Email atau kata sandi salah").waitFor();
+  await mctx2.close();
+  await a.close();
 });
 
 await scenario("A9", "Logout menutup akses admin", async () => {
