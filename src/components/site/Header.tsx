@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MenuIcon, XIcon } from "./icons";
 import { WaButton } from "./WaButton";
 
@@ -26,12 +26,36 @@ export function Header({ brand, logoUrl, waHref }: { brand: string; logoUrl: str
     setOpen(false);
   }
 
+  // Setiap pindah halaman lewat tautan, mulai dari paling atas (termasuk bar promo).
+  // Tombol Kembali/Maju browser tetap memulihkan posisi gulir sebelumnya.
+  const fromHistory = useRef(false);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    const onPop = () => { fromHistory.current = true; };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    if (fromHistory.current) { fromHistory.current = false; return; }
+    if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
+  /** Tautan ke halaman yang sedang dibuka (mis. logo di beranda): gulir ke atas & tutup menu. */
+  const samePage = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (href !== pathname || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    setOpen(false);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, left: 0, behavior: reduce ? "instant" : "smooth" });
+  };
+
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2" aria-label={`${brand} — beranda`}>
+        <Link href="/" onClick={samePage("/")} className="flex items-center gap-2" aria-label={`${brand} — beranda`}>
           {logoUrl ? (
             <Image src={logoUrl} alt={brand} width={150} height={57} priority className="h-11 w-auto" />
           ) : (
@@ -44,6 +68,7 @@ export function Header({ brand, logoUrl, waHref }: { brand: string; logoUrl: str
               <li key={n.href}>
                 <Link
                   href={n.href}
+                  onClick={samePage(n.href)}
                   aria-current={isActive(n.href) ? "page" : undefined}
                   className={`rounded-full px-3 py-2 font-semibold lg:px-4 hover:bg-brand-50 ${
                     isActive(n.href) ? "text-brand-700 underline decoration-sun-400 decoration-4 underline-offset-8" : "text-slate-700"
@@ -76,6 +101,7 @@ export function Header({ brand, logoUrl, waHref }: { brand: string; logoUrl: str
               <li key={n.href}>
                 <Link
                   href={n.href}
+                  onClick={samePage(n.href)}
                   aria-current={isActive(n.href) ? "page" : undefined}
                   className="block rounded-lg px-3 py-3 font-semibold text-slate-800 hover:bg-brand-50"
                 >
