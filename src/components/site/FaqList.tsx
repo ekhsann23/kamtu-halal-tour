@@ -5,7 +5,7 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
   return (
     <div className="space-y-3">
       {faqs.map((f) => (
-        <details key={f.id} className="card group p-0">
+        <details key={f.id} className="card-soft group p-0">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-bold">
             {f.question}
             <span aria-hidden="true" className="text-2xl text-brand-600 transition group-open:rotate-45">+</span>

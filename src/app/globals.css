@@ -62,12 +62,12 @@ body {
   font-weight: 700;
   line-height: 1.2;
   min-height: 44px;
-  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s;
   text-align: center;
 }
 .btn-primary { background: var(--color-brand-700); color: #fff; }
 .btn-primary:hover { background: var(--color-brand-800); }
-.btn-wa { background: var(--color-wa); color: #fff; }
+.btn-wa { background: var(--color-wa); color: #fff; box-shadow: 0 6px 16px -8px rgb(31 143 78 / 0.7); }
 .btn-wa:hover { background: var(--color-wa-dark); }
 .btn-outline { border: 2px solid var(--color-brand-700); color: var(--color-brand-700); background: #fff; }
 .btn-outline:hover { background: var(--color-brand-50); }
@@ -93,6 +93,37 @@ body {
 .field-hint { color: #4a5b70; font-size: 0.8rem; margin-top: 0.2rem; }
 
 .card { background: #fff; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgb(15 27 45 / 0.05); }
+
+/* ---------- Gaya modern situs publik ---------- */
+/* Kartu lembut: tanpa garis tepi tegas, bayangan berlapis tipis. */
+.card-soft {
+  background: #fff; border-radius: 1.5rem; border: 1px solid rgb(15 27 45 / 0.06);
+  box-shadow: 0 1px 2px rgb(15 27 45 / 0.04), 0 8px 24px -12px rgb(11 44 82 / 0.18);
+}
+/* Label kecil di atas judul bagian. */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+.eyebrow::before { content: ""; width: 1.25rem; height: 3px; border-radius: 9999px; background: var(--color-sun-400); }
+.section-title { font-size: 1.625rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; color: var(--color-brand-900); }
+@media (min-width: 768px) { .section-title { font-size: 2.25rem; } }
+/* Ponsel: deretan kartu digeser ke samping (hemat panjang halaman); tablet ke atas: grid biasa. */
+.snap-row {
+  display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin-inline: -1rem; padding: 0.25rem 1rem 1rem; scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+.snap-row::-webkit-scrollbar { display: none; }
+.snap-row > * { scroll-snap-align: start; flex: 0 0 84%; display: flex; }
+@media (min-width: 640px) {
+  .snap-row { display: grid; overflow: visible; margin-inline: 0; padding: 0; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .snap-row > * { flex: none; }
+}
+@media (min-width: 1024px) {
+  .snap-row { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+}
 
 .confirm-mark {
   background: #fff4cc;
