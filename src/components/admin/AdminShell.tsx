@@ -81,6 +81,78 @@ function SidebarFooter({ collapsed, logout }: { collapsed: boolean; logout: () =
   );
 }
 
+export interface AdminNotification {
+  id: string;
+  name: string;
+  what: string;
+  at: string;
+}
+
+/** Lonceng: menu berisi permintaan konsultasi berstatus "Baru" terbaru. */
+function NotificationMenu({ items, total }: { items: AdminNotification[]; total: number }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative">
+      <button
+        ref={btn}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={total ? `Notifikasi: ${total} permintaan konsultasi baru` : "Notifikasi: tidak ada permintaan baru"}
+        onClick={() => setOpen((v) => !v)}
+        className={`relative grid h-11 w-11 place-items-center rounded-full text-slate-700 hover:bg-slate-100 ${open ? "bg-slate-100" : ""}`}
+      >
+        <Icon name="bell" />
+        {total > 0 && (
+          <span aria-hidden="true" className="absolute right-1.5 top-1.5 grid min-w-5 place-items-center rounded-full bg-accent-600 px-1 text-[10px] font-bold leading-5 text-white ring-2 ring-white">
+            {total > 99 ? "99+" : total}
+          </span>
+        )}
+      </button>
+      {open && (
+        <div id={panelId} data-testid="notif-menu" className="fixed inset-x-3 top-16 z-40 mt-2 rounded-2xl border border-slate-200 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:w-80">
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <p className="text-sm font-bold text-ink">Permintaan baru</p>
+            <span className="adm-badge adm-badge-danger">{total}</span>
+          </div>
+          {items.length ? (
+            <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+              {items.map((n) => (
+                <li key={n.id}>
+                  <Link href="/admin/minat?status=baru" onClick={() => setOpen(false)} className="flex gap-3 px-4 py-3 hover:bg-slate-50">
+                    <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-800 text-white"><Icon name="inbox" className="h-4 w-4" /></span>
+                    <span className="min-w-0 text-sm">
+                      <span className="block font-semibold text-ink">{n.name}</span>
+                      <span className="block truncate text-slate-600">{n.what}</span>
+                      <span className="block text-xs text-slate-500">{new Date(n.at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-4 py-6 text-center text-sm text-slate-600">Tidak ada permintaan baru. Semua sudah ditindaklanjuti.</p>
+          )}
+          <div className="border-t border-slate-100 p-2">
+            <Link href="/admin/minat" onClick={() => setOpen(false)} className="adm-menu-item justify-center text-brand-700">Lihat semua permintaan</Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AccountMenu({ email, logout }: { email: string; logout: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -143,6 +215,7 @@ export function AdminShell({
   localMode,
   initialCollapsed,
   newLeads,
+  notifications,
   logout,
 }: {
   children: React.ReactNode;
@@ -152,6 +225,7 @@ export function AdminShell({
   localMode: boolean;
   initialCollapsed: boolean;
   newLeads: number;
+  notifications: AdminNotification[];
   logout: () => Promise<void>;
 }) {
   const path = usePathname();
@@ -236,18 +310,7 @@ export function AdminShell({
               <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-500" />
               <input id="adm-cari" name="q" type="search" placeholder="Cari paket…" className="h-11 w-56 rounded-xl border border-transparent bg-brand-50 pl-10 pr-3 text-sm text-ink placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-3 focus:outline-brand-200 xl:w-72" />
             </form>
-            <Link
-              href="/admin/minat?status=baru"
-              className="relative grid h-11 w-11 place-items-center rounded-full text-slate-700 hover:bg-slate-100"
-              aria-label={newLeads ? `Permintaan konsultasi baru: ${newLeads}` : "Permintaan konsultasi: tidak ada yang baru"}
-            >
-              <Icon name="bell" />
-              {newLeads > 0 && (
-                <span aria-hidden="true" className="absolute right-1.5 top-1.5 grid min-w-5 place-items-center rounded-full bg-accent-600 px-1 text-[10px] font-bold leading-5 text-white ring-2 ring-white">
-                  {newLeads > 99 ? "99+" : newLeads}
-                </span>
-              )}
-            </Link>
+            <NotificationMenu items={notifications} total={newLeads} />
             <AccountMenu email={email} logout={logout} />
           </div>
         </header>

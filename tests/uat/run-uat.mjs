@@ -795,9 +795,19 @@ await scenario("E1", "Tampilan admin: menu samping diciutkan & diingat, drawer p
   expect((await p.getByTestId("account-menu").count()) === 0, "Menu akun tidak tertutup dengan Esc");
   // Lonceng = jumlah permintaan baru; pencarian di header membuka daftar paket yang cocok.
   await p.goto(BASE + "/admin");
-  const bell = await p.getByRole("link", { name: /^Permintaan konsultasi (baru|: tidak)/ }).getAttribute("aria-label");
   const newCount = Number(await p.getByRole("link", { name: /^Permintaan baru/ }).locator(".adm-stat-value").innerText());
-  expect(newCount ? bell === `Permintaan konsultasi baru: ${newCount}` : /tidak ada/.test(bell), `Lonceng tidak cocok dengan angka permintaan baru: ${bell}`);
+  const bell = p.getByRole("button", { name: /^Notifikasi:/ });
+  expect((await bell.getAttribute("aria-label")) === (newCount ? `Notifikasi: ${newCount} permintaan konsultasi baru` : "Notifikasi: tidak ada permintaan baru"), "Lonceng tidak cocok dengan angka permintaan baru");
+  await bell.click();
+  const menu = p.getByTestId("notif-menu");
+  await menu.waitFor();
+  expect((await menu.getByRole("listitem").count()) === Math.min(newCount, 6), "Isi menu notifikasi tidak sesuai jumlah permintaan baru");
+  await p.keyboard.press("Escape");
+  expect((await menu.count()) === 0, "Menu notifikasi tidak tertutup dengan Esc");
+  await bell.click();
+  await menu.getByRole("link", { name: "Lihat semua permintaan" }).click();
+  await p.waitForURL(/\/admin\/minat$/);
+  await p.goto(BASE + "/admin");
   await p.getByRole("searchbox", { name: "Cari paket" }).first().fill("brunei");
   await p.keyboard.press("Enter");
   await p.waitForURL(/\/admin\/paket\?q=brunei/);
