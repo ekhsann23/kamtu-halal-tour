@@ -11,13 +11,33 @@ const NAV = [
   { href: "/", label: "Beranda" },
   { href: "/paket", label: "Paket Tour" },
   { href: "/jadwal", label: "Jadwal" },
+  { href: "/destinasi", label: "Destinasi" },
   { href: "/tentang", label: "Tentang" },
   { href: "/artikel", label: "Panduan" },
   { href: "/kontak", label: "Kontak" },
 ];
 
-export function Header({ brand, logoUrl, waHref }: { brand: string; logoUrl: string; waHref: string | null }) {
+export function Header({
+  brand,
+  logoUrl,
+  waHref,
+  waDisplay = "",
+}: {
+  brand: string;
+  logoUrl: string;
+  waHref: string | null;
+  /** Nomor yang ditampilkan di header layar lebar (dari Admin → Pengaturan). */
+  waDisplay?: string;
+}) {
   const [open, setOpen] = useState(false);
+  // Bayangan halus setelah halaman digulir, agar header terpisah dari konten.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const pathname = usePathname();
   // Tutup menu saat berpindah halaman (pola "state dari prop sebelumnya").
   const [lastPath, setLastPath] = useState(pathname);
@@ -53,25 +73,31 @@ export function Header({ brand, logoUrl, waHref }: { brand: string; logoUrl: str
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="container-page flex h-16 items-center justify-between gap-3">
-        <Link href="/" onClick={samePage("/")} className="flex items-center gap-2" aria-label={`${brand} — beranda`}>
+    <header
+      className={`sticky top-0 z-40 border-b bg-white/95 backdrop-blur transition-shadow duration-300 ${
+        scrolled ? "border-transparent shadow-[0_10px_30px_-18px_rgb(7_61_46/0.45)]" : "border-[#ece4d3]"
+      }`}
+    >
+      <div className="container-page flex h-16 items-center justify-between gap-3 lg:h-[76px]">
+        <Link href="/" onClick={samePage("/")} className="flex shrink-0 items-center gap-2" aria-label={`${brand} — beranda`}>
           {logoUrl ? (
-            <Image src={logoUrl} alt={brand} width={150} height={57} priority className="h-11 w-auto" />
+            <Image src={logoUrl} alt={brand} width={150} height={57} priority className="h-10 w-auto lg:h-12" />
           ) : (
-            <span className="text-xl font-extrabold text-brand-700">{brand}</span>
+            <span className="font-serif text-2xl font-semibold text-brand-900">{brand}</span>
           )}
         </Link>
         <nav aria-label="Navigasi utama" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-0.5 xl:gap-1">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   onClick={samePage(n.href)}
                   aria-current={isActive(n.href) ? "page" : undefined}
-                  className={`rounded-full px-3 py-2 font-semibold lg:px-4 hover:bg-brand-50 ${
-                    isActive(n.href) ? "text-brand-700 underline decoration-sun-400 decoration-4 underline-offset-8" : "text-slate-700"
+                  className={`relative block whitespace-nowrap px-2.5 py-2 text-[15px] font-medium xl:px-3 transition-colors after:absolute after:inset-x-2.5 after:-bottom-0.5 xl:after:inset-x-3 after:h-0.5 after:rounded-full after:bg-gold-500 after:transition-transform after:duration-300 ${
+                    isActive(n.href)
+                      ? "font-semibold text-brand-900 after:scale-x-100"
+                      : "text-slate-700 after:scale-x-0 hover:text-brand-800 hover:after:scale-x-100"
                   }`}
                 >
                   {n.label}
@@ -80,11 +106,15 @@ export function Header({ brand, logoUrl, waHref }: { brand: string; logoUrl: str
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
-          <WaButton href={waHref} label="Konsultasi Paket" className="btn btn-wa btn-sm hidden sm:inline-flex" />
+        <div className="flex items-center gap-3">
+          {/* Kelas .btn menimpa "hidden", jadi tampil/sembunyi diatur di pembungkus.
+              Di ponsel ajakan WhatsApp ada di bar bawah layar (FloatingWa). */}
+          <div className="hidden sm:flex">
+            <WaButton href={waHref} label="Konsultasi WhatsApp" className="btn btn-wa btn-sm whitespace-nowrap" />
+          </div>
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-brand-900 lg:hidden"
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? "Tutup menu" : "Buka menu"}
@@ -95,22 +125,26 @@ export function Header({ brand, logoUrl, waHref }: { brand: string; logoUrl: str
         </div>
       </div>
       {open && (
-        <nav id="menu-mobile" aria-label="Navigasi seluler" className="border-t border-slate-200 bg-white lg:hidden">
-          <ul className="container-page flex flex-col py-2">
+        <nav id="menu-mobile" aria-label="Navigasi seluler" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#ece4d3] bg-ivory lg:hidden">
+          <ul className="container-page flex flex-col py-3">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   onClick={samePage(n.href)}
                   aria-current={isActive(n.href) ? "page" : undefined}
-                  className="block rounded-lg px-3 py-3 font-semibold text-slate-800 hover:bg-brand-50"
+                  className={`flex items-center justify-between rounded-xl px-3 py-3 text-lg ${
+                    isActive(n.href) ? "bg-white font-semibold text-brand-900" : "font-medium text-slate-800 hover:bg-white"
+                  }`}
                 >
                   {n.label}
+                  {isActive(n.href) && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold-500" />}
                 </Link>
               </li>
             ))}
-            <li className="px-3 py-3">
-              <WaButton href={waHref} label="Konsultasi Paket" className="btn btn-wa w-full" />
+            <li className="px-3 pb-2 pt-4">
+              <WaButton href={waHref} label="Konsultasi WhatsApp" className="btn btn-wa w-full" />
+              {waDisplay && waHref && <p className="mt-2 text-center text-sm text-slate-600">atau hubungi {waDisplay}</p>}
             </li>
           </ul>
         </nav>

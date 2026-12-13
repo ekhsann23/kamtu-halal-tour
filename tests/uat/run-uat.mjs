@@ -55,7 +55,9 @@ await scenario("P1", "Ponsel: beranda tampil, menu bisa dibuka, tanpa scroll hor
   const p = await mobile.newPage();
   await p.goto(BASE + "/");
   await p.getByRole("heading", { level: 1 }).waitFor();
-  expect(await p.getByRole("link", { name: "Lihat Paket" }).isVisible(), "Tombol Lihat Paket tidak terlihat");
+  expect(await p.getByTestId("hero-cta").getByRole("link", { name: "Lihat Paket" }).isVisible(), "Tombol Lihat Paket tidak terlihat");
+  // Bar ajakan tetap di bawah layar ponsel (Lihat Paket + WhatsApp/Hubungi Kami).
+  expect(await p.getByTestId("cta-bar").isVisible(), "Bar ajakan bawah layar tidak terlihat");
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow <= 1, `Halaman melebar ${overflow}px`);
   await p.getByRole("button", { name: "Buka menu" }).click();

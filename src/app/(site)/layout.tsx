@@ -18,7 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Lewati ke konten
       </a>
       <PromoBar settings={settings} />
-      <Header brand={settings.brand_name} logoUrl={settings.logo_url} waHref={wa} />
+      <Header brand={settings.brand_name} logoUrl={settings.logo_url} waHref={wa} waDisplay={settings.whatsapp_display} />
       <main id="konten">{children}</main>
       <Footer settings={settings} />
       <FloatingWa href={wa} />

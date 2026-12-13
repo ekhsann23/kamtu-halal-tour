@@ -418,11 +418,11 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
       </div>
 
       {/* Tombol tetap di ponsel */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-slate-200 bg-white/95 p-3 backdrop-blur md:hidden" data-testid="sticky-cta">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-[#ece4d3] bg-white/95 px-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-12px_30px_-18px_rgb(7_61_46/0.4)] backdrop-blur md:hidden" data-testid="sticky-cta">
         {priceText && (
           <p className="shrink-0 leading-tight">
             <span className="block text-xs text-slate-500">Mulai</span>
-            <span className="font-extrabold text-accent-600">{priceText}</span>
+            <span className="font-serif text-lg font-semibold text-brand-900">{priceText}</span>
           </p>
         )}
         <WaButton href={wa} label="Tanya Paket Ini via WhatsApp" className="btn btn-wa min-w-0 flex-1" fallbackHref="#daftar" fallbackLabel="Isi formulir minat" />
