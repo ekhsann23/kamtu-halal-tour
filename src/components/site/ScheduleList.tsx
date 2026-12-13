@@ -11,7 +11,7 @@ function Price({ price, original }: { price: number | null; original: number | n
   if (price == null) return <span className="shrink-0 whitespace-nowrap text-sm text-slate-600">Hubungi kami</span>;
   return (
     <span className="flex shrink-0 flex-col whitespace-nowrap text-right">
-      {original != null && original > price && <span className="text-xs text-slate-500 line-through"><span className="sr-only">Harga normal </span>IDR {formatJuta(original)}</span>}
+      {original != null && original > price && <span className="text-xs text-slate-600 line-through"><span className="sr-only">Harga normal </span>IDR {formatJuta(original)}</span>}
       <span className="font-serif text-lg font-semibold leading-tight text-brand-900">IDR {formatJuta(price)}</span>
     </span>
   );
@@ -52,7 +52,7 @@ export function ScheduleList({ rows, settings, caption = "Jadwal keberangkatan" 
                 <td className="px-5 py-4 font-serif text-base font-semibold text-ink">{departureLabel(r.dep)}</td>
                 <td className="px-5 py-3.5">
                   <Link href={`/paket/${r.pkg.slug}`} className="font-semibold text-brand-800 hover:text-brand-900 hover:underline">{r.pkg.title}</Link>
-                  <span className="block text-xs text-slate-500">{r.pkg.destinations.join(" • ")}</span>
+                  <span className="block text-xs text-slate-600">{r.pkg.destinations.join(" • ")}</span>
                   {r.dep.note && <span className="block text-xs text-slate-600">{r.dep.note}</span>}
                 </td>
                 <td className="px-5 py-3.5">{r.days ? `${r.days} hari` : "—"}</td>
@@ -71,7 +71,7 @@ export function ScheduleList({ rows, settings, caption = "Jadwal keberangkatan" 
               <div>
                 <p className="text-sm font-semibold text-gold-700">{departureLabel(r.dep)}{r.days ? ` · ${r.days} hari` : ""}</p>
                 <p className="mt-1 font-serif text-lg font-semibold leading-snug text-brand-900"><Link href={`/paket/${r.pkg.slug}`}>{r.pkg.title}</Link></p>
-                <p className="text-xs text-slate-500">{r.pkg.destinations.join(" • ")}</p>
+                <p className="text-xs text-slate-600">{r.pkg.destinations.join(" • ")}</p>
               </div>
               <Price price={r.price} original={r.original} />
             </div>

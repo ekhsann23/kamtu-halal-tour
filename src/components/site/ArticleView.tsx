@@ -9,13 +9,13 @@ export function ArticleView({ article, related = [] }: { article: Article; relat
   const updated = article.updated_at?.slice(0, 10);
   return (
     <article className="container-page max-w-3xl py-12 md:py-16">
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-600">
         <Link href="/artikel" className="hover:underline">← Panduan perjalanan</Link>
         {article.category && <span> · {article.category}</span>}
       </nav>
       <p className="eyebrow mt-6">Panduan perjalanan</p>
       <h1 className="page-title">{article.title}</h1>
-      <p className="mt-2 text-slate-500">
+      <p className="mt-2 text-slate-600">
         {published && <>Terbit <time dateTime={published}>{formatDate(published)}</time></>}
         {updated && published && updated > published && <> · Diperbarui <time dateTime={updated}>{formatDate(updated)}</time></>}
         {article.author_name && <> · Oleh {article.author_name}</>}

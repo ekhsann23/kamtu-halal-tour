@@ -63,7 +63,7 @@ export default async function DestinationPage({ params }: Params) {
           },
         ]}
       />
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-600">
         <ol className="flex flex-wrap gap-1">
           <li><Link href="/" className="hover:underline">Beranda</Link> /</li>
           <li><Link href="/destinasi" className="hover:underline">Destinasi</Link> /</li>

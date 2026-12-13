@@ -158,7 +158,7 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
       )}
       <div>
         <label htmlFor={id("message")} className="field-label">
-          {kind === "kontak" ? "Pesan" : "Pertanyaan"} <span className="font-normal text-slate-500">(opsional)</span>
+          {kind === "kontak" ? "Pesan" : "Pertanyaan"} <span className="font-normal text-slate-600">(opsional)</span>
         </label>
         <textarea id={id("message")} name="message" rows={3} className="field" maxLength={2000} defaultValue={v.message} {...errProps("message")} />
         {err.message && <p id={id("message-err")} className="field-error">{err.message}</p>}

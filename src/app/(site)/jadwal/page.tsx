@@ -43,7 +43,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
           </div>
         </div>
       )}
-      {settings.price_disclaimer && <p className="mt-6 text-sm text-slate-500">{settings.price_disclaimer}</p>}
+      {settings.price_disclaimer && <p className="mt-6 text-sm text-slate-600">{settings.price_disclaimer}</p>}
     </div>
   );
 }

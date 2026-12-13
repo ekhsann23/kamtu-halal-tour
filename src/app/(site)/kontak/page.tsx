@@ -38,7 +38,7 @@ export default async function ContactPage() {
                 <li key={i.label}>
                   <a href={i.href} target={i.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="flex items-center gap-4 p-5 transition hover:bg-ivory">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">{i.icon}</span>
-                    <span><span className="block text-sm text-slate-500">{i.label}</span><span className="font-semibold text-brand-900">{i.value}</span></span>
+                    <span><span className="block text-sm text-slate-600">{i.label}</span><span className="font-semibold text-brand-900">{i.value}</span></span>
                   </a>
                 </li>
               ))}
@@ -48,14 +48,14 @@ export default async function ContactPage() {
             <div className="card space-y-4 p-6">
               {s.address && (
                 <p className="flex gap-3"><PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-700" />
-                  <span><span className="block text-sm text-slate-500">Alamat</span><span className="whitespace-pre-line">{s.address}</span>
+                  <span><span className="block text-sm text-slate-600">Alamat</span><span className="whitespace-pre-line">{s.address}</span>
                     {s.maps_url && <a href={s.maps_url} target="_blank" rel="noopener noreferrer" className="mt-1 block font-semibold text-brand-700 underline">Buka di peta</a>}
                   </span>
                 </p>
               )}
               {s.operating_hours && (
                 <p className="flex gap-3"><ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-700" />
-                  <span><span className="block text-sm text-slate-500">Jam operasional</span>{s.operating_hours}</span>
+                  <span><span className="block text-sm text-slate-600">Jam operasional</span>{s.operating_hours}</span>
                 </p>
               )}
             </div>

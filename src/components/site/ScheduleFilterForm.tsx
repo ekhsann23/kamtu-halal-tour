@@ -16,7 +16,7 @@ export function ScheduleFilterForm({
   const active = Object.values(f).some(Boolean);
   const sel = (id: string, label: string, value: string, options: { value: string; label: string }[]) => (
     <div>
-      <label htmlFor={id} className={compact ? "mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500" : "field-label"}>{label}</label>
+      <label htmlFor={id} className={compact ? "mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-600" : "field-label"}>{label}</label>
       <select id={id} name={id} className={compact ? "field bg-ivory text-ink" : "field text-ink"} defaultValue={value}>
         <option value="">Semua</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

@@ -180,7 +180,7 @@ export default async function HomePage() {
               </div>
               {settings.hero_badges.length > 0 && (
                 <div className="mt-6 sm:mt-8">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Destinasi unggulan</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">Destinasi unggulan</p>
                   <ul className="mt-2.5 flex flex-wrap gap-2">
                     {settings.hero_badges.map((b) => (
                       <li key={b}>
@@ -218,7 +218,7 @@ export default async function HomePage() {
             <div className="mx-auto -mt-3 max-w-[65rem] rounded-3xl border border-[#efe6d3] bg-white p-4 shadow-[0_30px_60px_-30px_rgb(7_61_46/0.45)] sm:p-6 lg:-mt-24">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="font-serif text-lg font-semibold text-brand-900 sm:text-xl">Cari jadwal keberangkatan</p>
-                <p className="text-sm text-slate-500">{packages.length} paket · {rows.length} jadwal dibuka</p>
+                <p className="text-sm text-slate-600">{packages.length} paket · {rows.length} jadwal dibuka</p>
               </div>
               <ScheduleFilterForm f={parseScheduleFilters({})} opts={scheduleOptions(rows)} compact />
             </div>
@@ -254,7 +254,7 @@ export default async function HomePage() {
               ].map((s) => (
                 <li key={s.l} className="bg-white px-4 py-5">
                   <p className={`font-serif font-semibold text-brand-800 ${"small" in s ? "text-base md:text-lg" : "text-3xl"}`}>{s.v}</p>
-                  <p className="mt-0.5 text-sm text-slate-500">{s.l}</p>
+                  <p className="mt-0.5 text-sm text-slate-600">{s.l}</p>
                 </li>
               ))}
             </ul>
@@ -308,11 +308,11 @@ export default async function HomePage() {
                     <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
                       <h3 className="text-xl text-brand-900">Open trip {d.name}</h3>
                       {minPrice !== null && (
-                        <p className="mt-1 text-sm text-slate-500">mulai <span className="font-serif text-lg font-semibold text-brand-800">IDR {formatJuta(minPrice)}</span></p>
+                        <p className="mt-1 text-sm text-slate-600">mulai <span className="font-serif text-lg font-semibold text-brand-800">IDR {formatJuta(minPrice)}</span></p>
                       )}
                       <ul className="mt-2 space-y-0.5 text-sm text-slate-600">
                         <li>{d.packages.length} paket{dRows.length > 0 && ` · ${dRows.length} jadwal`}{dayLabel && ` · ${dayLabel}`}</li>
-                        {dAirlines.length > 0 && <li className="text-slate-500">{dAirlines.join(" · ")}</li>}
+                        {dAirlines.length > 0 && <li className="text-slate-600">{dAirlines.join(" · ")}</li>}
                       </ul>
                       <span className="mt-auto inline-flex items-center gap-1.5 pt-4 font-semibold text-brand-700">{dRows.length > 0 ? `Lihat ${dRows.length} jadwal` : "Lihat paket"} <ArrowIcon className="h-4 w-4" /></span>
                     </div>
@@ -484,7 +484,7 @@ export default async function HomePage() {
                   <blockquote className="mt-2 flex-1 font-serif text-lg leading-relaxed text-brand-900">{t.content}</blockquote>
                   <div className="mt-5 border-t border-[#efe6d3] pt-4">
                     <p className="font-semibold text-ink">{t.name}</p>
-                    <p className="text-sm text-slate-500">{[t.origin, t.trip].filter(Boolean).join(" · ")}</p>
+                    <p className="text-sm text-slate-600">{[t.origin, t.trip].filter(Boolean).join(" · ")}</p>
                   </div>
                 </li>
               ))}
@@ -503,7 +503,7 @@ export default async function HomePage() {
                 <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-brand-100"><Img src={a.cover_image} alt={a.cover_alt} sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" /></div>
                 <div className="px-3 pb-3 pt-4">
                   <h3 className="text-lg leading-snug text-brand-900"><Link href={`/artikel/${a.slug}`} className="after:absolute after:inset-0">{a.title}</Link></h3>
-                  {a.published_at && <p className="mt-1.5 text-sm text-slate-500">{formatDate(a.published_at.slice(0, 10))}</p>}
+                  {a.published_at && <p className="mt-1.5 text-sm text-slate-600">{formatDate(a.published_at.slice(0, 10))}</p>}
                 </div>
               </li>
             ))}

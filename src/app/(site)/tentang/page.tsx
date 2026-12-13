@@ -29,8 +29,8 @@ export default async function AboutPage() {
           {s.company_profile && <div className="mt-5 text-lg leading-relaxed text-slate-700"><SimpleContent text={s.company_profile} /></div>}
           {(s.company_legal_name || s.company_license) && (
             <dl className="card mt-6 grid gap-3 p-5 sm:grid-cols-2">
-              {s.company_legal_name && <div><dt className="text-sm text-slate-500">Nama perusahaan</dt><dd className="font-semibold text-brand-900">{s.company_legal_name}</dd></div>}
-              {s.company_license && <div><dt className="text-sm text-slate-500">Izin usaha</dt><dd className="font-semibold text-brand-900">{s.company_license}</dd></div>}
+              {s.company_legal_name && <div><dt className="text-sm text-slate-600">Nama perusahaan</dt><dd className="font-semibold text-brand-900">{s.company_legal_name}</dd></div>}
+              {s.company_license && <div><dt className="text-sm text-slate-600">Izin usaha</dt><dd className="font-semibold text-brand-900">{s.company_license}</dd></div>}
             </dl>
           )}
         </div>

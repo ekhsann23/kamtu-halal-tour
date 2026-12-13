@@ -24,7 +24,7 @@ export default async function ArticlesPage() {
               <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-brand-100"><Img src={a.cover_image} alt={a.cover_alt} sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" /></div>
               <div className="px-3 pb-3 pt-4">
                 <h2 className="text-xl leading-snug text-brand-900"><Link href={`/artikel/${a.slug}`} className="after:absolute after:inset-0">{a.title}</Link></h2>
-                {a.published_at && <p className="mt-1 text-sm text-slate-500">{a.category && <>{a.category} · </>}{formatDate(a.published_at.slice(0, 10))}</p>}
+                {a.published_at && <p className="mt-1 text-sm text-slate-600">{a.category && <>{a.category} · </>}{formatDate(a.published_at.slice(0, 10))}</p>}
                 {a.excerpt && <p className="mt-2 leading-relaxed text-slate-600">{a.excerpt}</p>}
               </div>
             </li>

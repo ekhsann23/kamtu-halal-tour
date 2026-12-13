@@ -43,7 +43,7 @@ export function PackageCard({ pkg, waHref, headingLevel = 3 }: { pkg: TourPackag
             {pkg.title}
           </Link>
         </H>
-        {pkg.cities.length > 0 && <p className="mt-1 line-clamp-1 text-sm text-slate-500">{pkg.cities.join(", ")}</p>}
+        {pkg.cities.length > 0 && <p className="mt-1 line-clamp-1 text-sm text-slate-600">{pkg.cities.join(", ")}</p>}
         <ul className="mt-3 text-sm text-slate-600">
           <li className="flex flex-wrap items-center gap-2">
             <CalendarIcon className="h-4 w-4 shrink-0 text-gold-700" />
@@ -65,14 +65,14 @@ export function PackageCard({ pkg, waHref, headingLevel = 3 }: { pkg: TourPackag
           <div className="flex items-end justify-between gap-3 border-t border-[#efe6d3] pt-4">
             {price != null ? (
               <div>
-                <p className="text-xs text-slate-500">Mulai dari / orang</p>
+                <p className="text-xs text-slate-600">Mulai dari / orang</p>
                 <p className="mt-0.5 font-serif text-[1.65rem] font-semibold leading-none text-brand-900">IDR {formatJuta(price)}</p>
               </div>
             ) : (
               <p className="text-sm font-semibold text-slate-600">Harga: hubungi kami</p>
             )}
             {price != null && original != null && original > price && (
-              <span className="pb-0.5 text-sm text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatJuta(original)}</span>
+              <span className="pb-0.5 text-sm text-slate-600 line-through"><span className="sr-only">Harga normal </span>{formatJuta(original)}</span>
             )}
           </div>
           <div className="relative z-10 mt-4 grid grid-cols-2 gap-2">

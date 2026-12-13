@@ -116,15 +116,15 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
         <div className="card relative p-4 shadow-[0_24px_40px_-24px_rgb(7_61_46/0.45)]" data-testid="quick-summary">
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2">
-              <dt className="text-slate-500">Harga mulai dari</dt>
+              <dt className="text-slate-600">Harga mulai dari</dt>
               <dd className="font-serif text-2xl font-semibold text-brand-900">{priceText ?? <span className="text-lg text-ink">Hubungi kami</span>}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Berangkat</dt>
+              <dt className="text-slate-600">Berangkat</dt>
               <dd className="font-bold text-ink">{next ? departureLabel(next) : formatDateRange(pkg.start_date, pkg.end_date)}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Durasi</dt>
+              <dt className="text-slate-600">Durasi</dt>
               <dd className="font-bold text-ink">{days ? `${days} hari` : "—"}</dd>
             </div>
             {pkg.airline && (
@@ -178,7 +178,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
                       <div className="text-right">
                         {pr.price != null ? (
                           <>
-                            {pr.original != null && pr.original > pr.price && <p className="text-sm text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(pr.original)}</p>}
+                            {pr.original != null && pr.original > pr.price && <p className="text-sm text-slate-600 line-through"><span className="sr-only">Harga normal </span>{formatIDR(pr.original)}</p>}
                             <p className="font-serif text-xl font-semibold text-brand-900">{formatIDR(pr.price)}</p>
                           </>
                         ) : <p className="font-bold">Hubungi kami</p>}
@@ -197,7 +197,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             ) : (
               <p className="card mt-4 p-5 text-slate-600">Jadwal keberangkatan berikutnya belum dibuka. Daftar minat atau hubungi kami untuk info jadwal terbaru.</p>
             )}
-            {settings.price_disclaimer && <p className="mt-3 text-sm text-slate-500">{settings.price_disclaimer}</p>}
+            {settings.price_disclaimer && <p className="mt-3 text-sm text-slate-600">{settings.price_disclaimer}</p>}
           </section>
 
           {pkg.description && (
@@ -268,7 +268,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
                         <span className="mt-0.5 shrink-0 rounded-full border border-gold-500 px-3 py-0.5 text-sm font-semibold text-gold-700">Hari {i + 1}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold text-brand-900">{day.title}</span>
-                          {day.date_label && <span className="block text-sm text-slate-500">{day.date_label}</span>}
+                          {day.date_label && <span className="block text-sm text-slate-600">{day.date_label}</span>}
                         </span>
                         <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-500/60 text-xl leading-none text-gold-700 transition group-open:rotate-45 group-open:bg-brand-700 group-open:text-white">+</span>
                       </summary>
@@ -367,7 +367,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             {headline.price != null ? (
               <>
                 {headline.original != null && headline.original > headline.price && (
-                  <p className="mt-2 text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(headline.original)}</p>
+                  <p className="mt-2 text-slate-600 line-through"><span className="sr-only">Harga normal </span>{formatIDR(headline.original)}</p>
                 )}
                 <p className="mt-1 font-serif text-[2rem] font-semibold leading-tight text-brand-900">{formatIDR(headline.price)}</p>
                 <p className="sr-only">atau sekitar {formatJuta(headline.price)}</p>
@@ -380,12 +380,12 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
               <table className="mt-4 w-full text-sm">
                 <caption className="sr-only">Harga per tipe kamar</caption>
                 <thead>
-                  <tr className="border-b border-[#efe6d3] text-left text-slate-500"><th scope="col" className="py-1">Tipe</th><th scope="col" className="py-1 text-right">Harga</th></tr>
+                  <tr className="border-b border-[#efe6d3] text-left text-slate-600"><th scope="col" className="py-1">Tipe</th><th scope="col" className="py-1 text-right">Harga</th></tr>
                 </thead>
                 <tbody>
                   {pkg.price_tiers.map((t) => (
                     <tr key={t.label} className="border-b border-[#efe6d3] last:border-0">
-                      <th scope="row" className="py-2 text-left font-semibold">{t.label}{t.note && <span className="block text-xs font-normal text-slate-500">{t.note}</span>}</th>
+                      <th scope="row" className="py-2 text-left font-semibold">{t.label}{t.note && <span className="block text-xs font-normal text-slate-600">{t.note}</span>}</th>
                       <td className="py-2 text-right font-semibold text-brand-900">{t.price != null ? formatIDR(t.price) : "—"}</td>
                     </tr>
                   ))}
@@ -395,7 +395,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             <div className="mt-5 hidden md:block">
               <WaButton href={wa} label="Tanya Paket Ini via WhatsApp" className="btn btn-wa w-full" fallbackHref="#daftar" fallbackLabel="Isi formulir minat" />
             </div>
-            {settings.price_disclaimer && <p className="mt-4 text-xs text-slate-500">{settings.price_disclaimer}</p>}
+            {settings.price_disclaimer && <p className="mt-4 text-xs text-slate-600">{settings.price_disclaimer}</p>}
           </div>
 
           <div id="daftar" className="card scroll-mt-24 p-6">
@@ -425,7 +425,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-[#ece4d3] bg-white/95 px-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-12px_30px_-18px_rgb(7_61_46/0.4)] backdrop-blur md:hidden" data-testid="sticky-cta">
         {priceText && (
           <p className="shrink-0 leading-tight">
-            <span className="block text-xs text-slate-500">Mulai</span>
+            <span className="block text-xs text-slate-600">Mulai</span>
             <span className="font-serif text-lg font-semibold text-brand-900">{priceText}</span>
           </p>
         )}
