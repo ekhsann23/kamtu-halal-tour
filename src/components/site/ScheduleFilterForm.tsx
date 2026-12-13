@@ -16,8 +16,8 @@ export function ScheduleFilterForm({
   const active = Object.values(f).some(Boolean);
   const sel = (id: string, label: string, value: string, options: { value: string; label: string }[]) => (
     <div>
-      <label htmlFor={id} className={compact ? "mb-1 block text-sm font-semibold text-brand-50" : "field-label"}>{label}</label>
-      <select id={id} name={id} className="field text-ink" defaultValue={value}>
+      <label htmlFor={id} className={compact ? "mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500" : "field-label"}>{label}</label>
+      <select id={id} name={id} className={compact ? "field bg-ivory text-ink" : "field text-ink"} defaultValue={value}>
         <option value="">Semua</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -25,7 +25,7 @@ export function ScheduleFilterForm({
   );
   return (
     <form method="get" action="/jadwal" role="search" aria-label="Filter jadwal keberangkatan"
-      className={compact ? "grid grid-cols-2 gap-3 md:grid-cols-4 md:items-end" : "card grid grid-cols-2 gap-4 p-4 md:grid-cols-3 md:items-end lg:grid-cols-6"}>
+      className={compact ? "grid grid-cols-2 gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))_auto] md:items-end" : "card grid grid-cols-2 gap-4 p-4 md:grid-cols-3 md:items-end lg:grid-cols-6"}>
       {sel("destinasi", "Destinasi", f.destinasi, opts.destinations.map((d) => ({ value: d, label: d })))}
       {sel("bulan", "Bulan", f.bulan, MONTHS.map((m, i) => ({ value: String(i + 1).padStart(2, "0"), label: m })))}
       {!compact && sel("tahun", "Tahun", f.tahun, opts.years.map((y) => ({ value: y, label: y })))}
@@ -33,7 +33,7 @@ export function ScheduleFilterForm({
       {!compact && sel("harga", "Harga", f.harga, PRICE_RANGES.map((d) => ({ value: d.value, label: d.label })))}
       {sel("jenis", "Jenis perjalanan", f.jenis, opts.types.map((t) => ({ value: t, label: t })))}
       <div className={compact ? "col-span-2 md:col-span-1" : "col-span-2 flex gap-2 md:col-span-3 lg:col-span-6"}>
-        <button type="submit" className={compact ? "btn w-full bg-sun-400 text-ink hover:bg-sun-300" : "btn btn-primary"}>{compact ? "Cari jadwal" : "Terapkan"}</button>
+        <button type="submit" className={compact ? "btn btn-primary w-full rounded-xl md:px-7" : "btn btn-primary"}>{compact ? "Cari jadwal" : "Terapkan"}</button>
         {!compact && active && <Link href="/jadwal" className="btn btn-outline">Reset</Link>}
       </div>
     </form>

@@ -5,10 +5,10 @@ export function Steps({ steps, tone = "accent" }: { steps: Step[]; tone?: "accen
   return (
     <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
-        <li key={s.title} className="relative rounded-2xl border border-slate-200 bg-white p-5">
-          <span className={`flex h-10 w-10 items-center justify-center rounded-full text-lg font-extrabold text-white ${tone === "accent" ? "bg-accent-500" : "bg-brand-700"}`}>{i + 1}</span>
-          <h3 className="mt-3 text-lg font-bold">{s.title}</h3>
-          <p className="mt-1 text-slate-700"><Marked text={s.description} /></p>
+        <li key={s.title} className="card relative p-6">
+          <span className={`flex h-11 w-11 items-center justify-center rounded-full border font-serif text-lg font-semibold ${tone === "accent" ? "border-gold-500 text-gold-700" : "border-brand-700 bg-brand-700 text-white"}`} style={{ fontVariantNumeric: "lining-nums" }}>{String(i + 1).padStart(2, "0")}</span>
+          <h3 className="mt-4 text-xl text-brand-900">{s.title}</h3>
+          <p className="mt-1.5 leading-relaxed text-slate-600"><Marked text={s.description} /></p>
         </li>
       ))}
     </ol>
