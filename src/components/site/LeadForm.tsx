@@ -14,6 +14,8 @@ interface Props {
   consentText: string;
   preview?: boolean;
   title?: string;
+  /** Tingkat heading judul formulir, mengikuti struktur halaman (default h3). */
+  headingLevel?: 2 | 3;
   /** Label jadwal keberangkatan paket ini (mis. "19–21 Maret 2027"). */
   departures?: string[];
   submitLabel?: string;
@@ -21,7 +23,7 @@ interface Props {
 
 const initial: LeadState = { ok: false, message: "", errors: {} };
 
-export function LeadForm({ kind, packages, defaultPackageId, consentText, preview, title, departures, submitLabel }: Props) {
+export function LeadForm({ kind, packages, defaultPackageId, consentText, preview, title, departures, submitLabel, headingLevel = 3 }: Props) {
   const [state, action, pending] = useActionState(submitLead, initial);
   const uid = useId();
   const id = (n: string) => `${uid}-${n}`;
@@ -73,12 +75,13 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
   const errProps = (name: string) =>
     err[name] ? { "aria-invalid": true as const, "aria-describedby": id(name + "-err") } : {};
 
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <form action={submit} onFocus={onStart} noValidate className="space-y-4" aria-labelledby={title ? id("title") : undefined}>
       {title && (
-        <h3 id={id("title")} className="text-xl text-brand-900">
+        <Heading id={id("title")} className="text-xl text-brand-900">
           {title}
-        </h3>
+        </Heading>
       )}
       <input type="hidden" name="kind" value={kind} />
       <div aria-hidden="true" className="hidden">

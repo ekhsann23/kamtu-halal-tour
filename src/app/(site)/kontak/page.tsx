@@ -63,7 +63,7 @@ export default async function ContactPage() {
         </div>
         <div className="card relative overflow-hidden p-6 md:p-8">
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-300 via-gold-500 to-gold-300" />
-          <LeadForm kind="kontak" title="Kirim pesan" packages={packages.map((p) => ({ id: p.id, title: p.title }))} consentText={s.consent_text} />
+          <LeadForm kind="kontak" title="Kirim pesan" headingLevel={2} packages={packages.map((p) => ({ id: p.id, title: p.title }))} consentText={s.consent_text} />
         </div>
       </div>
     </div>

@@ -14,7 +14,7 @@ type SP = { searchParams: Promise<Record<string, string | string[] | undefined>>
 export async function generateMetadata({ searchParams }: SP): Promise<Metadata> {
   const filtered = Object.values(parseFilters(await searchParams)).some(Boolean);
   return {
-    title: "Paket Open Trip Halal ke Luar Negeri — Brunei, Asia, Eropa, Turki",
+    title: "Paket Open Trip Halal ke Luar Negeri",
     description: "Katalog paket open trip halal Kamtu Halal Tour: bandingkan jadwal, harga, maskapai, dan fasilitas. Cari berdasarkan destinasi, bulan keberangkatan, dan durasi.",
     alternates: { canonical: "/paket" },
     // Hasil pencarian/filter tidak diindeks (konten duplikat katalog), tetapi tautannya tetap diikuti.

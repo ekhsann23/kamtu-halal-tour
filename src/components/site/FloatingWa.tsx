@@ -28,7 +28,7 @@ export function FloatingWa({ href }: { href: string | null }) {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Konsultasi via WhatsApp (membuka tab baru)"
+        aria-label="Konsultasi WhatsApp (membuka tab baru)"
         data-testid="floating-wa"
         data-track="tombol_mengambang"
         className="fixed bottom-24 right-5 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-wa text-white shadow-xl ring-4 ring-white transition hover:scale-105 hover:bg-wa-dark md:flex"
@@ -56,7 +56,7 @@ export function FloatingWa({ href }: { href: string | null }) {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Konsultasi via WhatsApp (membuka tab baru)"
+          aria-label="Konsultasi WhatsApp (membuka tab baru)"
           data-testid="floating-wa"
           data-track="tombol_mengambang"
           className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-wa px-3 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgb(11_93_69/0.9)] transition hover:bg-wa-dark md:h-14 md:w-14 md:gap-0 md:px-0 md:shadow-xl md:ring-4 md:ring-white md:hover:scale-105"
