@@ -26,7 +26,7 @@ function rateLimited(key: string, max = 5): boolean {
 
 export async function submitLead(_prev: LeadState, formData: FormData): Promise<LeadState> {
   const raw = Object.fromEntries(
-    ["kind", "name", "whatsapp", "participants", "package_id", "message", "departure_label", "source_url", "utm_source", "utm_medium", "utm_campaign"].map(
+    ["kind", "name", "whatsapp", "participants", "package_id", "message", "departure_label", "source_url", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "landing_page", "referrer"].map(
       (k) => [k, String(formData.get(k) ?? "")],
     ),
   );

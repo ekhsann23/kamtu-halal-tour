@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import type { SiteSettings, Step } from "@/lib/types";
+import type { DestinationPage, SiteSettings, Step } from "@/lib/types";
+import { SerpPreview } from "./SerpPreview";
+import { siteConfig } from "@/config/site";
 import { saveSettingsAction, type FormState } from "@/app/admin/actions";
 import { FormMessage } from "./ui";
 import { ImageField } from "./ImageField";
@@ -99,6 +101,50 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         </div>
         {f("tagline", "Tagline")}
         <ImageField id="set-logo" label="Logo (kosongkan untuk logo teks)" value={s.logo_url} onChange={(v) => set("logo_url", v)} error={e.logo_url} />
+      </section>
+
+      <section className="card space-y-4 p-5" aria-labelledby="s-seo">
+        <h2 id="s-seo" className="text-lg font-extrabold text-brand-800">SEO beranda & halaman destinasi</h2>
+        {f("seo_home_description", "Meta description beranda (maks. 170 karakter)", {
+          area: true,
+          rows: 2,
+          hint: `${s.seo_home_description.length}/170 — kosongkan untuk memakai keterangan hero. Sebut "Kamtu Halal Tour" dan jenis layanan secara wajar.`,
+        })}
+        <SerpPreview title={s.site_title} description={s.seo_home_description || s.hero_subtitle} url={siteConfig.url} />
+        <fieldset>
+          <legend className="field-label">Konten halaman destinasi (/destinasi/…)</legend>
+          <p className="field-hint">
+            Halaman destinasi dibuat otomatis dari kolom &quot;Destinasi&quot; paket yang terbit. Halaman baru <strong>diindeks Google</strong> bila
+            teks pengantarnya diisi (min. 300 karakter) dengan informasi orisinal yang benar — tanpa teks, halaman tetap tampil untuk pengunjung tetapi
+            diberi tanda <em>noindex</em> agar tidak dianggap konten tipis/duplikat.
+          </p>
+          <ol className="mt-3 space-y-3">
+            {s.destination_pages.map((d, i) => {
+              const upd = (patch: Partial<DestinationPage>) => set("destination_pages", s.destination_pages.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+              return (
+                <li key={i} className="space-y-2 rounded-xl border p-3">
+                  <label htmlFor={`dp-n-${i}`} className="field-label">Nama destinasi (sama persis dengan isian Destinasi di paket)</label>
+                  <input id={`dp-n-${i}`} className="field" value={d.name} placeholder="Brunei Darussalam" onChange={(ev) => upd({ name: ev.target.value })} />
+                  <label htmlFor={`dp-t-${i}`} className="field-label">Judul SEO (opsional, maks. 70)</label>
+                  <input id={`dp-t-${i}`} className="field" maxLength={70} value={d.seo_title} placeholder={`Open Trip ${d.name || "…"} — Paket Wisata Halal ${d.name || "…"}`} onChange={(ev) => upd({ seo_title: ev.target.value })} />
+                  <label htmlFor={`dp-d-${i}`} className="field-label">Meta description (opsional, maks. 170)</label>
+                  <textarea id={`dp-d-${i}`} rows={2} maxLength={170} className="field" value={d.seo_description} onChange={(ev) => upd({ seo_description: ev.target.value })} />
+                  <label htmlFor={`dp-i-${i}`} className="field-label">Teks pengantar destinasi</label>
+                  <textarea id={`dp-i-${i}`} rows={6} className="field" value={d.intro} onChange={(ev) => upd({ intro: ev.target.value })} />
+                  <p className={`field-hint ${d.intro.trim().length < 300 ? "text-amber-800" : ""}`}>
+                    {d.intro.trim().length} karakter {d.intro.trim().length < 300 ? "— belum diindeks (min. 300)" : "— siap diindeks"}. Format: ## subjudul, - poin.
+                  </p>
+                  <button type="button" className="btn btn-sm text-accent-600 hover:bg-red-50" onClick={() => set("destination_pages", s.destination_pages.filter((_, j) => j !== i))}>Hapus</button>
+                </li>
+              );
+            })}
+          </ol>
+          {s.destination_pages.length < 30 && (
+            <button type="button" className="btn btn-outline btn-sm mt-2" onClick={() => set("destination_pages", [...s.destination_pages, { name: "", seo_title: "", seo_description: "", intro: "" }])}>
+              + Tambah halaman destinasi
+            </button>
+          )}
+        </fieldset>
       </section>
 
       <section className="card space-y-4 p-5" aria-labelledby="s-home">

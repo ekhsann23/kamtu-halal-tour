@@ -68,6 +68,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <ul className="mt-3 space-y-2 text-brand-100">
             <li><Link href="/paket" className="hover:text-white">Semua paket</Link></li>
             <li><Link href="/jadwal" className="hover:text-white">Jadwal keberangkatan</Link></li>
+            <li><Link href="/destinasi" className="hover:text-white">Destinasi open trip</Link></li>
             <li><Link href="/galeri" className="hover:text-white">Galeri destinasi</Link></li>
             <li><Link href="/artikel" className="hover:text-white">Panduan perjalanan</Link></li>
           </ul>

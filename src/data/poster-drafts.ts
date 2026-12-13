@@ -53,6 +53,8 @@ const base = {
   itinerary_is_sample: true, // belum ada itinerary resmi → publik melihat "sedang difinalkan"
   seo_title: "",
   seo_description: "",
+  seo_image: "",
+  canonical_url: "",
 };
 
 const WA_POSTER = "Poster mencantumkan WhatsApp 0857-8888-2728, Instagram kamtu.halaltour, dan Facebook \"Kamtu Tour & Travel\". Pastikan nomor & akun resmi di Pengaturan — tidak diubah otomatis.";

@@ -49,7 +49,16 @@ async function read(): Promise<Db> {
     db.packages = db.packages.map(normalizePackage);
     db.gallery ??= seedGallery;
     db.reviews ??= [];
-    db.leads = db.leads.map((l) => ({ ...l, departure_label: l.departure_label ?? "" }));
+    db.articles = db.articles.map((a) => ({ ...a, category: a.category ?? "", author_name: a.author_name ?? "" }));
+    db.leads = db.leads.map((l) => ({
+      ...l,
+      departure_label: l.departure_label ?? "",
+      utm_content: l.utm_content ?? "",
+      utm_term: l.utm_term ?? "",
+      gclid: l.gclid ?? "",
+      landing_page: l.landing_page ?? "",
+      referrer: l.referrer ?? "",
+    }));
     return db;
   } catch (e: unknown) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;

@@ -19,6 +19,31 @@ function strip<T extends object>(row: T, keys: string[]): Partial<T> {
   return copy as Partial<T>;
 }
 
+/** Artikel dari DB yang belum dimigrasi (20261217) belum punya kolom kategori/penanggung jawab. */
+function normalizeArticle(a: Article): Article {
+  return { ...a, category: a.category ?? "", author_name: a.author_name ?? "" };
+}
+
+/**
+ * Kolom baru dari migrasi 20261217_seo_marketing. Bila migrasi belum dijalankan, PostgREST
+ * menolak upsert ("Could not find the 'seo_image' column"). Agar admin tetap bisa menyimpan,
+ * simpan ulang tanpa kolom baru dan catat peringatan (lihat /admin/seo → status migrasi).
+ */
+const NEW_COLUMNS = { packages: ["seo_image", "canonical_url"], articles: ["category", "author_name"] } as const;
+function missingColumn(e: { message: string } | null, cols: readonly string[]): boolean {
+  return Boolean(e && /column/i.test(e.message) && cols.some((c) => e.message.includes(c)));
+}
+async function upsertWithFallback(table: keyof typeof NEW_COLUMNS, row: Record<string, unknown>) {
+  const c = await db();
+  const res = await c.from(table).upsert(row);
+  if (missingColumn(res.error, NEW_COLUMNS[table])) {
+    console.warn(`[kamtu] Kolom SEO baru belum ada di tabel ${table}. Jalankan supabase/migrations/20261217000000_seo_marketing.sql.`);
+    check(await c.from(table).upsert(strip(row, [...NEW_COLUMNS[table]])));
+    return;
+  }
+  check(res);
+}
+
 export const supabaseRepository: Repository = {
   async getSettings() {
     const c = await db();
@@ -50,8 +75,7 @@ export const supabaseRepository: Repository = {
     return row ? normalizePackage(row) : null;
   },
   async savePackage(p) {
-    const c = await db();
-    check(await c.from("packages").upsert(strip(p, ["created_at", "updated_at"])));
+    await upsertWithFallback("packages", strip(p, ["created_at", "updated_at"]));
   },
   async deletePackage(id) {
     const c = await db();
@@ -62,21 +86,22 @@ export const supabaseRepository: Repository = {
     const c = await db();
     let q = c.from("articles").select("*").order("published_at", { ascending: false, nullsFirst: false });
     if (!opts?.includeUnpublished) q = q.eq("status", "published");
-    return check(await q) as Article[];
+    return (check(await q) as Article[]).map(normalizeArticle);
   },
   async getArticleBySlug(slug, opts) {
     const c = await db();
     let q = c.from("articles").select("*").eq("slug", slug);
     if (!opts?.includeUnpublished) q = q.eq("status", "published");
-    return (check(await q.maybeSingle()) as Article | null) ?? null;
+    const row = check(await q.maybeSingle()) as Article | null;
+    return row ? normalizeArticle(row) : null;
   },
   async getArticleById(id) {
     const c = await db();
-    return (check(await c.from("articles").select("*").eq("id", id).maybeSingle()) as Article | null) ?? null;
+    const row = check(await c.from("articles").select("*").eq("id", id).maybeSingle()) as Article | null;
+    return row ? normalizeArticle(row) : null;
   },
   async saveArticle(a) {
-    const c = await db();
-    check(await c.from("articles").upsert(strip(a, ["created_at", "updated_at"])));
+    await upsertWithFallback("articles", strip(a, ["created_at", "updated_at"]));
   },
   async deleteArticle(id) {
     const c = await db();
@@ -136,7 +161,15 @@ export const supabaseRepository: Repository = {
   },
   async listLeads() {
     const c = await db();
-    return check(await c.from("leads").select("*").order("created_at", { ascending: false }).limit(5000)) as Lead[];
+    const rows = check(await c.from("leads").select("*").order("created_at", { ascending: false }).limit(5000)) as Lead[];
+    return rows.map((l) => ({
+      ...l,
+      utm_content: l.utm_content ?? "",
+      utm_term: l.utm_term ?? "",
+      gclid: l.gclid ?? "",
+      landing_page: l.landing_page ?? "",
+      referrer: l.referrer ?? "",
+    }));
   },
   async updateLead(id, patch) {
     const c = await db();

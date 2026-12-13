@@ -4,6 +4,7 @@ type Name = IconName | "menu" | "close" | "chevrons-left" | "chevrons-right" | "
 
 // Ikon garis 24×24 sederhana (dekoratif: selalu aria-hidden, teks label ada di sebelahnya).
 const PATHS: Record<Name, string> = {
+  chart: "M4 20V11M10 20V5M16 20v-6M2 20h20",
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
   check: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9",
   package: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",

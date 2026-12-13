@@ -18,14 +18,20 @@ import { Steps } from "@/components/site/Steps";
 import { FaqList } from "@/components/site/FaqList";
 import { LeadForm } from "@/components/site/LeadForm";
 import { MosqueIcon, UsersIcon, XIcon } from "@/components/site/icons";
+import { JsonLd } from "@/components/site/JsonLd";
+import { buildDestinations, organizationLd, websiteLd } from "@/lib/seo";
+import { slugify } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
+  const description = s.seo_home_description || s.hero_subtitle;
   return {
     title: { absolute: s.site_title },
-    description: s.hero_subtitle,
+    description,
     alternates: { canonical: "/" },
-    openGraph: { title: s.site_title, description: s.hero_subtitle, url: "/" },
+    // Gambar diambil dari app/opengraph-image.tsx (harus disebut ulang karena openGraph halaman menimpa milik layout).
+    openGraph: { title: s.site_title, description, url: "/", type: "website", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: s.brand_name }] },
+    twitter: { card: "summary_large_image", title: s.site_title, description, images: ["/opengraph-image"] },
   };
 }
 
@@ -46,9 +52,17 @@ export default async function HomePage() {
   const airlines = [...new Set(packages.map((p) => p.airline).filter((a) => a && !a.includes("[PERLU")))];
   const pubGallery = gallery.filter((g) => g.is_published).slice(0, 7);
   const sectionTitle = "text-3xl font-extrabold text-brand-800";
+  const destinations = buildDestinations(packages, settings);
+  const destSlugs = new Set(destinations.map((d) => d.slug));
+  // Lencana hero: ke halaman destinasi bila ada paketnya, selain itu ke pencarian paket.
+  const badgeHref = (b: string) => {
+    const match = destinations.find((d) => d.slug === slugify(b) || d.slug.startsWith(slugify(b)) || slugify(b).startsWith(d.slug));
+    return match && destSlugs.has(match.slug) ? `/destinasi/${match.slug}` : `/paket?q=${encodeURIComponent(b)}`;
+  };
 
   return (
     <>
+      <JsonLd data={[organizationLd(settings), websiteLd(settings)]} />
       {/* HERO */}
       <section className="relative isolate overflow-hidden bg-brand-700 text-white">
         <div className="absolute inset-0 -z-10">
@@ -57,7 +71,10 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-900/90 via-brand-800/75 to-brand-700/20" />
         <div className="container-page py-14 md:py-20">
           <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">#LiburanNyaman · #SholatTerjaga</p>
-          <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">{settings.hero_title}</h1>
+          <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">
+            <span className="mb-2 block text-base font-bold tracking-wide text-sun-300 md:text-xl">{settings.brand_name} — open trip halal ke luar negeri</span>
+            {settings.hero_title}
+          </h1>
           {settings.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-brand-50 md:text-xl">{settings.hero_subtitle}</p>}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/paket" className="btn bg-sun-400 text-ink hover:bg-sun-300">Lihat Paket</Link>
@@ -69,7 +86,7 @@ export default async function HomePage() {
               <ul className="mt-2 flex flex-wrap gap-2">
                 {settings.hero_badges.map((b) => (
                   <li key={b}>
-                    <Link href={`/paket?q=${encodeURIComponent(b)}`} className="inline-block rounded-full border border-white/40 bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+                    <Link href={badgeHref(b)} className="inline-block rounded-full border border-white/40 bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
                       {b}
                     </Link>
                   </li>
@@ -116,6 +133,15 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* TENTANG BRAND — hanya tampil bila profil perusahaan sudah dikonfirmasi admin */}
+      {settings.company_profile && (
+        <section aria-labelledby="h-tentang" className="container-page pt-14">
+          <h2 id="h-tentang" className={sectionTitle}>Tentang {settings.brand_name}</h2>
+          <p className="mt-4 max-w-3xl text-lg text-slate-700"><Marked text={settings.company_profile.split(/\n\s*\n/)[0]} /></p>
+          <Link href="/tentang" className="mt-3 inline-block font-bold text-brand-700 underline underline-offset-4">Profil lengkap {settings.brand_name} →</Link>
+        </section>
+      )}
+
       {/* PAKET UNGGULAN */}
       <section aria-labelledby="h-paket" className="container-page py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -135,6 +161,22 @@ export default async function HomePage() {
           <p className="card mt-8 p-6 text-slate-600">Paket baru segera hadir. Hubungi kami untuk info jadwal terbaru.</p>
         )}
       </section>
+
+      {/* DESTINASI — tautan internal ke halaman destinasi */}
+      {destinations.length > 0 && (
+        <section aria-labelledby="h-dest" className="container-page pb-14">
+          <h2 id="h-dest" className="text-2xl font-extrabold text-brand-800">Open trip per destinasi</h2>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {destinations.map((d) => (
+              <li key={d.slug}>
+                <Link href={`/destinasi/${d.slug}`} className="inline-block rounded-full border border-brand-200 bg-white px-4 py-2 font-semibold text-brand-700 hover:bg-brand-50">
+                  Open trip {d.name} <span className="text-slate-500">({d.packages.length} paket)</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* JADWAL TERDEKAT */}
       {rows.length > 0 && (

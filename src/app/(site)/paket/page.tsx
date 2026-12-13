@@ -7,14 +7,22 @@ import { nextDeparture } from "@/lib/departures";
 import { applyFilters, DURATIONS, filterOptions, parseFilters } from "@/lib/filters";
 import { PackageCard } from "@/components/site/PackageCard";
 import { monthLabel } from "@/lib/format";
+import { TrackOnView } from "@/components/site/Analytics";
 
-export const metadata: Metadata = {
-  title: "Paket Tour Halal — Brunei, Asia, Eropa, Turki",
-  description: "Daftar paket open trip Kamtu Halal Tour: cari berdasarkan destinasi, bulan keberangkatan, durasi, dan jenis perjalanan.",
-  alternates: { canonical: "/paket" },
-};
+type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export default async function PackagesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export async function generateMetadata({ searchParams }: SP): Promise<Metadata> {
+  const filtered = Object.values(parseFilters(await searchParams)).some(Boolean);
+  return {
+    title: "Paket Open Trip Halal ke Luar Negeri — Brunei, Asia, Eropa, Turki",
+    description: "Katalog paket open trip halal Kamtu Halal Tour: bandingkan jadwal, harga, maskapai, dan fasilitas. Cari berdasarkan destinasi, bulan keberangkatan, dan durasi.",
+    alternates: { canonical: "/paket" },
+    // Hasil pencarian/filter tidak diindeks (konten duplikat katalog), tetapi tautannya tetap diikuti.
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
+}
+
+export default async function PackagesPage({ searchParams }: SP) {
   const sp = await searchParams;
   const [all, settings] = await Promise.all([getPublishedPackages(), getSettings()]);
   const f = parseFilters(sp);
@@ -24,7 +32,11 @@ export default async function PackagesPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="container-page py-6 md:py-10">
-      <h1 className="text-3xl font-extrabold text-brand-800 md:text-4xl">Paket tour</h1>
+      {f.q && <TrackOnView name="search_package" params={{ search_term: f.q, results: list.length }} />}
+      {(f.destinasi || f.bulan || f.durasi || f.jenis) && (
+        <TrackOnView name="filter_package" params={{ destinasi: f.destinasi, bulan: f.bulan, durasi: f.durasi, jenis: f.jenis, results: list.length }} />
+      )}
+      <h1 className="text-3xl font-extrabold text-brand-800 md:text-4xl">Paket open trip halal</h1>
       <p className="mt-2 text-slate-600">Temukan perjalanan sesuai tujuan dan waktu liburan Anda.</p>
 
       <form method="get" action="/paket" role="search" aria-label="Cari dan filter paket" className="card mt-4 grid gap-3 p-4 md:mt-6 md:grid-cols-6 md:items-end md:gap-4">

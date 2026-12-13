@@ -1,16 +1,18 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { Article } from "@/lib/types";
+import { ARTICLE_CATEGORIES, type Article } from "@/lib/types";
+import { SerpPreview } from "./SerpPreview";
+import { siteConfig } from "@/config/site";
 import { saveArticleAction, type FormState } from "@/app/admin/actions";
 import { ArticleView } from "@/components/site/ArticleView";
 import { slugify } from "@/lib/format";
 import { FormMessage, StatusBadge } from "./ui";
 import { ImageField } from "./ImageField";
 
-type Draft = Partial<Article> & Pick<Article, "title" | "slug" | "excerpt" | "content" | "cover_image" | "cover_alt" | "status" | "seo_title" | "seo_description">;
+type Draft = Partial<Article> & Pick<Article, "title" | "slug" | "excerpt" | "content" | "cover_image" | "cover_alt" | "status" | "seo_title" | "seo_description" | "category" | "author_name">;
 
-export const emptyArticle: Draft = { title: "", slug: "", excerpt: "", content: "", cover_image: "", cover_alt: "", status: "draft", seo_title: "", seo_description: "" };
+export const emptyArticle: Draft = { title: "", slug: "", excerpt: "", content: "", cover_image: "", cover_alt: "", status: "draft", seo_title: "", seo_description: "", category: "", author_name: "" };
 
 export function ArticleEditor({ initial }: { initial: Draft }) {
   const [a, setA] = useState<Draft>(initial);
@@ -23,7 +25,7 @@ export function ArticleEditor({ initial }: { initial: Draft }) {
   return (
     <form action={action} className="space-y-6">
       {a.id && <input type="hidden" name="id" value={a.id} />}
-      {(["title", "slug", "excerpt", "content", "cover_image", "cover_alt", "seo_title", "seo_description"] as const).map((k) => (
+      {(["title", "slug", "excerpt", "content", "cover_image", "cover_alt", "seo_title", "seo_description", "category", "author_name"] as const).map((k) => (
         <input key={k} type="hidden" name={k} value={a[k] ?? ""} />
       ))}
       <div className="sticky top-16 z-20 lg:top-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b bg-white/95 px-4 py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
@@ -81,6 +83,21 @@ export function ArticleEditor({ initial }: { initial: Draft }) {
             <div>
               <label htmlFor="art-seo-d" className="field-label">Deskripsi SEO</label>
               <input id="art-seo-d" className="field" value={a.seo_description} maxLength={200} onChange={(ev) => set("seo_description", ev.target.value)} />
+            </div>
+          </div>
+          <SerpPreview title={`${a.seo_title || a.title || "Judul artikel"} | Kamtu Halal Tour`} description={a.seo_description || a.excerpt} url={`${siteConfig.url}/artikel/${a.slug || "slug-artikel"}`} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="art-cat" className="field-label">Kategori</label>
+              <select id="art-cat" className="field" value={a.category ?? ""} aria-invalid={e.category ? true : undefined} onChange={(ev) => set("category", ev.target.value)}>
+                <option value="">— Pilih kategori —</option>
+                {ARTICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              {e.category && <p className="field-error">{e.category}</p>}
+            </div>
+            <div>
+              <label htmlFor="art-author" className="field-label">Penulis / penanggung jawab konten (opsional)</label>
+              <input id="art-author" className="field" value={a.author_name ?? ""} maxLength={120} onChange={(ev) => set("author_name", ev.target.value)} placeholder="mis. Tim Kamtu Halal Tour" />
             </div>
           </div>
         </div>

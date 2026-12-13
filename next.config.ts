@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
   images: {
     // Set NEXT_IMAGE_UNOPTIMIZED=true bila kuota optimasi gambar penyedia hosting habis.
     unoptimized: process.env.NEXT_IMAGE_UNOPTIMIZED === "true",
+    // AVIF lebih kecil dari WebP; browser yang belum mendukung otomatis mendapat WebP.
+    formats: ["image/avif", "image/webp"],
     remotePatterns: supabaseHost
       ? [
           {
@@ -52,6 +54,8 @@ const nextConfig: NextConfig = {
         headers: securityHeaders({
           supabaseOrigin: supabaseHost ? supabaseHost.origin : null,
           dev: process.env.NODE_ENV !== "production",
+          ga: Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
+          ads: Boolean(process.env.NEXT_PUBLIC_GOOGLE_ADS_ID),
         }),
       },
     ];

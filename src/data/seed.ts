@@ -26,6 +26,8 @@ function dep(id: string, start: string, end: string): Departure {
 
 const basePkg = {
   status: "published" as const,
+  seo_image: "",
+  canonical_url: "",
   trip_type: "Open Trip",
   gallery: [],
   price_tiers: [],
@@ -188,6 +190,8 @@ export const seedArticles: Article[] = [
     published_at: now,
     seo_title: "",
     seo_description: "",
+    category: "Persiapan traveling",
+    author_name: "",
     created_at: now,
     updated_at: now,
   },
@@ -237,7 +241,7 @@ export const seedGallery: GalleryItem[] = [
 
 export const seedSettings: SiteSettings = {
   brand_name: "Kamtu Halal Tour",
-  site_title: "Kamtu Tour Travel | Open Trip Brunei, Asia, Eropa, Turki",
+  site_title: "Kamtu Halal Tour | Open Trip Halal Brunei, Asia, Eropa & Turki",
   tagline: "Liburan nyaman, salat terjaga.",
   logo_url: "/brand/kamtu-logo.png",
   whatsapp_number: "", // [PERLU DIKONFIRMASI] isi dari Admin → Pengaturan, format 62xxxxxxxxxx
@@ -301,5 +305,7 @@ export const seedSettings: SiteSettings = {
   halal_service_info: `Kami menyusun perjalanan dengan memperhatikan waktu salat dan pilihan makanan halal. Rincian per paket (lokasi salat, jenis makanan) dicantumkan di halaman paket bila sudah tersedia. ${CONFIRM}`,
   assistance_info: "Paket yang sedang dibuka saat ini sudah termasuk tour leader. Fasilitas lain berbeda per paket — lihat daftar \"Termasuk\" di masing-masing paket.",
   payment_policy: `${CONFIRM} Jelaskan besaran uang muka, batas pelunasan, dan metode pembayaran resmi.`,
+  seo_home_description: "",
+  destination_pages: [],
   cancellation_policy: `${CONFIRM} Jelaskan ketentuan pembatalan, pengembalian dana, dan penggantian peserta.`,
 };

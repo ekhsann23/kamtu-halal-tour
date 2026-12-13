@@ -1,3 +1,4 @@
+import { CHANNEL_LABELS, leadChannel } from "@/lib/channels";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { repo } from "@/lib/data";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/types";
@@ -39,7 +40,11 @@ export default async function AdminLeads({ searchParams }: { searchParams: Promi
                   {l.message && <p className="mt-1 whitespace-pre-line text-sm text-slate-700">“{l.message}”</p>}
                   <p className="mt-1 text-xs text-slate-500">
                     {new Date(l.created_at).toLocaleString("id-ID")}
-                    {l.utm_source && ` · sumber: ${l.utm_source}${l.utm_campaign ? ` / ${l.utm_campaign}` : ""}`}
+                    {` · kanal: ${CHANNEL_LABELS[leadChannel(l)]}`}
+                    {l.utm_source && ` · sumber: ${l.utm_source}${l.utm_medium ? ` / ${l.utm_medium}` : ""}${l.utm_campaign ? ` / ${l.utm_campaign}` : ""}`}
+                    {l.utm_term && ` · kata kunci: ${l.utm_term}`}
+                    {l.landing_page && ` · halaman pertama: ${l.landing_page}`}
+                    {l.referrer && !l.utm_source && ` · dari: ${l.referrer}`}
                   </p>
                 </div>
                 <form action={updateLeadAction} className="flex w-full flex-col gap-2 sm:w-72">

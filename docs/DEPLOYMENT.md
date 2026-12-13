@@ -140,6 +140,7 @@ Tambahkan parameter UTM agar sumber calon pelanggan tercatat di **Data minat** d
 ```
 https://<domain>/paket/<slug>?utm_source=instagram&utm_medium=ads&utm_campaign=lebaran2027
 ```
+Yang tersimpan bersama formulir: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `gclid` (Google Ads), halaman pertama, dan domain asal (setelah migrasi 5.8). Untuk Google Ads lihat [GOOGLE-ADS.md](GOOGLE-ADS.md).
 
 ---
 
@@ -247,6 +248,15 @@ Kunci ini dipakai hanya di server, hanya untuk membuat akun Supabase Auth. Peran
 - Pengguna baru selalu diminta **membuat kata sandi sendiri** sebelum bisa memakai admin.
 - **Ubah peran / Cabut akses**: dari daftar di menu Pengguna. Mencabut akses tidak menghapus akun Supabase Auth maupun data apa pun. Akun Auth bisa dihapus manual di dashboard Supabase bila perlu.
 - **Manager** bisa mengelola paket, itinerary, jadwal, impor poster, galeri, artikel, FAQ, testimoni, dan permintaan konsultasi. Manager tidak bisa membuka Pengaturan & kontak maupun Pengguna.
+
+### 5.8 SEO, Search Console, GA4 & atribusi iklan (wajib untuk kode versi SEO, SEBELUM membuka admin di preview)
+
+1. **Backup** tabel penting (Supabase → Table Editor → Export CSV, atau Database → Backups).
+2. Supabase → **SQL Editor** → tempel isi `supabase/migrations/20261217000000_seo_marketing.sql` → **Run** (aditif, aman diulang). Cek `/api/status` (login admin): `migrasi_seo_marketing: ok`.
+3. (Opsional) isi env `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_ADS_ID` → Trigger deploy.
+4. Ikuti [SEO-GOOGLE-SETUP.md](SEO-GOOGLE-SETUP.md): perbarui judul situs di Admin, verifikasi Search Console, kirim sitemap, tandai key event GA4.
+
+Laporan audit: [SEO-AUDIT.md](SEO-AUDIT.md). Rencana konten: [CONTENT-PLAN.md](CONTENT-PLAN.md).
 
 ## Preview sebelum dipublikasikan (Netlify Deploy Preview)
 

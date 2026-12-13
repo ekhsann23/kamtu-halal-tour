@@ -23,7 +23,7 @@ export default async function ArticlesPage() {
               <div className="relative aspect-[16/9] bg-brand-100"><Img src={a.cover_image} alt={a.cover_alt} sizes="(max-width: 768px) 100vw, 33vw" /></div>
               <div className="p-5">
                 <h2 className="text-lg font-bold"><Link href={`/artikel/${a.slug}`} className="after:absolute after:inset-0">{a.title}</Link></h2>
-                {a.published_at && <p className="mt-1 text-sm text-slate-500">{formatDate(a.published_at.slice(0, 10))}</p>}
+                {a.published_at && <p className="mt-1 text-sm text-slate-500">{a.category && <>{a.category} · </>}{formatDate(a.published_at.slice(0, 10))}</p>}
                 {a.excerpt && <p className="mt-2 text-slate-700">{a.excerpt}</p>}
               </div>
             </li>

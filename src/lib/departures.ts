@@ -22,7 +22,15 @@ export function normalizePackage(p: TourPackage): TourPackage {
     kind: g.kind === "poster" ? ("poster" as const) : ("foto" as const),
     is_public: g.is_public ?? true,
   }));
-  return { ...p, departures, gallery, facilities_pending: Array.isArray(p.facilities_pending) ? p.facilities_pending : [] };
+  return {
+    ...p,
+    departures,
+    gallery,
+    facilities_pending: Array.isArray(p.facilities_pending) ? p.facilities_pending : [],
+    // Kolom SEO baru (migrasi 20261217) — data lama/DB yang belum dimigrasi belum punya.
+    seo_image: p.seo_image ?? "",
+    canonical_url: p.canonical_url ?? "",
+  };
 }
 
 export function sortDepartures(list: Departure[]): Departure[] {

@@ -7,11 +7,15 @@ import { ScheduleFilterForm } from "@/components/site/ScheduleFilterForm";
 import { WaButton } from "@/components/site/WaButton";
 import { generalWaMessage, waLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Jadwal Keberangkatan & Harga",
-  description: "Jadwal keberangkatan open trip Kamtu Halal Tour: filter berdasarkan destinasi, bulan, tahun, durasi, harga, dan jenis perjalanan.",
-  alternates: { canonical: "/jadwal" },
-};
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const filtered = Object.values(parseScheduleFilters(await searchParams)).some(Boolean);
+  return {
+    title: "Jadwal Keberangkatan Open Trip & Harga",
+    description: "Jadwal keberangkatan open trip Kamtu Halal Tour: filter berdasarkan destinasi, bulan, tahun, durasi, harga, dan jenis perjalanan.",
+    alternates: { canonical: "/jadwal" },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [sp, settings, packages] = await Promise.all([searchParams, getSettings(), getPublishedPackages()]);
