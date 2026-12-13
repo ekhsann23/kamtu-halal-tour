@@ -172,7 +172,7 @@ export default async function HomePage() {
                 </Link>
                 {/* Kelas .btn menimpa "hidden", jadi tampil/sembunyi diatur di pembungkus. */}
                 <div className="flex sm:hidden">
-                  <WaButton href={wa} label="Konsultasi WA" ariaLabel="Konsultasi via WhatsApp" className="btn btn-outline w-full gap-2 px-3" fallbackLabel="Hubungi Kami" />
+                  <WaButton href={wa} label="Konsultasi" ariaLabel="Konsultasi via WhatsApp" className="btn btn-outline w-full gap-2 whitespace-nowrap px-3" fallbackLabel="Hubungi Kami" />
                 </div>
                 <div className="hidden sm:flex">
                   <WaButton href={wa} label="Konsultasi WhatsApp" className="btn btn-outline gap-2 border-line px-6 text-brand-900" fallbackLabel="Hubungi Kami" />
