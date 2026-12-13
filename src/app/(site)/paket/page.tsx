@@ -86,7 +86,7 @@ export default async function PackagesPage({ searchParams }: SP) {
       </p>
       {list.length ? (
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((p) => <li key={p.id} className="flex"><PackageCard pkg={p} headingLevel={2} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>)}
+          {list.map((p, i) => <li key={p.id} className="flex"><PackageCard pkg={p} headingLevel={2} priority={i === 0} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>)}
         </ul>
       ) : (
         <div className="card mt-4 p-8 text-center">

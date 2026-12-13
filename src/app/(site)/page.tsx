@@ -20,7 +20,7 @@ import { LeadForm } from "@/components/site/LeadForm";
 import { JsonLd } from "@/components/site/JsonLd";
 import { buildDestinations, organizationLd, websiteLd } from "@/lib/seo";
 import { slugify } from "@/lib/format";
-import { BRAND_PHOTOS, heroPhoto } from "@/lib/brand-photos";
+import { BRAND_PHOTOS, heroPhoto, isDefaultIllustration, packageCover } from "@/lib/brand-photos";
 import type { TourPackage } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -296,7 +296,7 @@ export default async function HomePage() {
               const days = [...new Set([...dRows.map((x) => x.days), ...d.packages.map((p) => p.duration_days)].filter((x): x is number => typeof x === "number" && x > 0))].sort((a, b) => a - b);
               const dayLabel = days.length === 0 ? "" : days.length === 1 ? `${days[0]} hari` : `${days[0]}–${days[days.length - 1]} hari`;
               const dAirlines = [...new Set(d.packages.map((p) => p.airline).filter((a) => a && !a.includes("[PERLU")))];
-              const cover = d.packages.find((p) => p.cover_image)?.cover_image || "";
+              const cover = packageCover({ cover_image: d.packages.find((p) => !isDefaultIllustration(p.cover_image))?.cover_image || "", cover_alt: "", destinations: [d.name] }).src;
               return (
                 <li key={d.slug} className="flex">
                   <Link href={`/destinasi/${d.slug}`} className="card group flex w-full flex-col overflow-hidden p-2 transition hover:-translate-y-0.5 hover:shadow-[0_24px_40px_-26px_rgb(7_61_46/0.45)]">
@@ -326,7 +326,7 @@ export default async function HomePage() {
 
       {/* GALERI — momen nyata peserta */}
       <section aria-labelledby="h-galeri" className="container-page py-16 md:py-24">
-        <SectionHead id="h-galeri" eyebrow="Galeri destinasi" title={`Momen nyata peserta ${settings.brand_name}`} link={{ href: "/galeri", label: "Lihat galeri" }} />
+        <SectionHead id="h-galeri" eyebrow="Galeri destinasi" title="Destinasi & momen perjalanan" link={{ href: "/galeri", label: "Lihat galeri" }} />
         <ul className="mt-10 grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] md:grid-cols-4 md:gap-4" data-testid="gallery">
           {moments.map((g, i) => (
             <li key={g.key} className={`group relative overflow-hidden rounded-3xl bg-brand-100 ${i === 0 ? "col-span-2 row-span-2" : i === 1 && moments.length === 3 ? "row-span-2" : ""} ${i === 2 && moments.length === 3 ? "row-span-2" : ""}`}>

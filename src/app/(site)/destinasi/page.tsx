@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Img } from "@/components/site/Img";
+import { isDefaultIllustration, packageCover } from "@/lib/brand-photos";
 import { getPublishedPackages, getSettings } from "@/lib/data/cached";
 import { buildDestinations } from "@/lib/seo";
 
@@ -27,9 +28,9 @@ export default async function DestinationsIndex() {
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((d) => (
             <li key={d.slug} className="card group relative overflow-hidden p-2 transition hover:-translate-y-0.5 hover:shadow-[0_24px_40px_-26px_rgb(7_61_46/0.45)]">
-              {d.packages.find((p) => p.cover_image) && (
+              {(
                 <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-brand-100">
-                  <Img src={d.packages.find((p) => p.cover_image)!.cover_image} alt="" sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                  <Img src={packageCover({ cover_image: d.packages.find((p) => !isDefaultIllustration(p.cover_image))?.cover_image || "", cover_alt: "", destinations: [d.name] }).src} alt="" sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
                 </div>
               )}
               <div className="px-3 pb-3 pt-4">

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { photoFor } from "@/lib/brand-photos";
 
 type Props = {
   src: string;
@@ -11,9 +12,9 @@ type Props = {
   height?: number;
 };
 
-/** Pembungkus next/image: SVG lokal tidak dioptimasi (sudah ringan). */
-export function Img({ src, alt, className, sizes, priority, fill = true, width, height }: Props) {
-  const safe = src || "/images/destinasi/generic.svg";
+/** Pembungkus next/image: SVG lokal tidak dioptimasi (sudah ringan). Ilustrasi bawaan diganti foto (lihat brand-photos). */
+export function Img({ src: rawSrc, alt: rawAlt, className, sizes, priority, fill = true, width, height }: Props) {
+  const { src: safe, alt } = photoFor(rawSrc || "/images/destinasi/generic.svg", rawAlt);
   const unoptimized = safe.endsWith(".svg");
   if (fill) {
     return (

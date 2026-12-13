@@ -1,3 +1,4 @@
+import { packageCover } from "@/lib/brand-photos";
 import Link from "next/link";
 import type { TourPackage } from "@/lib/types";
 import { formatDateRange, formatJuta, daysBetweenInclusive } from "@/lib/format";
@@ -14,18 +15,19 @@ export function packageDuration(p: Pick<TourPackage, "duration_days" | "start_da
  * Kartu paket. `waHref` = tautan WhatsApp dengan pesan paket (null bila nomor belum diatur).
  * Seluruh kartu dapat diklik (tautan judul), tombol CTA berada di atas lapisan tautan.
  */
-export function PackageCard({ pkg, waHref, headingLevel = 3 }: { pkg: TourPackage; waHref?: string | null; headingLevel?: 2 | 3 }) {
+export function PackageCard({ pkg, waHref, headingLevel = 3, priority }: { pkg: TourPackage; waHref?: string | null; headingLevel?: 2 | 3; /** Foto kartu pertama di atas lipatan: muat lebih dulu (LCP). */ priority?: boolean }) {
   const H = `h${headingLevel}` as "h2" | "h3";
   const next = nextDeparture(pkg);
   const more = Math.max(0, upcomingDepartures(pkg).length - 1);
   const days = packageDuration(next ? { ...pkg, start_date: next.start_date, end_date: next.end_date } : pkg);
   const { price, original } = effectivePrice(pkg, next);
   const facilities = pkg.includes.slice(0, 4);
+  const cover = packageCover(pkg);
   const meta = [next ? formatDateRange(next.start_date, next.end_date) : "Jadwal menyusul", pkg.airline].filter(Boolean).join(" · ");
   return (
     <article className="card group relative flex w-full flex-col overflow-hidden rounded-[1.6rem] p-2.5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_50px_-30px_rgb(7_61_46/0.55)]" data-testid="package-card">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[1.1rem] bg-brand-100">
-        <Img src={pkg.cover_image} alt={pkg.cover_alt} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
+        <Img src={cover.src} alt={cover.alt} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" priority={priority} className="object-cover transition duration-500 group-hover:scale-[1.04]" />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 pr-3">
           {pkg.is_promoted && <span className="rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-ink shadow-sm">Promo</span>}
           {pkg.edition_label && <span className="rounded-full bg-brand-900/90 px-3 py-1 text-xs font-semibold text-gold-300 shadow-sm backdrop-blur">{pkg.edition_label}</span>}

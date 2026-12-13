@@ -1,3 +1,4 @@
+import { packageCover } from "@/lib/brand-photos";
 import Link from "next/link";
 import type { SiteSettings, TourPackage } from "@/lib/types";
 import { formatDateRange, formatIDR, formatJuta, slugify } from "@/lib/format";
@@ -74,7 +75,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
       <section className="px-3 pt-3 sm:px-5 sm:pt-5">
        <div className="relative isolate mx-auto max-w-[87rem] overflow-hidden rounded-[1.75rem] bg-kamtu-950 text-white sm:rounded-[2rem]">
         <div className="absolute inset-0 -z-10 opacity-45">
-          <Img src={pkg.cover_image} alt="" sizes="100vw" priority />
+          <Img src={packageCover({ ...pkg, cover_alt: "" }).src} alt="" sizes="100vw" priority />
         </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-kamtu-950 via-kamtu-950/85 to-kamtu-900/30" />
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold-500/70 to-transparent" />
