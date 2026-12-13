@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
   const [settings, jar, leads] = await Promise.all([getSettings(), cookies(), repo().listLeads()]);
+  const fresh = leads.filter((l) => l.status === "baru").sort((a, b) => b.created_at.localeCompare(a.created_at));
   return (
     <AdminShell
       email={admin.email}
@@ -21,7 +22,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       logoUrl={settings.logo_url}
       localMode={getDataMode() === "local"}
       initialCollapsed={jar.get(NAV_COOKIE)?.value === "ciut"}
-      newLeads={leads.filter((l) => l.status === "baru").length}
+      newLeads={fresh.length}
+      notifications={fresh.slice(0, 6).map((l) => ({
+        id: l.id,
+        name: l.name,
+        what: l.package_title || (l.kind === "kontak" ? "Pesan kontak" : "Belum memilih paket"),
+        at: l.created_at,
+      }))}
       logout={logoutAction}
     >
       {children}
