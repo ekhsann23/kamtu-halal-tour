@@ -153,6 +153,18 @@ h1, h2, h3, .font-serif { font-variant-numeric: lining-nums; }
   color: var(--color-gold-700);
 }
 
+/* Judul halaman & bagian (halaman publik selain beranda) */
+.page-title { font-size: 1.9rem; line-height: 1.12; color: var(--color-brand-900); margin-top: 0.6rem; }
+.section-title { font-size: 1.6rem; line-height: 1.2; color: var(--color-brand-900); }
+@media (min-width: 768px) {
+  .page-title { font-size: 2.9rem; }
+  .section-title { font-size: 1.9rem; }
+}
+.page-lead { margin-top: 0.75rem; max-width: 42rem; font-size: 1.05rem; line-height: 1.7; color: #5a6661; }
+/* Panel krem untuk ajakan/catatan */
+.soft-panel { background: var(--color-cream); border: 1px solid var(--color-line); border-radius: 1.5rem; padding: 1.5rem; }
+@media (min-width: 768px) { .soft-panel { padding: 2rem; } }
+
 /* Animasi ringan saat muncul; nonaktif bila pengguna memilih gerak dikurangi */
 @media (prefers-reduced-motion: no-preference) {
   .fade-up { animation: fade-up 0.6s ease-out both; }
@@ -177,6 +189,7 @@ h1, h2, h3, .font-serif { font-variant-numeric: lining-nums; }
 .prose-simple p { margin: 0.75rem 0; line-height: 1.75; }
 .prose-simple ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
 .prose-simple li { margin: 0.3rem 0; line-height: 1.65; }
+.prose-simple li::marker { color: var(--color-gold-600); }
 
 .sr-only-focusable:not(:focus) {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;

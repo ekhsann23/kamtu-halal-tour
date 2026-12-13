@@ -56,8 +56,8 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
 
   if (state.ok) {
     return (
-      <div role="status" className="rounded-2xl border border-leaf-500 bg-green-50 p-5">
-        <p className="font-bold text-leaf-600">Berhasil terkirim</p>
+      <div role="status" className="rounded-2xl border border-brand-200 bg-brand-50 p-5">
+        <p className="font-serif text-lg font-semibold text-brand-800">Berhasil terkirim</p>
         <p className="mt-1 text-slate-700">{state.message}</p>
         {state.waUrl && (
           <a href={state.waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-4" data-track="setelah_formulir">
@@ -76,7 +76,7 @@ export function LeadForm({ kind, packages, defaultPackageId, consentText, previe
   return (
     <form action={submit} onFocus={onStart} noValidate className="space-y-4" aria-labelledby={title ? id("title") : undefined}>
       {title && (
-        <h3 id={id("title")} className="text-lg font-extrabold text-brand-800">
+        <h3 id={id("title")} className="text-xl text-brand-900">
           {title}
         </h3>
       )}

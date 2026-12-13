@@ -47,7 +47,7 @@ export default async function DestinationPage({ params }: Params) {
   const wa = waLink(settings, `${settings.whatsapp_greeting || "Assalamu'alaikum"}\nSaya ingin bertanya tentang open trip ${dest.name}.`);
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-12 md:py-16">
       <JsonLd
         data={[
           breadcrumbLd([
@@ -63,15 +63,16 @@ export default async function DestinationPage({ params }: Params) {
           },
         ]}
       />
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-600">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
         <ol className="flex flex-wrap gap-1">
           <li><Link href="/" className="hover:underline">Beranda</Link> /</li>
           <li><Link href="/destinasi" className="hover:underline">Destinasi</Link> /</li>
-          <li aria-current="page" className="font-semibold text-ink">Open trip {dest.name}</li>
+          <li aria-current="page" className="font-medium text-gold-700">Open trip {dest.name}</li>
         </ol>
       </nav>
-      <h1 className="mt-3 text-3xl font-extrabold text-brand-800 md:text-4xl">Open trip {dest.name}</h1>
-      <p className="mt-2 max-w-2xl text-slate-600">
+      <p className="eyebrow mt-6">Destinasi</p>
+      <h1 className="page-title">Open trip {dest.name}</h1>
+      <p className="page-lead">
         {dest.packages.length} paket {settings.brand_name} dengan tujuan {dest.name}. Bandingkan jadwal, harga, dan fasilitas, lalu konsultasikan langsung dengan tim kami.
       </p>
 
@@ -79,8 +80,8 @@ export default async function DestinationPage({ params }: Params) {
         <div className="mt-6 max-w-3xl text-slate-800"><SimpleContent text={dest.page.intro} /></div>
       )}
 
-      <section aria-labelledby="h-dpkg" className="mt-10">
-        <h2 id="h-dpkg" className="text-2xl font-extrabold text-brand-800">Paket open trip {dest.name}</h2>
+      <section aria-labelledby="h-dpkg" className="mt-14">
+        <h2 id="h-dpkg" className="section-title">Paket open trip {dest.name}</h2>
         <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {dest.packages.map((p) => (
             <li key={p.id} className="flex"><PackageCard pkg={p} headingLevel={3} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>
@@ -89,15 +90,15 @@ export default async function DestinationPage({ params }: Params) {
       </section>
 
       {rows.length > 0 && (
-        <section aria-labelledby="h-djadwal" className="mt-12">
-          <h2 id="h-djadwal" className="text-2xl font-extrabold text-brand-800">Jadwal keberangkatan ke {dest.name}</h2>
+        <section aria-labelledby="h-djadwal" className="mt-14">
+          <h2 id="h-djadwal" className="section-title">Jadwal keberangkatan ke {dest.name}</h2>
           <div className="mt-6"><ScheduleList rows={rows} settings={settings} caption={`Jadwal open trip ${dest.name}`} /></div>
         </section>
       )}
 
-      <section className="mt-12 rounded-3xl bg-brand-50 p-6 md:p-8">
-        <h2 className="text-2xl font-extrabold text-brand-800">Konsultasi open trip {dest.name}</h2>
-        <p className="mt-2 max-w-xl text-slate-700">Tanyakan ketersediaan kursi, itinerary, dan rincian biaya kepada tim {settings.brand_name}.</p>
+      <section className="soft-panel mt-14">
+        <h2 className="section-title">Konsultasi open trip {dest.name}</h2>
+        <p className="mt-2 max-w-xl leading-relaxed text-slate-600">Tanyakan ketersediaan kursi, itinerary, dan rincian biaya kepada tim {settings.brand_name}.</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <WaButton href={wa} label="Tanya via WhatsApp" className="btn btn-wa" fallbackHref="/kontak" fallbackLabel="Hubungi kami" />
           <Link href="/paket" className="btn btn-outline">Semua paket</Link>

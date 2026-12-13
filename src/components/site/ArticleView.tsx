@@ -8,27 +8,28 @@ export function ArticleView({ article, related = [] }: { article: Article; relat
   const published = article.published_at?.slice(0, 10);
   const updated = article.updated_at?.slice(0, 10);
   return (
-    <article className="container-page max-w-3xl py-10">
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-600">
+    <article className="container-page max-w-3xl py-12 md:py-16">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
         <Link href="/artikel" className="hover:underline">← Panduan perjalanan</Link>
         {article.category && <span> · {article.category}</span>}
       </nav>
-      <h1 className="mt-3 text-3xl font-extrabold leading-tight text-brand-800 md:text-4xl">{article.title}</h1>
+      <p className="eyebrow mt-6">Panduan perjalanan</p>
+      <h1 className="page-title">{article.title}</h1>
       <p className="mt-2 text-slate-500">
         {published && <>Terbit <time dateTime={published}>{formatDate(published)}</time></>}
         {updated && published && updated > published && <> · Diperbarui <time dateTime={updated}>{formatDate(updated)}</time></>}
         {article.author_name && <> · Oleh {article.author_name}</>}
       </p>
       {article.cover_image && (
-        <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl bg-brand-100">
+        <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl bg-brand-100">
           <Img src={article.cover_image} alt={article.cover_alt} sizes="(max-width: 768px) 100vw, 768px" priority />
         </div>
       )}
-      {article.excerpt && <p className="mt-6 text-lg text-slate-700">{article.excerpt}</p>}
+      {article.excerpt && <p className="mt-8 font-serif text-xl leading-relaxed text-brand-900">{article.excerpt}</p>}
       <div className="mt-4 text-slate-800"><SimpleContent text={article.content} /></div>
 
-      <aside aria-labelledby="h-art-cta" className="mt-10 rounded-2xl bg-brand-50 p-6">
-        <h2 id="h-art-cta" className="text-xl font-extrabold text-brand-800">Rencanakan perjalanan Anda</h2>
+      <aside aria-labelledby="h-art-cta" className="soft-panel mt-12">
+        <h2 id="h-art-cta" className="text-2xl text-brand-900">Rencanakan perjalanan Anda</h2>
         {related.length > 0 ? (
           <ul className="mt-3 space-y-2">
             {related.map((p) => (

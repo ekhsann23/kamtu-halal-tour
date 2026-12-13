@@ -14,11 +14,12 @@ export const metadata: Metadata = {
 export default async function FaqPage() {
   const [faqs, settings] = await Promise.all([getPublicFaqs(), getSettings()]);
   return (
-    <div className="container-page max-w-3xl py-10">
-      <h1 className="text-3xl font-extrabold text-brand-800">Pertanyaan umum</h1>
-      {faqs.length ? <div className="mt-6"><FaqList faqs={faqs} /></div> : <p className="card mt-6 p-6 text-slate-600">Belum ada FAQ. Silakan tanyakan langsung kepada tim kami.</p>}
-      <div className="mt-8 rounded-2xl bg-brand-50 p-6">
-        <p className="font-bold">Pertanyaan Anda belum terjawab?</p>
+    <div className="container-page max-w-3xl py-12 md:py-16">
+      <p className="eyebrow">FAQ</p>
+      <h1 className="page-title">Pertanyaan umum</h1>
+      {faqs.length ? <div className="mt-8"><FaqList faqs={faqs} /></div> : <p className="card mt-6 p-6 text-slate-600">Belum ada FAQ. Silakan tanyakan langsung kepada tim kami.</p>}
+      <div className="soft-panel mt-10">
+        <p className="font-serif text-xl font-semibold text-brand-900">Pertanyaan Anda belum terjawab?</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <WaButton href={waLink(settings, generalWaMessage(settings))} label="Tanya via WhatsApp" className="btn btn-wa" />
           <Link href="/kontak" className="btn btn-outline">Kirim pesan</Link>
