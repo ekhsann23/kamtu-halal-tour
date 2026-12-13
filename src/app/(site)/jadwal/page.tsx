@@ -25,9 +25,10 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const wa = waLink(settings, generalWaMessage(settings));
 
   return (
-    <div className="container-page py-10">
-      <h1 className="text-3xl font-extrabold text-brand-800 md:text-4xl">Jadwal keberangkatan</h1>
-      <p className="mt-2 max-w-2xl text-slate-600">Semua jadwal open trip yang sedang dibuka, diurutkan dari yang paling dekat. Status kursi hanya ditampilkan bila sudah diverifikasi tim kami.</p>
+    <div className="container-page py-12 md:py-16">
+      <p className="eyebrow">Jadwal</p>
+      <h1 className="page-title">Jadwal keberangkatan</h1>
+      <p className="page-lead">Semua jadwal open trip yang sedang dibuka, diurutkan dari yang paling dekat. Status kursi hanya ditampilkan bila sudah diverifikasi tim kami.</p>
       <div className="mt-6"><ScheduleFilterForm f={f} opts={scheduleOptions(all)} /></div>
       <p className="mt-6 text-sm text-slate-600" role="status" aria-live="polite">{rows.length} jadwal ditemukan</p>
       {rows.length ? (
@@ -42,7 +43,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
           </div>
         </div>
       )}
-      {settings.price_disclaimer && <p className="mt-6 text-sm text-slate-500">{settings.price_disclaimer}</p>}
+      {settings.price_disclaimer && <p className="mt-6 text-sm text-slate-600">{settings.price_disclaimer}</p>}
     </div>
   );
 }

@@ -15,14 +15,14 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "center",
           padding: 80,
-          background: "linear-gradient(135deg, #0b4f94 0%, #1f7fd6 60%, #8fcaff 100%)",
+          background: "linear-gradient(135deg, #062f24 0%, #0b5d45 65%, #137055 100%)",
           color: "white",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", fontSize: 80, fontWeight: 800 }}>Kamtu Halal Tour</div>
         <div style={{ display: "flex", fontSize: 40, marginTop: 20 }}>Open Trip Brunei, Asia, Eropa, Turki</div>
-        <div style={{ display: "flex", fontSize: 32, marginTop: 40, color: "#f6c63b" }}>#LiburanNyaman #SholatTerjaga</div>
+        <div style={{ display: "flex", fontSize: 32, marginTop: 40, color: "#e2c27a" }}>#LiburanNyaman #SholatTerjaga</div>
       </div>
     ),
     size,

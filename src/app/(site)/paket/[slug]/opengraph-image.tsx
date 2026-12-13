@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 64,
-          background: "linear-gradient(135deg, #0b4f94 0%, #1f7fd6 60%, #8fcaff 100%)",
+          background: "linear-gradient(135deg, #062f24 0%, #0b5d45 65%, #137055 100%)",
           color: "white",
           fontFamily: "sans-serif",
         }}
@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ display: "flex", fontSize: 32, fontWeight: 800 }}>Kamtu Halal Tour</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           {pkg?.edition_label ? (
-            <div style={{ display: "flex", alignSelf: "flex-start", background: "#f6c63b", color: "#0f1b2d", padding: "8px 20px", borderRadius: 999, fontSize: 28, fontWeight: 700 }}>
+            <div style={{ display: "flex", alignSelf: "flex-start", background: "#e2c27a", color: "#1c2a26", padding: "8px 20px", borderRadius: 999, fontSize: 28, fontWeight: 700 }}>
               {pkg.edition_label}
             </div>
           ) : null}
@@ -41,7 +41,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div style={{ display: "flex", fontSize: 28 }}>#LiburanNyaman #SholatTerjaga</div>
           {pkg?.price_from ? (
-            <div style={{ display: "flex", background: "white", color: "#b71d25", padding: "12px 28px", borderRadius: 20, fontSize: 48, fontWeight: 800 }}>
+            <div style={{ display: "flex", background: "white", color: "#073d2e", padding: "12px 28px", borderRadius: 20, fontSize: 48, fontWeight: 800 }}>
               IDR {formatJuta(pkg.price_from)}
             </div>
           ) : null}

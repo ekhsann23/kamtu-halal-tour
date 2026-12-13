@@ -1,9 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+// Font di-host sendiri oleh next/font (tanpa permintaan ke Google dari browser).
+// Inter = teks, Playfair Display = judul situs publik (lihat globals.css).
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Judul hanya memakai satu ketebalan (600): satu file statis kecil yang di-preload.
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap", weight: "600" });
+// Versi miring hanya untuk kata beraksen di judul hero: tidak di-preload agar tidak menghambat LCP.
+const playfairItalic = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair-italic",
+  display: "swap",
+  weight: "500",
+  style: "italic",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -23,14 +36,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b4f94",
+  themeColor: "#073d2e",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={jakarta.variable}>
+    <html lang="id" className={`${inter.variable} ${playfair.variable} ${playfairItalic.variable}`}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

@@ -55,7 +55,9 @@ await scenario("P1", "Ponsel: beranda tampil, menu bisa dibuka, tanpa scroll hor
   const p = await mobile.newPage();
   await p.goto(BASE + "/");
   await p.getByRole("heading", { level: 1 }).waitFor();
-  expect(await p.getByRole("link", { name: "Lihat Paket" }).isVisible(), "Tombol Lihat Paket tidak terlihat");
+  expect(await p.getByTestId("hero-cta").getByRole("link", { name: "Lihat Paket" }).isVisible(), "Tombol Lihat Paket tidak terlihat");
+  // Bar ajakan tetap di bawah layar ponsel (Lihat Paket + WhatsApp/Hubungi Kami).
+  expect(await p.getByTestId("cta-bar").isVisible(), "Bar ajakan bawah layar tidak terlihat");
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow <= 1, `Halaman melebar ${overflow}px`);
   await p.getByRole("button", { name: "Buka menu" }).click();
@@ -558,10 +560,10 @@ await scenario("B6", "Konversi ponsel: WA mengambang, CTA kartu berisi nama pake
   expect(await fl.isVisible(), "Tombol WA mengambang tidak terlihat di beranda");
   expect((await fl.getAttribute("href")).startsWith(`https://wa.me/${TEST_WA}`), "Link WA mengambang salah");
   const card = p.getByTestId("package-card").filter({ hasText: "Japan + Brunei" });
-  const cta = card.getByRole("link", { name: /Tanya/ });
+  const cta = card.getByRole("link", { name: /Konsultasi WhatsApp/ });
   const msg = decodeURIComponent((await cta.getAttribute("href")).split("text=")[1]);
   expect(msg.includes("Japan + Brunei Darussalam") && msg.includes("/paket/japan-brunei-tokyo-april-2027"), "CTA kartu tanpa nama paket/URL: " + msg);
-  await card.getByRole("link", { name: "Lihat Detail" }).click();
+  await card.getByRole("link", { name: "Detail Paket" }).click();
   await p.waitForURL(/\/paket\/japan-brunei-tokyo-april-2027/);
   expect(!(await p.getByTestId("floating-wa").isVisible()), "WA mengambang menumpuk dengan tombol tetap di detail");
   expect(await p.locator("div.fixed.bottom-0 a").isVisible(), "Tombol tetap detail tidak terlihat");

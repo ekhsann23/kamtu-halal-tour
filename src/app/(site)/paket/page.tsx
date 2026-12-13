@@ -36,8 +36,9 @@ export default async function PackagesPage({ searchParams }: SP) {
       {(f.destinasi || f.bulan || f.durasi || f.jenis) && (
         <TrackOnView name="filter_package" params={{ destinasi: f.destinasi, bulan: f.bulan, durasi: f.durasi, jenis: f.jenis, results: list.length }} />
       )}
-      <h1 className="text-3xl font-extrabold text-brand-800 md:text-4xl">Paket open trip halal</h1>
-      <p className="mt-2 text-slate-600">Temukan perjalanan sesuai tujuan dan waktu liburan Anda.</p>
+      <p className="eyebrow hidden md:block">Paket wisata</p>
+      <h1 className="page-title">Paket open trip halal</h1>
+      <p className="page-lead">Temukan perjalanan sesuai tujuan dan waktu liburan Anda.</p>
 
       <form method="get" action="/paket" role="search" aria-label="Cari dan filter paket" className="card mt-4 grid gap-3 p-4 md:mt-6 md:grid-cols-6 md:items-end md:gap-4">
         <div className="md:col-span-2">
@@ -85,11 +86,11 @@ export default async function PackagesPage({ searchParams }: SP) {
       </p>
       {list.length ? (
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((p) => <li key={p.id} className="flex"><PackageCard pkg={p} headingLevel={2} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>)}
+          {list.map((p, i) => <li key={p.id} className="flex"><PackageCard pkg={p} headingLevel={2} priority={i === 0} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>)}
         </ul>
       ) : (
         <div className="card mt-4 p-8 text-center">
-          <p className="text-lg font-bold">Belum ada paket yang cocok.</p>
+          <p className="font-serif text-xl font-semibold text-brand-900">Belum ada paket yang cocok.</p>
           <p className="mt-1 text-slate-600">Coba ubah filter atau hubungi kami untuk jadwal lainnya.</p>
           <div className="mt-4 flex justify-center gap-2">
             <Link href="/paket" className="btn btn-outline">Lihat semua paket</Link>

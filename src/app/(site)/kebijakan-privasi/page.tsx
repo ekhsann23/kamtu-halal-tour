@@ -31,8 +31,9 @@ export default async function PrivacyPage() {
   const s = await getSettings();
   const contact = s.whatsapp_display || s.email || "";
   return (
-    <div className="container-page max-w-3xl py-10">
-      <h1 className="text-3xl font-extrabold text-brand-800">Kebijakan privasi</h1>
+    <div className="container-page max-w-3xl py-12 md:py-16">
+      <p className="eyebrow">Privasi</p>
+      <h1 className="page-title">Kebijakan privasi</h1>
       <div className="mt-6 text-slate-800">
         <SimpleContent text={s.privacy_policy || defaultPolicy(s.brand_name, contact)} />
       </div>
