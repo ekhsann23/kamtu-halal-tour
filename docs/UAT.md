@@ -213,3 +213,9 @@ Perubahan: hero ponsel ringkas, banner cookie ringkas, tombol WA mengambang dina
 - Ditemukan dan diperbaiki: tombol WA di hero tampil ganda di ponsel karena kelas `.btn` menimpa `hidden`.
 - Kartu destinasi menampilkan harga mulai, jumlah paket/jadwal, rentang hari, dan maskapai yang diambil dari data paket terbit. Telepon kantor hanya tampil bila diisi admin.
 - **Belum diuji:** Deploy Preview Netlify dan situs live.
+
+## Hasil penyegaran gaya situs publik (13 Desember 2026, lingkungan pengembangan)
+Perubahan tampilan saja: kepala bagian dengan label kecil, kartu bergaya lembut (sudut membulat, bayangan tipis), kartu ringkasan angka melayang di bawah hero, kartu paket baru (lokasi & durasi di atas foto, harga dalam panel, maksimal 3 fasilitas + "N lainnya"), kartu destinasi bergaya foto penuh, deretan kartu yang digeser ke samping di ponsel (paket, destinasi, artikel), serta daftar "Kenapa" dan "Cara pemesanan" yang lebih ringkas di ponsel. Data, admin, database, dan RLS tidak berubah.
+- `npm run check`: typecheck + lint bersih, unit test 43/43 lulus. `npm run build` berhasil.
+- **UAT otomatis 30/30 lulus, 0 error konsol** (build produksi, mode lokal, data awal bersih), termasuk pemeriksaan tidak ada scroll ke samping di ponsel.
+- **Belum diuji:** Deploy Preview Netlify dan situs live, serta tampilan dengan foto asli (data lokal masih memakai ilustrasi).
