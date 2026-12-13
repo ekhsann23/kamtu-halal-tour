@@ -83,3 +83,19 @@ test("Validasi: canonical khusus & atribusi lead", () => {
   assert.equal(lead.success, true);
   if (lead.success) assert.equal(lead.data.gclid, "Cj0KCQ");
 });
+
+test("Judul paket: dipersingkat bertahap agar ≤ 60 karakter", async () => {
+  const { packagePageTitle, TITLE_MAX } = await import("../../src/lib/seo");
+  assert.equal(packagePageTitle("Japan + Brunei", "1–7 Apr 2027"), "Japan + Brunei — 1–7 Apr 2027 | Kamtu Halal Tour");
+  const long = packagePageTitle("Umrah Premium Comfort Pelataran — Garuda Indonesia", "15–22 Juni 2027");
+  assert.ok(long.length <= TITLE_MAX, long);
+  assert.ok(long.startsWith("Umrah Premium Comfort Pelataran — Garuda Indonesia"));
+  assert.equal(packagePageTitle("Paket", "1 Jan", "Judul SEO dari admin"), "Judul SEO dari admin | Kamtu Halal Tour");
+});
+
+test("Deskripsi: dipotong di batas kata, ≤ 160 karakter", async () => {
+  const { clipDescription } = await import("../../src/lib/seo");
+  const d = clipDescription("kata ".repeat(60));
+  assert.ok(d.length <= 160 && d.endsWith("…") && !d.includes("  "), d);
+  assert.equal(clipDescription("Pendek saja."), "Pendek saja.");
+});

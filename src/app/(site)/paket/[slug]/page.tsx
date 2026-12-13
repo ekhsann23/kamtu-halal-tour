@@ -5,7 +5,7 @@ import { PackageDetail } from "@/components/site/PackageDetail";
 import { JsonLd } from "@/components/site/JsonLd";
 import { TrackOnView } from "@/components/site/Analytics";
 import { formatDateRange, formatJuta, slugify } from "@/lib/format";
-import { breadcrumbLd, touristTripLd } from "@/lib/seo";
+import { breadcrumbLd, clipDescription, packagePageTitle, touristTripLd } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -16,12 +16,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = pkg.seo_title || `${pkg.title} — ${formatDateRange(pkg.start_date, pkg.end_date)}`;
   const description =
     pkg.seo_description ||
-    `${pkg.summary} ${pkg.price_from ? `Mulai IDR ${formatJuta(pkg.price_from)}.` : ""}`.trim().slice(0, 200);
+    clipDescription(`${pkg.summary} ${pkg.price_from ? `Mulai IDR ${formatJuta(pkg.price_from)}.` : ""}`);
   const canonical = pkg.canonical_url || `/paket/${pkg.slug}`;
   // Gambar SEO khusus (bila diisi) menggantikan gambar otomatis opengraph-image.tsx.
   const images = pkg.seo_image ? [{ url: pkg.seo_image, alt: pkg.cover_alt || pkg.title }] : undefined;
   return {
-    title: { absolute: `${title} | Kamtu Halal Tour` },
+    title: { absolute: packagePageTitle(pkg.title, formatDateRange(pkg.start_date, pkg.end_date), pkg.seo_title) },
     description,
     alternates: { canonical },
     openGraph: { title, description, url: `/paket/${pkg.slug}`, type: "website", ...(images ? { images } : {}) },

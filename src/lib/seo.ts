@@ -11,6 +11,32 @@ import { slugify } from "./format";
 
 export const BRAND = "Kamtu Halal Tour";
 
+/** Batas aman panjang judul & deskripsi sebelum dipotong Google di hasil penelusuran. */
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MAX = 160;
+
+/** Pilih kandidat judul pertama yang muat; bila tidak ada, kandidat terakhir (paling ringkas). */
+export function fitTitle(candidates: string[], max = TITLE_MAX): string {
+  const list = candidates.map((c) => c.trim()).filter(Boolean);
+  return list.find((c) => c.length <= max) ?? list[list.length - 1] ?? BRAND;
+}
+
+/** Judul halaman paket: nama + tanggal + merek bila muat, dipersingkat bertahap bila terlalu panjang. */
+export function packagePageTitle(title: string, dateLabel: string, seoTitle = ""): string {
+  if (seoTitle.trim()) return fitTitle([`${seoTitle} | ${BRAND}`, seoTitle]);
+  const dated = dateLabel ? `${title} — ${dateLabel}` : title;
+  return fitTitle([`${dated} | ${BRAND}`, `${dated} | Kamtu`, dated, `${title} | ${BRAND}`, title]);
+}
+
+/** Potong deskripsi di batas kata agar tidak terpotong di tengah kata pada hasil penelusuran. */
+export function clipDescription(text: string, max = DESCRIPTION_MAX): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const at = cut.lastIndexOf(" ");
+  return (at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,.;:—–-]+$/, "") + "…";
+}
+
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
   return `${siteConfig.url}${path.startsWith("/") ? "" : "/"}${path}`;

@@ -4,7 +4,7 @@ import { GalleryGrid } from "@/components/site/GalleryGrid";
 
 export const metadata: Metadata = {
   title: "Galeri Destinasi",
-  description: "Galeri destinasi open trip Kamtu Halal Tour.",
+  description: "Galeri foto destinasi dan momen perjalanan open trip halal Kamtu Halal Tour ke Brunei, Asia, dan Eropa bersama tour leader.",
   alternates: { canonical: "/galeri" },
 };
 
