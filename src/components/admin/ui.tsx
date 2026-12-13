@@ -34,6 +34,8 @@ export function ConfirmDelete({
   title,
   description = "Tindakan ini tidak dapat dibatalkan.",
   className = "btn btn-sm border border-accent-500 text-accent-600 hover:bg-red-50",
+  confirmLabel = "Ya, hapus",
+  pendingText = "Menghapus…",
 }: {
   action: (fd: FormData) => Promise<void>;
   id: string;
@@ -41,6 +43,8 @@ export function ConfirmDelete({
   title: string;
   description?: string;
   className?: string;
+  confirmLabel?: string;
+  pendingText?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -58,7 +62,7 @@ export function ConfirmDelete({
             <button type="button" className="btn btn-outline btn-sm" onClick={() => ref.current?.close()} autoFocus>
               Batal
             </button>
-            <SubmitButton className="btn btn-danger btn-sm" pendingText="Menghapus…">Ya, hapus</SubmitButton>
+            <SubmitButton className="btn btn-danger btn-sm" pendingText={pendingText}>{confirmLabel}</SubmitButton>
           </div>
         </form>
       </dialog>

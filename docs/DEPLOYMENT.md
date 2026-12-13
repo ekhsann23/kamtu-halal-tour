@@ -217,6 +217,37 @@ Isinya:
 
 > ⚠️ Preview memakai database yang sama dengan situs live. Jalankan migrasi ini **sebelum** membuka admin di preview. Jika belum dijalankan, menyimpan paket gagal, dan `/api/status` (login admin) menampilkan `migrasi_poster_tinjauan: GAGAL` beserta petunjuknya. Situs live versi lama tetap berjalan normal setelah migrasi, karena kolom/tabel baru tidak dipakai kode lama.
 
+### 5.7 Akun Admin & Manager, ganti kata sandi (wajib untuk kode versi akun, SEBELUM membuka preview)
+
+**a. Jalankan migrasi.** Buka Supabase → **SQL Editor**, tempel isi `supabase/migrations/20261216000000_peran_akun.sql`, lalu klik **Run**. Bisa juga dengan menjalankan ulang `supabase/setup-lengkap.sql` terbaru. Aman diulang.
+- Semua akun admin yang sudah ada otomatis menjadi **Admin** (akses penuh), jadi tidak ada yang kehilangan akses.
+- Kebijakan RLS konten (paket, artikel, FAQ, galeri, permintaan, Storage) **tidak berubah**: Admin dan Manager sama-sama bisa mengelolanya.
+- Yang diperketat: mengubah `site_settings` (nomor WhatsApp, kontak, brand) dan mengelola pengguna kini **hanya untuk Admin**.
+- Tabel `admin_users` tetap tidak bisa ditulis langsung. Menambah, mengubah peran, dan mencabut akses hanya bisa lewat fungsi database yang memeriksa sendiri bahwa pemanggilnya Admin. Akun sendiri tidak bisa diturunkan atau dicabut, sehingga selalu ada minimal satu Admin.
+- Situs live versi lama tetap berjalan normal setelah migrasi.
+
+**b. (Disarankan) Aktifkan undangan dari menu Pengguna.**
+1. Supabase → **Project Settings → API Keys** → salin **Secret key** (`sb_secret_…`). Pada proyek lama, gunakan `service_role`.
+2. Netlify → **Site configuration → Environment variables → Add a variable**. Isi nama `SUPABASE_SECRET_KEY`, tempel nilainya, centang **Contains secret values**, lalu Scope: **Functions** (runtime). Jangan beri awalan `NEXT_PUBLIC_`.
+3. **Trigger deploy** (atau buat ulang preview). `/api/status` (saat login admin) menampilkan `undangan_pengguna: aktif`.
+
+Kunci ini dipakai hanya di server, hanya untuk membuat akun Supabase Auth. Peran tetap diberikan lewat fungsi database dengan sesi Admin yang login. Tanpa kunci ini, menu Pengguna tetap berfungsi, tetapi hanya bisa memberi akses ke email yang **sudah** dibuat di Supabase → Authentication → Users → **Add user**.
+
+**c. Atur alamat tautan undangan.** Buka Supabase → **Authentication → URL Configuration**:
+- **Site URL**: `https://kamtu-halal-tour.netlify.app`
+- **Redirect URLs**: tambahkan `https://kamtu-halal-tour.netlify.app/akun/undangan` dan, untuk preview, `https://*--kamtu-halal-tour.netlify.app/akun/undangan`.
+
+**d. Batas email Supabase (penting).** Layanan email bawaan Supabase di paket gratis sangat terbatas. Setahu saya (perlu dicek di dokumentasi Supabase terbaru), email bawaan hanya dikirim ke alamat anggota tim proyek Supabase, dengan kuota beberapa email per jam. Jadi undangan ke email staf lain bisa **tidak sampai**. Ada dua cara mengatasinya:
+- pilih **"Kata sandi sementara"** saat menambah pengguna (tanpa email), lalu sampaikan kata sandinya langsung ke orangnya. Pengguna wajib menggantinya saat login pertama; atau
+- pasang SMTP sendiri di Supabase → Authentication → **SMTP Settings**. Ada penyedia dengan paket gratis, tetapi periksa dulu batas dan ketentuannya.
+
+**e. Cara pakai.**
+- **Ganti kata sandi sendiri**: menu akun (kanan atas) → **Akun & kata sandi**. Wajib mengisi kata sandi saat ini; kata sandi baru minimal 10 karakter.
+- **Tambah pengguna** (khusus Admin): menu **Pengguna**. Isi email, pilih peran **Admin** atau **Manager**, lalu pilih *Kirim email undangan* atau *Kata sandi sementara*.
+- Pengguna baru selalu diminta **membuat kata sandi sendiri** sebelum bisa memakai admin.
+- **Ubah peran / Cabut akses**: dari daftar di menu Pengguna. Mencabut akses tidak menghapus akun Supabase Auth maupun data apa pun. Akun Auth bisa dihapus manual di dashboard Supabase bila perlu.
+- **Manager** bisa mengelola paket, itinerary, jadwal, impor poster, galeri, artikel, FAQ, testimoni, dan permintaan konsultasi. Manager tidak bisa membuka Pengaturan & kontak maupun Pengguna.
+
 ## Preview sebelum dipublikasikan (Netlify Deploy Preview)
 
 Perubahan besar dikirim ke **branch terpisah**, bukan langsung ke `main`, agar bisa ditinjau dulu.

@@ -53,6 +53,11 @@ function client(token?: string): SupabaseClient {
 const anon = () => client();
 const user = () => client(jwt({ role: "authenticated", sub: USER, aud: "authenticated" }));
 const admin = () => client(jwt({ role: "authenticated", sub: ADMIN, aud: "authenticated" }));
+// Peran akun (migrasi 20261216000000_peran_akun.sql). User uji di auth.users: manager@uji.test, calon@uji.test.
+const MANAGER = "44444444-4444-4444-8444-444444444444";
+const CALON = "55555555-5555-4555-8555-555555555555";
+const manager = () => client(jwt({ role: "authenticated", sub: MANAGER, aud: "authenticated" }));
+const calon = () => client(jwt({ role: "authenticated", sub: CALON, aud: "authenticated" }));
 
 const lead = (extra: object = {}) => ({
   kind: "minat", name: "Uji RLS", whatsapp: "6281234567890", participants: 2, package_id: null, package_title: "",
@@ -199,6 +204,86 @@ test("Storage: hanya admin yang bisa mengunggah/mengubah/menghapus objek di buck
   const del = await st(admin()).delete({ count: "exact" }).eq("id", id);
   assert.equal(del.error, null, del.error?.message);
   assert.equal(del.count, 1, "admin tidak bisa menghapus objek");
+});
+
+// ---------- Peran akun: Admin & Manager ----------
+test("peran akun: hanya admin yang bisa melihat & menambah pengguna", async () => {
+  for (const c of [anon(), user()]) {
+    const l = await c.rpc("admin_list_users");
+    assert.ok(l.error, "daftar pengguna harus ditolak");
+    const g = await c.rpc("admin_grant_role", { p_email: "manager@uji.test", p_role: "admin", p_must_change: false });
+    assert.ok(g.error, "memberi peran harus ditolak");
+  }
+  const g = await admin().rpc("admin_grant_role", { p_email: "MANAGER@uji.test ", p_role: "manager", p_must_change: false });
+  assert.equal(g.error, null, g.error?.message);
+  assert.equal(g.data, MANAGER);
+  const dup = await admin().rpc("admin_grant_role", { p_email: "manager@uji.test", p_role: "admin", p_must_change: false });
+  assert.equal(dup.error?.code, "23505");
+  const none = await admin().rpc("admin_grant_role", { p_email: "tidak-ada@uji.test", p_role: "manager", p_must_change: false });
+  assert.equal(none.error, null);
+  assert.equal(none.data, null, "email tanpa akun harus menghasilkan null");
+  const bad = await admin().rpc("admin_grant_role", { p_email: "calon@uji.test", p_role: "owner", p_must_change: false });
+  assert.equal(bad.error?.code, "22023");
+  const list = await admin().rpc("admin_list_users");
+  assert.equal(list.error, null, list.error?.message);
+  const rows = list.data as { email: string; role: string }[];
+  assert.deepEqual(rows.map((r) => [r.email, r.role]).sort(), [["admin@uji.test", "admin"], ["manager@uji.test", "manager"]]);
+});
+
+test("peran akun: manager mengelola konten, tetapi tidak pengaturan/pengguna", async () => {
+  assert.equal((await manager().rpc("is_admin")).data, true);
+  assert.equal((await manager().rpc("is_full_admin")).data, false);
+  assert.equal((await admin().rpc("is_full_admin")).data, true);
+  assert.equal((await user().rpc("is_full_admin")).data, false);
+  const prof = await manager().rpc("my_admin_profile");
+  assert.deepEqual(prof.data, [{ role: "manager", must_change_password: false }]);
+  // konten: boleh
+  const pkg = await manager().from("packages").upsert({ ...draftRow, id: "66666666-6666-4666-8666-666666666666", slug: "uji-manager" });
+  assert.equal(pkg.error, null, pkg.error?.message);
+  const leads = await manager().from("leads").select("id");
+  assert.equal(leads.error, null, leads.error?.message);
+  // pengaturan & pengguna: tidak boleh
+  const cur = await anon().from("site_settings").select("data").eq("id", 1).single();
+  const set = await manager().from("site_settings").upsert({ id: 1, data: { ...cur.data!.data, whatsapp_number: "620000000000" } });
+  assert.ok(set.error, "manager tidak boleh mengubah pengaturan");
+  const after = await anon().from("site_settings").select("data").eq("id", 1).single();
+  assert.deepEqual(after.data!.data, cur.data!.data);
+  assert.ok((await manager().rpc("admin_list_users")).error);
+  assert.ok((await manager().rpc("admin_grant_role", { p_email: "calon@uji.test", p_role: "admin", p_must_change: false })).error);
+  assert.ok((await manager().rpc("admin_set_role", { p_user: MANAGER, p_role: "admin" })).error, "manager tidak boleh menaikkan perannya");
+  // tabel admin_users tidak bisa ditulis langsung, bahkan oleh admin
+  const upd = await manager().from("admin_users").update({ role: "admin" }).eq("user_id", MANAGER).select();
+  assert.ok(upd.error || upd.data!.length === 0, "manager tidak boleh mengubah baris admin_users");
+  const ins = await admin().from("admin_users").insert({ user_id: CALON, role: "admin" });
+  assert.ok(ins.error, "insert langsung ke admin_users harus ditolak");
+  assert.equal((await manager().rpc("my_admin_profile")).data[0].role, "manager");
+  await admin().from("packages").delete().eq("slug", "uji-manager");
+});
+
+test("peran akun: ubah peran, wajib ganti kata sandi, cabut akses; akun sendiri terlindungi", async () => {
+  const self1 = await admin().rpc("admin_set_role", { p_user: ADMIN, p_role: "manager" });
+  assert.equal(self1.error?.code, "22023", "admin tidak boleh menurunkan dirinya sendiri");
+  const self2 = await admin().rpc("admin_remove_user", { p_user: ADMIN });
+  assert.equal(self2.error?.code, "22023", "admin tidak boleh mencabut dirinya sendiri");
+  assert.equal((await admin().rpc("admin_set_role", { p_user: MANAGER, p_role: "admin" })).error, null);
+  assert.equal((await manager().rpc("is_full_admin")).data, true);
+  assert.equal((await admin().rpc("admin_set_role", { p_user: MANAGER, p_role: "manager" })).error, null);
+  assert.equal((await admin().rpc("admin_set_role", { p_user: CALON, p_role: "manager" })).error?.code, "P0002");
+
+  const g = await admin().rpc("admin_grant_role", { p_email: "calon@uji.test", p_role: "manager", p_must_change: true });
+  assert.equal(g.error, null, g.error?.message);
+  assert.deepEqual((await calon().rpc("my_admin_profile")).data, [{ role: "manager", must_change_password: true }]);
+  const listed = ((await admin().rpc("admin_list_users")).data as { email: string; confirmed: boolean }[]).find((r) => r.email === "calon@uji.test");
+  assert.equal(listed?.confirmed, false, "undangan belum dikonfirmasi");
+  assert.equal((await calon().rpc("mark_password_changed")).error, null);
+  assert.deepEqual((await calon().rpc("my_admin_profile")).data, [{ role: "manager", must_change_password: false }]);
+  assert.equal((await user().rpc("mark_password_changed")).error, null); // tidak berefek untuk non-admin
+  assert.deepEqual((await user().rpc("my_admin_profile")).data, []);
+
+  for (const id of [MANAGER, CALON]) assert.equal((await admin().rpc("admin_remove_user", { p_user: id })).error, null);
+  assert.equal((await manager().rpc("is_admin")).data, false, "akses manager harus hilang setelah dicabut");
+  assert.ok((await manager().from("leads").select("id")).data?.length === 0 || (await manager().from("leads").select("id")).error);
+  assert.equal((await admin().rpc("admin_remove_user", { p_user: MANAGER })).error?.code, "P0002");
 });
 
 test("bersihkan data uji", async () => {

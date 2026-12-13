@@ -1,4 +1,5 @@
 import { getDataMode, isServerlessHost, siteConfig, supabasePublicKey } from "@/config/site";
+import { secretKeyConfigured } from "@/lib/supabase/admin";
 import { getAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export async function GET() {
   try { host = url ? new URL(url).host : ""; } catch { host = "URL tidak valid"; }
 
   const checks: Record<string, string> = {};
+  let roleMigration = mode === "supabase" ? "tidak dapat dicek" : "tidak berlaku (mode lokal)";
   const hints: string[] = [];
   if (mode === "local") {
     hints.push(isServerlessHost()
@@ -72,6 +74,20 @@ export async function GET() {
         checks.migrasi_poster_tinjauan = `GAGAL: ${(e as Error).message}`;
       }
     }
+    // Migrasi peran akun (Admin/Manager). Tidak memblokir situs: tanpa migrasi semua akun tetap admin penuh.
+    try {
+      const r = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/rpc/is_full_admin`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: "{}",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      roleMigration = r.ok ? "ok" : "belum dijalankan";
+      if (!r.ok) hints.push("Fitur peran Admin/Manager belum aktif: jalankan supabase/migrations/20261216000000_peran_akun.sql di Supabase SQL Editor (aman diulang).");
+    } catch {
+      roleMigration = "tidak dapat dicek";
+    }
     if (checks.packages === "ok (0 baris terlihat publik)") hints.push("Tidak ada paket terbit: data awal mungkin belum dimasukkan (bagian akhir setup-lengkap.sql).");
   }
   const ok = mode === "supabase" ? Object.values(checks).every((v) => v.startsWith("ok")) : !isServerlessHost();
@@ -81,6 +97,8 @@ export async function GET() {
   const security = {
     turnstile: tsSite && tsSecret ? "aktif" : tsSite || tsSecret ? "setengah terpasang" : "nonaktif",
     kunci_formulir_di_server: process.env.LEAD_SUBMIT_SECRET ? "terisi" : "kosong",
+    migrasi_peran_akun: roleMigration,
+    undangan_pengguna: secretKeyConfigured() ? "aktif (SUPABASE_SECRET_KEY terisi di server)" : "nonaktif (hanya beri akses ke akun yang sudah ada)",
   };
   const headersOut = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   const status = ok ? 200 : 503;

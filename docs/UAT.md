@@ -183,3 +183,24 @@ Referensi: screenshot desain "Travel Agency Admin Dashboard" dari pengguna, dipa
 - Warna batang grafik `#1569bb` lolos validator palet (lightness band, chroma, kontras). Grafik punya tooltip saat disorot dan tabel tersembunyi untuk pembaca layar.
 - `npm run check`: unit test 30/30 lulus; build berhasil. **UAT otomatis 29/29 lulus, 0 error konsol.** E1 kini juga memeriksa: angka lonceng = angka "Permintaan baru", pencarian di header, navigasi bulan kalender, dan pilihan urutan kartu paket.
 - Ditemukan & diperbaiki: grid Ringkasan melebar 215 px di ponsel; batang persentase tidak tampil.
+
+## Hasil akun Admin/Manager & ganti kata sandi (13 Desember 2026, lingkungan pengembangan)
+
+- `npm run check`: typecheck + lint bersih, **unit test 35/35 lulus**. Tes baru `akun.test.ts` mencakup: kebijakan kata sandi, akses halaman per peran, menu Manager tanpa Pengaturan/Pengguna, serta hash scrypt dan token sesi berversi.
+- `npm run build` berhasil.
+- **UAT otomatis 30/30 lulus, 0 error konsol** (build produksi, mode lokal, data awal bersih). Skenario baru **F1**:
+  - Admin menambah Manager dengan kata sandi sementara. Kata sandi lemah dan email ganda ditolak; baris akun sendiri terkunci.
+  - Manager login pertama hanya melihat "Buat kata sandi baru" (menu admin tidak tampil, halaman lain juga dialihkan ke sini). Konfirmasi yang tidak cocok ditolak; setelah disimpan, Manager masuk ke Ringkasan.
+  - Menu Manager tanpa Pengaturan & Pengguna. Membuka kedua alamat itu langsung dialihkan dengan pesan "hanya untuk peran Admin". Permintaan konsultasi dan Paket tetap bisa dibuka.
+  - Manager mengganti kata sandi: kata sandi saat ini yang salah ditolak; setelah berhasil, kata sandi lama tidak bisa dipakai login.
+  - Admin mengubah peran Manager menjadi Admin (langsung berlaku), lalu **mencabut akses**: sesi yang sedang terbuka langsung berakhir dan login berikutnya ditolak.
+  - Halaman Pengguna dan Akun saya ikut diperiksa tanpa scroll horizontal di 390 px dan 820 px (E1).
+- **Uji RLS 12/12 lulus** (`supabase/postgres:17.12` + PostgREST v16 lokal; `setup-lengkap.sql` dijalankan dua kali tanpa error). Tes baru:
+  - anon/pengguna non-admin/Manager tidak bisa melihat daftar pengguna atau memberi peran;
+  - Manager bisa menulis paket dan membaca permintaan, tetapi **tidak bisa mengubah `site_settings`** dan tidak bisa menaikkan perannya sendiri;
+  - `admin_users` tidak bisa ditulis langsung (bahkan oleh Admin);
+  - Admin tidak bisa menurunkan atau mencabut dirinya sendiri;
+  - tanda "wajib ganti kata sandi" bisa dihapus hanya oleh pemilik akun;
+  - setelah akses dicabut, `is_admin()` bernilai false.
+  - Catatan stack uji: fungsi `auth.uid()` bawaan image dasar diganti dengan definisi yang dipakai Supabase saat ini (membaca `request.jwt.claims`), dan kolom `email_confirmed_at` GoTrue ditambahkan.
+- **Belum diuji:** login, undangan email, dan penggantian kata sandi melalui **Supabase Auth asli** (GoTrue tidak tersedia di lingkungan pengembangan). Juga belum diuji: pengiriman email undangan, halaman `/akun/undangan` dengan tautan sungguhan, Deploy Preview, dan situs live.

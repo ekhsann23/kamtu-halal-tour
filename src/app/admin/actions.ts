@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { clientIp } from "@/lib/turnstile";
 import { repo } from "@/lib/data";
-import { requireAdmin, signIn, signOut } from "@/lib/auth";
+import { requireAdmin, requireFullAdmin, signIn, signOut } from "@/lib/auth";
 import { uploadImage } from "@/lib/storage";
 import {
   articleSchema,
@@ -359,7 +359,7 @@ export async function deleteLeadAction(fd: FormData) {
 
 // ---------- Pengaturan ----------
 export async function saveSettingsAction(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireAdmin();
+  await requireFullAdmin(); // nomor WhatsApp, kontak & brand: hanya Admin (bukan Manager)
   let input: unknown;
   try {
     input = JSON.parse(str(fd, "payload"));

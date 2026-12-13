@@ -22,6 +22,18 @@ interface Db {
   gallery: GalleryItem[];
   leads: Lead[];
   reviews: ReviewItem[];
+  /** Akun admin/manager tambahan untuk mode lokal (hash scrypt, bukan kata sandi asli). */
+  accounts?: LocalAccount[];
+}
+
+export interface LocalAccount {
+  id: string;
+  email: string;
+  role: "admin" | "manager";
+  password_hash: string;
+  must_change_password: boolean;
+  session_version: number;
+  created_at: string;
 }
 
 export const LOCAL_DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
@@ -81,6 +93,17 @@ function upsert<T extends { id: string }>(list: T[], item: T) {
   const i = list.findIndex((x) => x.id === item.id);
   if (i >= 0) list[i] = item;
   else list.push(item);
+}
+
+/** Akun lokal (mode pengembangan). Dipakai oleh lib/auth. */
+export async function readLocalAccounts(): Promise<LocalAccount[]> {
+  return (await read()).accounts ?? [];
+}
+export function mutateLocalAccounts(fn: (accounts: LocalAccount[]) => void): Promise<void> {
+  return mutate((db) => {
+    db.accounts ??= [];
+    fn(db.accounts);
+  });
 }
 
 export const localRepository: Repository = {
