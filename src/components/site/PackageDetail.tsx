@@ -24,8 +24,8 @@ interface Props {
 function InfoRow({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
-    <div className="border-b border-slate-200 py-3 last:border-0 sm:grid sm:grid-cols-3 sm:gap-4">
-      <dt className="font-semibold text-slate-800">{label}</dt>
+    <div className="border-b border-[#efe6d3] py-3.5 last:border-0 sm:grid sm:grid-cols-3 sm:gap-4">
+      <dt className="font-semibold text-brand-900">{label}</dt>
       <dd className="mt-1 text-slate-700 sm:col-span-2 sm:mt-0">
         <MultiLine text={value} />
       </dd>
@@ -71,13 +71,15 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
   return (
     <div className="pb-24 md:pb-0">
       {/* Hero paket */}
-      <section className="relative isolate overflow-hidden bg-brand-800 text-white">
-        <div className="absolute inset-0 -z-10 opacity-40">
+      <section className="px-3 pt-3 sm:px-5 sm:pt-5">
+       <div className="relative isolate mx-auto max-w-[87rem] overflow-hidden rounded-[1.75rem] bg-kamtu-950 text-white sm:rounded-[2rem]">
+        <div className="absolute inset-0 -z-10 opacity-45">
           <Img src={pkg.cover_image} alt="" sizes="100vw" priority />
         </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-900 via-brand-900/70 to-brand-800/30" />
-        <div className="container-page pb-10 pt-5 md:py-16">
-          <nav aria-label="Breadcrumb" className="hidden text-sm text-brand-100 md:block">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-kamtu-950 via-kamtu-950/85 to-kamtu-900/30" />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold-500/70 to-transparent" />
+        <div className="container-page pb-9 pt-5 md:pb-16 md:pt-12">
+          <nav aria-label="Breadcrumb" className="hidden text-sm text-[#b5ccc1] md:block">
             <ol className="flex flex-wrap gap-1">
               <li><Link href="/" className="hover:underline">Beranda</Link> /</li>
               {pkg.destinations[0] ? (
@@ -85,36 +87,37 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
               ) : (
                 <li><Link href="/paket" className="hover:underline">Paket</Link> /</li>
               )}
-              <li aria-current="page" className="font-semibold text-white">{pkg.title}</li>
+              <li aria-current="page" className="font-medium text-gold-300">{pkg.title}</li>
             </ol>
           </nav>
           <div className="flex flex-wrap gap-2 md:mt-4">
-            {pkg.edition_label && <span className="rounded-full bg-sun-400 px-3 py-1 text-sm font-bold text-ink">{pkg.edition_label}</span>}
-            {pkg.trip_type && <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">{pkg.trip_type}</span>}
+            {pkg.edition_label && <span className="rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-ink sm:text-sm">{pkg.edition_label}</span>}
+            {pkg.trip_type && <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold sm:text-sm">{pkg.trip_type}</span>}
           </div>
-          <h1 className="mt-3 max-w-3xl text-2xl font-extrabold leading-tight sm:text-3xl md:text-5xl">{pkg.title}</h1>
-          {pkg.summary && <p className="mt-2 max-w-2xl text-brand-50 md:mt-3 md:text-lg">{pkg.summary}</p>}
-          <ul className="mt-5 hidden flex-wrap gap-x-6 gap-y-2 text-brand-50 md:flex">
+          <h1 className="mt-3 max-w-3xl text-[1.6rem] leading-tight sm:text-4xl md:mt-5 md:text-[3.2rem] md:leading-[1.1]">{pkg.title}</h1>
+          {pkg.summary && <p className="mt-2 max-w-2xl leading-relaxed text-[#cfe4d8] md:mt-4 md:text-lg">{pkg.summary}</p>}
+          <ul className="mt-6 hidden flex-wrap gap-3 text-sm text-white md:flex [&>li]:rounded-full [&>li]:border [&>li]:border-white/20 [&>li]:bg-white/10 [&>li]:px-4 [&>li]:py-2 [&_svg]:h-4 [&_svg]:w-4 [&_svg]:text-gold-300">
             <li className="flex items-center gap-2"><CalendarIcon /> {formatDateRange(pkg.start_date, pkg.end_date)}</li>
             {days && <li className="flex items-center gap-2"><ClockIcon /> {days} hari</li>}
             {pkg.airline && <li className="flex items-center gap-2"><PlaneIcon /> {pkg.airline}</li>}
           </ul>
           {pkg.cities.length > 0 && (
-            <p className="mt-3 flex items-start gap-2 text-sm text-brand-100 md:text-base">
-              <PinIcon className="mt-0.5 h-5 w-5 shrink-0" />
+            <p className="mt-3 flex items-start gap-2 text-sm text-[#b5ccc1] md:mt-4 md:text-base">
+              <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-300" />
               <span>{pkg.cities.join(" • ")}</span>
             </p>
           )}
         </div>
+       </div>
       </section>
 
       {/* Ringkasan cepat (ponsel): harga & tombol langsung terlihat tanpa menggulir */}
       <section aria-label="Ringkasan paket" className="container-page -mt-6 md:hidden">
-        <div className="card relative p-4 shadow-lg" data-testid="quick-summary">
+        <div className="card relative p-4 shadow-[0_24px_40px_-24px_rgb(7_61_46/0.45)]" data-testid="quick-summary">
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2">
               <dt className="text-slate-500">Harga mulai dari</dt>
-              <dd className="text-2xl font-extrabold text-accent-600">{priceText ?? <span className="text-lg text-ink">Hubungi kami</span>}</dd>
+              <dd className="font-serif text-2xl font-semibold text-brand-900">{priceText ?? <span className="text-lg text-ink">Hubungi kami</span>}</dd>
             </div>
             <div>
               <dt className="text-slate-500">Berangkat</dt>
@@ -127,7 +130,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             {pkg.airline && (
               <div className="col-span-2">
                 <dt className="sr-only">Maskapai</dt>
-                <dd className="flex items-center gap-2 text-slate-700"><PlaneIcon className="h-4 w-4 text-brand-600" /> {pkg.airline}</dd>
+                <dd className="flex items-center gap-2 text-slate-700"><PlaneIcon className="h-4 w-4 text-gold-700" /> {pkg.airline}</dd>
               </div>
             )}
           </dl>
@@ -150,7 +153,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
           {toc.length > 1 && (
             <nav aria-label="Isi halaman" className="-mx-1 flex gap-2 overflow-x-auto pb-1">
               {toc.map((t) => (
-                <a key={t.id} href={`#${t.id}`} className="shrink-0 rounded-full border border-brand-200 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+                <a key={t.id} href={`#${t.id}`} className="shrink-0 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition hover:border-gold-500 hover:text-brand-900">
                   {t.label}
                 </a>
               ))}
@@ -158,7 +161,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
           )}
 
           <section id="jadwal" aria-labelledby="h-jadwal" className="scroll-mt-24">
-            <h2 id="h-jadwal" className="text-2xl font-extrabold text-brand-800">Jadwal & harga</h2>
+            <h2 id="h-jadwal" className="text-2xl text-brand-900 md:text-[1.85rem]">Jadwal & harga</h2>
             {upcoming.length ? (
               <ul className="mt-4 space-y-3">
                 {upcoming.map((d) => {
@@ -166,9 +169,9 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
                   const days = departureDays(d);
                   const dWa = packageWaLink(settings, pkg, d);
                   return (
-                    <li key={d.id} className="card flex flex-wrap items-center gap-x-6 gap-y-3 p-4" data-testid="detail-departure">
+                    <li key={d.id} className="card flex flex-wrap items-center gap-x-6 gap-y-3 p-4 sm:p-5" data-testid="detail-departure">
                       <div className="min-w-0 flex-1">
-                        <p className="font-extrabold text-ink">{departureLabel(d)}</p>
+                        <p className="font-serif text-lg font-semibold text-ink">{departureLabel(d)}</p>
                         <p className="text-sm text-slate-600">{[days ? `${days} hari` : "", d.seats_note && d.status_verified ? d.seats_note : "", d.note].filter(Boolean).join(" · ")}</p>
                         <div className="mt-2"><DepartureStatus dep={d} /></div>
                       </div>
@@ -176,7 +179,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
                         {pr.price != null ? (
                           <>
                             {pr.original != null && pr.original > pr.price && <p className="text-sm text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(pr.original)}</p>}
-                            <p className="text-xl font-extrabold text-accent-600">{formatIDR(pr.price)}</p>
+                            <p className="font-serif text-xl font-semibold text-brand-900">{formatIDR(pr.price)}</p>
                           </>
                         ) : <p className="font-bold">Hubungi kami</p>}
                       </div>
@@ -199,19 +202,19 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
 
           {pkg.description && (
             <section aria-labelledby="h-desc">
-              <h2 id="h-desc" className="text-2xl font-extrabold text-brand-800">Tentang paket</h2>
+              <h2 id="h-desc" className="text-2xl text-brand-900 md:text-[1.85rem]">Tentang paket</h2>
               <div className="mt-3 text-slate-700"><MultiLine text={pkg.description} /></div>
             </section>
           )}
 
           {photos.length > 0 && (
             <section aria-labelledby="h-gal">
-              <h2 id="h-gal" className="text-2xl font-extrabold text-brand-800">Galeri</h2>
+              <h2 id="h-gal" className="text-2xl text-brand-900 md:text-[1.85rem]">Galeri</h2>
               <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
                 {photos.map((g, i) => (
                   <li key={g.url + i}>
                     <figure>
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-brand-100">
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-brand-100">
                         <Img src={g.url} alt={g.alt} sizes="(max-width: 768px) 50vw, 25vw" />
                       </div>
                       {g.caption && <figcaption className="mt-1 text-sm text-slate-600">{g.caption}</figcaption>}
@@ -224,7 +227,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
 
           {posters.length > 0 && (
             <section aria-labelledby="h-poster" data-testid="poster-section">
-              <h2 id="h-poster" className="text-2xl font-extrabold text-brand-800">Poster promosi</h2>
+              <h2 id="h-poster" className="text-2xl text-brand-900 md:text-[1.85rem]">Poster promosi</h2>
               <p className="mt-1 text-sm text-slate-600">Ketuk poster untuk memperbesar. Rincian paket di halaman ini adalah acuan terbaru.</p>
               <PosterViewer posters={posters} title={pkg.title} />
             </section>
@@ -232,9 +235,9 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
 
           {itinPending && (
             <section id="itinerary" aria-labelledby="h-itin" className="scroll-mt-24">
-              <h2 id="h-itin" className="text-2xl font-extrabold text-brand-800">Itinerary</h2>
+              <h2 id="h-itin" className="text-2xl text-brand-900 md:text-[1.85rem]">Itinerary</h2>
               <div className="card mt-4 p-5" data-testid="itinerary-pending">
-                <p className="font-bold text-ink">Itinerary lengkap sedang difinalkan.</p>
+                <p className="font-serif text-lg font-semibold text-brand-900">Itinerary lengkap sedang difinalkan.</p>
                 <p className="mt-1 text-slate-700">Urutan kegiatan per hari akan dikirim oleh tim kami. Minta versi terbaru lewat WhatsApp atau formulir minat.</p>
                 {pkg.cities.length > 0 && (
                   <>
@@ -255,22 +258,22 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
 
           {pkg.itinerary.length > 0 && !itinPending && (
             <section id="itinerary" aria-labelledby="h-itin" className="scroll-mt-24">
-              <h2 id="h-itin" className="text-2xl font-extrabold text-brand-800">Itinerary {pkg.itinerary.length} hari</h2>
+              <h2 id="h-itin" className="text-2xl text-brand-900 md:text-[1.85rem]">Itinerary {pkg.itinerary.length} hari</h2>
               <p className="mt-1 text-sm text-slate-600">Ketuk tiap hari untuk melihat kegiatannya.</p>
               <ol className="mt-4 space-y-3">
                 {pkg.itinerary.map((day, i) => (
                   <li key={day.id}>
                     <details className="card group p-0" open={i === 0}>
                       <summary className="flex cursor-pointer list-none items-start gap-3 p-4">
-                        <span className="mt-0.5 shrink-0 rounded-full bg-brand-700 px-3 py-0.5 text-sm font-bold text-white">Hari {i + 1}</span>
+                        <span className="mt-0.5 shrink-0 rounded-full border border-gold-500 px-3 py-0.5 text-sm font-semibold text-gold-700">Hari {i + 1}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block font-bold text-ink">{day.title}</span>
+                          <span className="block font-semibold text-brand-900">{day.title}</span>
                           {day.date_label && <span className="block text-sm text-slate-500">{day.date_label}</span>}
                         </span>
-                        <span aria-hidden="true" className="text-2xl leading-none text-brand-600 transition group-open:rotate-45">+</span>
+                        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold-500/60 text-xl leading-none text-gold-700 transition group-open:rotate-45 group-open:bg-brand-700 group-open:text-white">+</span>
                       </summary>
                       {day.activities.length > 0 && (
-                        <ul className="space-y-2 border-t border-slate-100 px-4 pb-4 pt-3">
+                        <ul className="space-y-2 border-t border-[#efe6d3] px-4 pb-4 pt-3">
                           {day.activities.map((a) => (
                             <li key={a.id} className="flex gap-3 text-slate-700">
                               <span className={`${a.time ? "w-14" : "w-3"} shrink-0 text-sm font-semibold text-brand-600`}>{a.time || "•"}</span>
@@ -288,8 +291,8 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
 
           {muslim.length > 0 && (
             <section aria-labelledby="h-muslim">
-              <h2 id="h-muslim" className="flex items-center gap-2 text-2xl font-extrabold text-brand-800">
-                <MosqueIcon className="h-7 w-7 text-leaf-600" /> Ibadah & makanan halal
+              <h2 id="h-muslim" className="flex items-center gap-3 text-2xl text-brand-900 md:text-[1.85rem]">
+                <MosqueIcon className="h-7 w-7 text-gold-600" /> Ibadah & makanan halal
               </h2>
               <dl className="card mt-4 px-5">
                 {muslim.map((m) => <InfoRow key={m.label} {...m} />)}
@@ -298,20 +301,20 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
           )}
 
           <section id="fasilitas" aria-labelledby="h-fas" className="scroll-mt-24">
-            <h2 id="h-fas" className="text-2xl font-extrabold text-brand-800">Fasilitas</h2>
+            <h2 id="h-fas" className="text-2xl text-brand-900 md:text-[1.85rem]">Fasilitas</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <div className="card p-5">
-                <h3 className="font-bold text-leaf-600">Termasuk</h3>
+                <h3 className="font-sans text-sm font-semibold uppercase tracking-[0.12em] text-brand-700">Termasuk</h3>
                 {pkg.includes.length ? (
                   <ul className="mt-3 space-y-2">
                     {pkg.includes.map((x) => (
-                      <li key={x} className="flex gap-2"><CheckIcon className="h-5 w-5 shrink-0 text-leaf-500" /> <Marked text={x} /></li>
+                      <li key={x} className="flex gap-2"><CheckIcon className="h-5 w-5 shrink-0 text-brand-600" /> <Marked text={x} /></li>
                     ))}
                   </ul>
                 ) : <p className="mt-2 text-slate-600">Akan diinformasikan.</p>}
               </div>
               <div className="card p-5">
-                <h3 className="font-bold text-accent-600">Tidak termasuk</h3>
+                <h3 className="font-sans text-sm font-semibold uppercase tracking-[0.12em] text-accent-600">Tidak termasuk</h3>
                 {pkg.excludes.length ? (
                   <ul className="mt-3 space-y-2">
                     {pkg.excludes.map((x) => (
@@ -322,8 +325,8 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
               </div>
             </div>
             {pkg.facilities_pending.length > 0 && (
-              <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4" data-testid="facilities-pending">
-                <h3 className="font-bold text-amber-900">Belum dikonfirmasi — tanyakan ke tim kami</h3>
+              <div className="mt-4 rounded-2xl border border-gold-300 bg-[#fbf3df] p-5" data-testid="facilities-pending">
+                <h3 className="font-sans font-semibold text-gold-700">Belum dikonfirmasi — tanyakan ke tim kami</h3>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-800">
                   {pkg.facilities_pending.map((x) => <li key={x}>{x}</li>)}
                 </ul>
@@ -332,14 +335,14 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
           </section>
 
           <section id="info" aria-labelledby="h-info" className="scroll-mt-24">
-            <h2 id="h-info" className="text-2xl font-extrabold text-brand-800">Informasi perjalanan</h2>
+            <h2 id="h-info" className="text-2xl text-brand-900 md:text-[1.85rem]">Informasi perjalanan</h2>
             {practical.some((p) => p.value) && (
               <dl className="card mt-4 px-5">
                 {practical.map((p) => <InfoRow key={p.label} {...p} />)}
               </dl>
             )}
             {pendingTopics.length > 0 && (
-              <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-slate-700" data-testid="pending-topics">
+              <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50 p-5 text-sm text-slate-700" data-testid="pending-topics">
                 <p className="font-semibold text-brand-800">Akan diinformasikan oleh tim kami:</p>
                 <p className="mt-1">{pendingTopics.join(" · ")}</p>
               </div>
@@ -357,15 +360,16 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
         </div>
 
         {/* Kolom harga + formulir */}
-        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start" aria-label="Harga dan pendaftaran">
-          <div className="card p-5">
-            <p className="text-sm text-slate-600">Harga mulai dari</p>
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Harga dan pendaftaran">
+          <div className="card relative overflow-hidden p-6">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-300 via-gold-500 to-gold-300" />
+            <p className="eyebrow">Harga mulai dari</p>
             {headline.price != null ? (
               <>
                 {headline.original != null && headline.original > headline.price && (
-                  <p className="text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(headline.original)}</p>
+                  <p className="mt-2 text-slate-500 line-through"><span className="sr-only">Harga normal </span>{formatIDR(headline.original)}</p>
                 )}
-                <p className="text-3xl font-extrabold text-accent-600">{formatIDR(headline.price)}</p>
+                <p className="mt-1 font-serif text-[2rem] font-semibold leading-tight text-brand-900">{formatIDR(headline.price)}</p>
                 <p className="sr-only">atau sekitar {formatJuta(headline.price)}</p>
               </>
             ) : (
@@ -376,13 +380,13 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
               <table className="mt-4 w-full text-sm">
                 <caption className="sr-only">Harga per tipe kamar</caption>
                 <thead>
-                  <tr className="border-b text-left text-slate-600"><th scope="col" className="py-1">Tipe</th><th scope="col" className="py-1 text-right">Harga</th></tr>
+                  <tr className="border-b border-[#efe6d3] text-left text-slate-500"><th scope="col" className="py-1">Tipe</th><th scope="col" className="py-1 text-right">Harga</th></tr>
                 </thead>
                 <tbody>
                   {pkg.price_tiers.map((t) => (
-                    <tr key={t.label} className="border-b last:border-0">
+                    <tr key={t.label} className="border-b border-[#efe6d3] last:border-0">
                       <th scope="row" className="py-2 text-left font-semibold">{t.label}{t.note && <span className="block text-xs font-normal text-slate-500">{t.note}</span>}</th>
-                      <td className="py-2 text-right">{t.price != null ? formatIDR(t.price) : "—"}</td>
+                      <td className="py-2 text-right font-semibold text-brand-900">{t.price != null ? formatIDR(t.price) : "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -394,7 +398,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             {settings.price_disclaimer && <p className="mt-4 text-xs text-slate-500">{settings.price_disclaimer}</p>}
           </div>
 
-          <div id="daftar" className="card scroll-mt-24 p-5">
+          <div id="daftar" className="card scroll-mt-24 p-6">
             <LeadForm
               kind="minat"
               title="Daftar minat paket ini"
@@ -406,12 +410,12 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             />
           </div>
 
-          <div className="rounded-2xl bg-brand-50 p-5 text-sm text-slate-700">
-            <p className="font-bold text-brand-800">Sebelum mendaftar</p>
+          <div className="rounded-3xl border border-line bg-cream p-6 text-sm text-slate-700">
+            <p className="font-serif text-lg font-semibold text-brand-900">Sebelum mendaftar</p>
             <ul className="mt-2 space-y-1">
-              <li><Link href="/ketentuan" className="font-semibold text-brand-700 underline">Ketentuan pembayaran & pembatalan</Link></li>
-              <li><Link href="/tentang" className="font-semibold text-brand-700 underline">Tentang {settings.brand_name} & layanan halal</Link></li>
-              <li><Link href="/faq" className="font-semibold text-brand-700 underline">Pertanyaan umum (FAQ)</Link></li>
+              <li><Link href="/ketentuan" className="font-semibold text-brand-700 underline decoration-gold-500/60 underline-offset-4 hover:text-brand-900">Ketentuan pembayaran & pembatalan</Link></li>
+              <li><Link href="/tentang" className="font-semibold text-brand-700 underline decoration-gold-500/60 underline-offset-4 hover:text-brand-900">Tentang {settings.brand_name} & layanan halal</Link></li>
+              <li><Link href="/faq" className="font-semibold text-brand-700 underline decoration-gold-500/60 underline-offset-4 hover:text-brand-900">Pertanyaan umum (FAQ)</Link></li>
             </ul>
           </div>
         </aside>
