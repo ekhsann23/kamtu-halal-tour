@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { requireAdmin } from "@/lib/auth";
 import { getDataMode } from "@/config/site";
 import { getSettings } from "@/lib/data/cached";
+import { repo } from "@/lib/data";
 import { logoutAction } from "../actions";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { NAV_COOKIE } from "@/components/admin/nav";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
-  const [settings, jar] = await Promise.all([getSettings(), cookies()]);
+  const [settings, jar, leads] = await Promise.all([getSettings(), cookies(), repo().listLeads()]);
   return (
     <AdminShell
       email={admin.email}
@@ -20,6 +21,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       logoUrl={settings.logo_url}
       localMode={getDataMode() === "local"}
       initialCollapsed={jar.get(NAV_COOKIE)?.value === "ciut"}
+      newLeads={leads.filter((l) => l.status === "baru").length}
       logout={logoutAction}
     >
       {children}

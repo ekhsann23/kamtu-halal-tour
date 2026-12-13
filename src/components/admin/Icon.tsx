@@ -1,6 +1,6 @@
 import type { IconName } from "./nav";
 
-type Name = IconName | "menu" | "close" | "chevrons-left" | "chevrons-right" | "external" | "logout" | "user" | "plus" | "alert" | "ok";
+type Name = IconName | "menu" | "close" | "chevrons-left" | "chevrons-right" | "external" | "logout" | "user" | "plus" | "alert" | "ok" | "search" | "bell" | "users" | "arrow-right" | "chevron-left" | "chevron-right" | "clock" | "edit";
 
 // Ikon garis 24×24 sederhana (dekoratif: selalu aria-hidden, teks label ada di sebelahnya).
 const PATHS: Record<Name, string> = {
@@ -25,6 +25,14 @@ const PATHS: Record<Name, string> = {
   plus: "M12 5v14M5 12h14",
   alert: "M12 3 2 21h20zM12 10v5M12 18v.01",
   ok: "M20 6 9 17l-5-5",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",
+  bell: "M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0",
+  users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3",
+  "arrow-right": "M5 12h14M13 6l6 6-6 6",
+  "chevron-left": "M15 6l-6 6 6 6",
+  "chevron-right": "M9 6l6 6-6 6",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
 };
 
 export function Icon({ name, className = "h-5 w-5" }: { name: Name; className?: string }) {

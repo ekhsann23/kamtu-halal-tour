@@ -118,21 +118,21 @@ body {
    Admin — hanya berlaku di dalam .adm (AdminShell). Website publik tidak terpengaruh.
    Pratinjau tampilan publik di admin dibungkus .adm-public agar tetap persis seperti situs.
    ============================================================================ */
-.adm { font-size: 0.95rem; }
+.adm { font-size: 0.95rem; --adm-canvas: #e9f0fb; }
 .adm-nav-group {
   padding: 0 0.75rem; margin: 0.5rem 0 0.25rem;
   font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b;
 }
 .adm-nav-link {
-  display: flex; align-items: center; gap: 0.75rem; min-height: 40px;
-  padding: 0.5rem 0.75rem; border-radius: 0.6rem;
-  font-size: 0.9rem; font-weight: 600; color: #334155;
+  display: flex; align-items: center; gap: 0.85rem; min-height: 44px;
+  padding: 0.55rem 0.9rem; border-radius: 0.8rem;
+  font-size: 0.95rem; font-weight: 600; color: #475569;
   transition: background-color 0.15s, color 0.15s;
 }
-.adm-nav-link:hover { background: #f1f5f9; color: var(--color-brand-800); }
+.adm-nav-link:hover { background: var(--color-brand-50); color: var(--color-brand-800); }
 .adm-nav-link[aria-current="page"] {
-  background: var(--color-brand-50); color: var(--color-brand-700);
-  box-shadow: inset 3px 0 0 var(--color-brand-600);
+  background: var(--color-brand-800); color: #fff;
+  box-shadow: 0 6px 16px -8px rgb(10 63 117 / 0.7);
 }
 .adm-menu-item {
   display: flex; align-items: center; gap: 0.6rem; min-height: 40px;
@@ -146,7 +146,7 @@ body {
 .adm-lead { margin-top: 0.25rem; color: #475569; font-size: 0.925rem; max-width: 48rem; }
 
 /* Kartu, tombol, kolom isian (kecuali di dalam pratinjau publik) */
-.adm .card:not(.adm-public *) { border-radius: 0.9rem; border-color: #e2e8f0; box-shadow: 0 1px 2px rgb(15 27 45 / 0.04); }
+.adm .card:not(.adm-public *) { border-radius: 1.25rem; border-color: transparent; box-shadow: 0 1px 3px rgb(15 27 45 / 0.06); }
 .adm .btn:not(.adm-public *) { border-radius: 0.6rem; min-height: 40px; padding: 0.55rem 1rem; font-weight: 600; }
 .adm .btn-sm:not(.adm-public *) { min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
 .adm .btn-outline:not(.adm-public *) { border-width: 1px; border-color: #cbd5e1; color: #1e293b; }
@@ -193,3 +193,10 @@ body {
 
 /* Kebanyakan konten admin berupa kartu daftar: beri pemisah halus & area sentuh yang cukup */
 .adm [data-testid="admin-package-row"]:hover { border-color: var(--color-brand-200); }
+
+/* Kartu gelap (kalender) & batang kemajuan di Ringkasan */
+.adm-card-dark { background: var(--color-brand-800); color: #fff; border-radius: 1.25rem; }
+.adm-progress { display: block; height: 8px; border-radius: 9999px; background: var(--color-brand-100); overflow: hidden; }
+.adm-progress > span { display: block; height: 100%; border-radius: 9999px; background: var(--color-brand-600); }
+.adm-icon-btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; background: var(--color-brand-50); color: var(--color-brand-800); }
+.adm-icon-btn:hover { background: var(--color-brand-100); }

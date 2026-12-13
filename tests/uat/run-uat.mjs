@@ -790,9 +790,27 @@ await scenario("E1", "Tampilan admin: menu samping diciutkan & diingat, drawer p
   expect(await p.evaluate(() => document.activeElement?.textContent) === "Lewati ke konten", "Tautan 'Lewati ke konten' bukan fokus pertama");
   // Menu akun: buka, Esc menutup.
   await p.getByRole("button", { name: "Akun" }).click();
-  await p.getByRole("button", { name: "Keluar" }).waitFor();
+  await p.getByTestId("account-menu").getByRole("button", { name: "Keluar" }).waitFor();
   await p.keyboard.press("Escape");
-  expect((await p.getByRole("button", { name: "Keluar" }).count()) === 0, "Menu akun tidak tertutup dengan Esc");
+  expect((await p.getByTestId("account-menu").count()) === 0, "Menu akun tidak tertutup dengan Esc");
+  // Lonceng = jumlah permintaan baru; pencarian di header membuka daftar paket yang cocok.
+  await p.goto(BASE + "/admin");
+  const bell = await p.getByRole("link", { name: /^Permintaan konsultasi (baru|: tidak)/ }).getAttribute("aria-label");
+  const newCount = Number(await p.getByRole("link", { name: /^Permintaan baru/ }).locator(".adm-stat-value").innerText());
+  expect(newCount ? bell === `Permintaan konsultasi baru: ${newCount}` : /tidak ada/.test(bell), `Lonceng tidak cocok dengan angka permintaan baru: ${bell}`);
+  await p.getByRole("searchbox", { name: "Cari paket" }).first().fill("brunei");
+  await p.keyboard.press("Enter");
+  await p.waitForURL(/\/admin\/paket\?q=brunei/);
+  const rows = p.getByTestId("admin-package-row");
+  expect((await rows.count()) > 0 && (await rows.allInnerTexts()).every((t) => /brunei/i.test(t)), "Hasil pencarian paket tidak sesuai");
+  // Kalender: navigasi bulan berfungsi.
+  await p.goto(BASE + "/admin?bulan=2027-03");
+  await p.getByRole("heading", { name: "Maret 2027", exact: true }).waitFor();
+  await p.getByRole("link", { name: "Bulan berikutnya" }).click();
+  await p.getByRole("heading", { name: "April 2027", exact: true }).waitFor();
+  // Urutan kartu paket: harga terendah.
+  await p.getByLabel("Urutkan").selectOption("harga");
+  await p.waitForURL(/urut=harga/);
   await p.goto(BASE + "/admin");
   await p.screenshot({ path: `${OUT}/admin-ringkasan-desktop.png`, fullPage: true });
   // Ponsel & tablet
@@ -821,7 +839,7 @@ await scenario("A9", "Logout menutup akses admin", async () => {
   const p = await admin.newPage();
   await p.goto(BASE + "/admin");
   await p.getByRole("button", { name: "Akun" }).click();
-  await p.getByRole("button", { name: "Keluar" }).click();
+  await p.getByTestId("account-menu").getByRole("button", { name: "Keluar" }).click();
   await p.waitForURL(/\/admin\/login$/);
   await p.goto(BASE + "/admin/minat");
   await p.waitForURL(/\/admin\/login$/);

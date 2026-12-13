@@ -83,7 +83,7 @@ export function PackageEditor({ initial, settings, allPackages, openReviews = 0 
     <form action={action} className="space-y-6">
       <input type="hidden" name="payload" value={payload} />
 
-      <div className="sticky top-16 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+      <div className="sticky top-16 z-20 lg:top-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
         <div className="flex items-center gap-2">
           <StatusBadge status={initial.status} />
           <div role="tablist" aria-label="Mode editor" className="flex rounded-full bg-slate-100 p-1">

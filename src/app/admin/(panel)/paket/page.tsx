@@ -6,10 +6,13 @@ import { StatusBadge, ConfirmDelete } from "@/components/admin/ui";
 import { deletePackageAction, duplicatePackageAction, setPackageStatusAction, togglePromoAction } from "../../actions";
 import { CONFIRM } from "@/lib/types";
 
-export default async function AdminPackages({ searchParams }: { searchParams: Promise<{ dihapus?: string; status?: string }> }) {
+export default async function AdminPackages({ searchParams }: { searchParams: Promise<{ dihapus?: string; status?: string; q?: string }> }) {
   const sp = await searchParams;
   const all = await repo().listPackages({ includeUnpublished: true });
-  const list = sp.status ? all.filter((p) => p.status === sp.status) : all;
+  const q = (sp.q || "").trim().toLowerCase().slice(0, 80);
+  const matches = (p: (typeof all)[number]) =>
+    !q || [p.title, p.slug, p.region, p.trip_type, ...p.destinations, ...p.cities].some((x) => (x || "").toLowerCase().includes(q));
+  const list = all.filter((p) => (!sp.status || p.status === sp.status) && matches(p));
   const tabs = [
     { v: "", l: `Semua (${all.length})` },
     { v: "published", l: `Terbit (${all.filter((p) => p.status === "published").length})` },
@@ -24,6 +27,16 @@ export default async function AdminPackages({ searchParams }: { searchParams: Pr
         actions={<Link href="/admin/paket/baru" className="btn btn-primary">+ Paket baru</Link>}
       />
       {sp.dihapus && <p role="status" className="adm-alert adm-alert-ok">Paket berhasil dihapus.</p>}
+      <form role="search" action="/admin/paket" className="flex flex-wrap items-end gap-2">
+        {sp.status && <input type="hidden" name="status" value={sp.status} />}
+        <div className="min-w-0 flex-1 sm:max-w-sm">
+          <label htmlFor="cari-paket" className="field-label">Cari paket</label>
+          <input id="cari-paket" name="q" type="search" defaultValue={sp.q || ""} placeholder="Nama, kota, atau negara" className="field" />
+        </div>
+        <button className="btn btn-outline">Cari</button>
+        {q && <Link href={sp.status ? `/admin/paket?status=${sp.status}` : "/admin/paket"} className="btn btn-sm text-brand-700">Hapus pencarian</Link>}
+      </form>
+      {q && <p role="status" className="text-sm text-slate-600">{list.length} paket cocok dengan &ldquo;{sp.q}&rdquo;.</p>}
       <nav aria-label="Filter status" className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link key={t.v} href={t.v ? `/admin/paket?status=${t.v}` : "/admin/paket"} aria-current={(sp.status || "") === t.v ? "page" : undefined} className="adm-tab">
@@ -32,7 +45,7 @@ export default async function AdminPackages({ searchParams }: { searchParams: Pr
         ))}
       </nav>
       {list.length === 0 ? (
-        <p className="card p-6 text-slate-600">Belum ada paket di kategori ini.</p>
+        <p className="card p-6 text-slate-600">{q ? "Tidak ada paket yang cocok. Coba kata lain." : "Belum ada paket di kategori ini."}</p>
       ) : (
         <ul className="space-y-3">
           {list.map((p) => (

@@ -172,3 +172,14 @@ Temuan yang diperbaiki selama pengujian:
   - di ponsel, drawer menu membuka halaman Permintaan konsultasi lalu tertutup otomatis.
 - Bug yang ditemukan & diperbaiki: bar "Simpan" melebar 8 px di tablet; bar atas editor tertutup header; harga coret di Impor poster melebar di ponsel.
 - **Belum diuji:** Deploy Preview Netlify dan mode Supabase penuh untuk tampilan baru (tidak ada perubahan pada data, skema, autentikasi, atau RLS).
+
+## Hasil revamp admin v2 — mengikuti referensi layout (13 Desember 2026, lingkungan pengembangan)
+
+Referensi: screenshot desain "Travel Agency Admin Dashboard" dari pengguna, dipakai sebagai acuan tata letak saja (tanpa logo, foto, ilustrasi, atau teks milik desainer). Warna tetap brand Kamtu.
+- Header: judul halaman, kolom **Cari paket** (berfungsi: membuka daftar paket terfilter), **lonceng** = jumlah permintaan konsultasi berstatus Baru, nama + peran + menu akun.
+- Menu samping: item aktif berbentuk pil biru tua, kartu "Cek tampilan pengunjung", tombol Keluar.
+- Ringkasan memakai data nyata: kartu paket (foto, durasi, jadwal terdekat, harga) dengan urutan, kalender keberangkatan per bulan, status permintaan, paket paling diminati, grafik permintaan per bulan, keberangkatan terdekat (dengan jumlah permintaan per paket), dan aktivitas terbaru (permintaan masuk & paket diperbarui).
+- **Tidak ditampilkan** karena datanya tidak ada (agar tidak terlihat seperti data asli): rating bintang, total pelanggan, pendapatan/earnings, persentase trip selesai/batal, nama admin pengubah, dan banner diskon.
+- Warna batang grafik `#1569bb` lolos validator palet (lightness band, chroma, kontras). Grafik punya tooltip saat disorot dan tabel tersembunyi untuk pembaca layar.
+- `npm run check`: unit test 30/30 lulus; build berhasil. **UAT otomatis 29/29 lulus, 0 error konsol.** E1 kini juga memeriksa: angka lonceng = angka "Permintaan baru", pencarian di header, navigasi bulan kalender, dan pilihan urutan kartu paket.
+- Ditemukan & diperbaiki: grid Ringkasan melebar 215 px di ponsel; batang persentase tidak tampil.
