@@ -159,3 +159,16 @@ Temuan yang diperbaiki selama pengujian:
 - **Belum diuji:**
   - layanan Storage API & Auth Supabase asli: image Docker-nya gagal diunduh (batas registry). Tabel `storage.objects` di uji ini tiruan; yang diuji adalah kebijakan RLS proyek. Unggahan sungguhan ke Supabase Storage harus dicek di Deploy Preview (DEPLOYMENT.md, "Meninjau impor poster di preview");
   - Deploy Preview & situs live.
+
+## Hasil revamp tampilan admin (13 Desember 2026, lingkungan pengembangan)
+
+- Styling: proyek sudah memakai **Tailwind CSS 4** (konfigurasi CSS-first lewat `@theme` di `src/app/globals.css`, loader `@tailwindcss/turbopack`). Tidak ada pemasangan ulang; admin memakai Tailwind + kelas komponen `adm-*` yang hanya berlaku di dalam area admin.
+- `npm run check`: typecheck + lint bersih, unit test 30/30 lulus. `npm run build` berhasil.
+- **UAT otomatis 29/29 lulus, 0 error konsol** (build produksi, mode lokal, data awal bersih). Semua skenario lama (CRUD paket/itinerary/jadwal/artikel/FAQ/testimoni/galeri, data minat + CSV, pengaturan, impor poster, publikasi) tetap lulus. Skenario baru **E1**:
+  - angka "Paket terbit" di Ringkasan = jumlah paket berstatus Terbit di daftar paket;
+  - menu aktif ditandai (`aria-current`); menu samping bisa diciutkan/dilebarkan dan diingat setelah muat ulang;
+  - tombol Tab pertama memfokuskan "Lewati ke konten"; menu akun terbuka dan tertutup dengan Esc;
+  - tidak ada scroll horizontal di 9 halaman admin pada lebar 390 px (ponsel) dan 820 px (tablet);
+  - di ponsel, drawer menu membuka halaman Permintaan konsultasi lalu tertutup otomatis.
+- Bug yang ditemukan & diperbaiki: bar "Simpan" melebar 8 px di tablet; bar atas editor tertutup header; harga coret di Impor poster melebar di ponsel.
+- **Belum diuji:** Deploy Preview Netlify dan mode Supabase penuh untuk tampilan baru (tidak ada perubahan pada data, skema, autentikasi, atau RLS).

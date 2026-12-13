@@ -83,7 +83,7 @@ export function PackageEditor({ initial, settings, allPackages, openReviews = 0 
     <form action={action} className="space-y-6">
       <input type="hidden" name="payload" value={payload} />
 
-      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b bg-white/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+      <div className="sticky top-16 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b bg-white/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
         <div className="flex items-center gap-2">
           <StatusBadge status={initial.status} />
           <div role="tablist" aria-label="Mode editor" className="flex rounded-full bg-slate-100 p-1">
@@ -118,7 +118,7 @@ export function PackageEditor({ initial, settings, allPackages, openReviews = 0 
       )}
 
       {tab === "preview" ? (
-        <div className="overflow-hidden rounded-2xl border-4 border-dashed border-sun-400">
+        <div className="adm-public overflow-hidden rounded-2xl border-4 border-dashed border-sun-400">
           <p className="bg-sun-300 px-4 py-2 text-sm font-bold">Pratinjau — belum tersimpan (sama dengan yang dilihat publik; gambar yang disembunyikan tidak tampil). Untuk tampilan ponsel, simpan dulu lalu buka &quot;Pratinjau desktop &amp; ponsel&quot;.</p>
           <PackageDetail pkg={publicPackage(previewPkg)} pendingTopics={pendingPackageTopics(previewPkg)} settings={publicSettings(settings)} allPackages={allPackages} preview />
         </div>

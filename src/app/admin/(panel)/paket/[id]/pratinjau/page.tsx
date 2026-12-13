@@ -70,7 +70,7 @@ export default async function PreviewPackage({ params, searchParams }: Props) {
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border bg-white">
+        <div className="adm-public overflow-hidden rounded-2xl border bg-white">
           <PackageDetail pkg={publicPackage(pkg)} pendingTopics={pendingPackageTopics(pkg)} settings={publicSettings(settings)} allPackages={all.map((p) => ({ id: p.id, title: p.title }))} preview />
         </div>
       )}

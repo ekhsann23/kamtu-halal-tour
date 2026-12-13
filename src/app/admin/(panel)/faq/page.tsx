@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { repo } from "@/lib/data";
 import { FaqForm } from "@/components/admin/SimpleForms";
 import { ConfirmDelete } from "@/components/admin/ui";
@@ -7,7 +8,7 @@ export default async function AdminFaq() {
   const faqs = await repo().listFaqs({ includeUnpublished: true });
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-brand-800">FAQ</h1>
+      <PageHeader title="FAQ" description="Pertanyaan yang sering diajukan calon peserta. Jawaban bertanda konfirmasi disembunyikan dari publik." />
       <section className="card p-5" aria-labelledby="new-faq">
         <h2 id="new-faq" className="mb-3 font-extrabold">Tambah pertanyaan</h2>
         <FaqForm />

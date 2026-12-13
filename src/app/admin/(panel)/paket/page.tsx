@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { repo } from "@/lib/data";
 import { formatDateRange, formatJuta } from "@/lib/format";
@@ -17,14 +18,15 @@ export default async function AdminPackages({ searchParams }: { searchParams: Pr
   ];
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-brand-800">Paket</h1>
-        <Link href="/admin/paket/baru" className="btn btn-primary">+ Paket baru</Link>
-      </div>
-      {sp.dihapus && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-900">Paket berhasil dihapus.</p>}
+      <PageHeader
+        title="Paket"
+        description="Kelola paket, harga, fasilitas, foto & poster, serta itinerary (di dalam Edit paket)."
+        actions={<Link href="/admin/paket/baru" className="btn btn-primary">+ Paket baru</Link>}
+      />
+      {sp.dihapus && <p role="status" className="adm-alert adm-alert-ok">Paket berhasil dihapus.</p>}
       <nav aria-label="Filter status" className="flex flex-wrap gap-2">
         {tabs.map((t) => (
-          <Link key={t.v} href={t.v ? `/admin/paket?status=${t.v}` : "/admin/paket"} aria-current={(sp.status || "") === t.v ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${(sp.status || "") === t.v ? "bg-brand-700 text-white" : "bg-white border"}`}>
+          <Link key={t.v} href={t.v ? `/admin/paket?status=${t.v}` : "/admin/paket"} aria-current={(sp.status || "") === t.v ? "page" : undefined} className="adm-tab">
             {t.l}
           </Link>
         ))}
@@ -38,7 +40,7 @@ export default async function AdminPackages({ searchParams }: { searchParams: Pr
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={p.status} />
-                  {p.is_promoted && <span className="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-bold text-white">Promo</span>}
+                  {p.is_promoted && <span className="adm-badge adm-badge-promo">Promo</span>}
                   {JSON.stringify(p).includes(CONFIRM) && <span className="confirm-mark text-xs">perlu konfirmasi</span>}
                 </div>
                 <p className="mt-1 font-bold"><Link href={`/admin/paket/${p.id}`} className="hover:underline">{p.title}</Link></p>

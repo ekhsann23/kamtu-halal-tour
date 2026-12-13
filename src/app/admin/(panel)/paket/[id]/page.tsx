@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/admin/PageHeader";
+import { StatusBadge } from "@/components/admin/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { repo } from "@/lib/data";
@@ -12,13 +14,14 @@ export default async function EditPackage({ params, searchParams }: { params: Pr
   if (!pkg) notFound();
   return (
     <div className="space-y-4">
-      <Link href="/admin/paket" className="text-sm text-brand-700 underline">← Daftar paket</Link>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-extrabold text-brand-800">Edit: {pkg.title}</h1>
-        <Link href={`/admin/paket/${pkg.id}/pratinjau`} className="btn btn-outline btn-sm">Pratinjau desktop & ponsel (versi tersimpan)</Link>
-      </div>
-      {sp.baru && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-900">Paket baru tersimpan.</p>}
-      {sp.catatan_gagal && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">Catatan minimal 3 karakter.</p>}
+      <Link href="/admin/paket" className="text-sm font-semibold text-brand-700 hover:underline">← Daftar paket</Link>
+      <PageHeader
+        title={<>Edit: {pkg.title}</>}
+        description={<span className="inline-flex flex-wrap items-center gap-2"><StatusBadge status={pkg.status} /> <span>/paket/{pkg.slug}</span></span>}
+        actions={<Link href={`/admin/paket/${pkg.id}/pratinjau`} className="btn btn-outline btn-sm">Pratinjau desktop & ponsel (versi tersimpan)</Link>}
+      />
+      {sp.baru && <p role="status" className="adm-alert adm-alert-ok">Paket baru tersimpan.</p>}
+      {sp.catatan_gagal && <p role="alert" className="adm-alert adm-alert-error">Catatan minimal 3 karakter.</p>}
       <ReviewPanel packageId={pkg.id} items={reviews} />
       <PackageEditor key={pkg.id} initial={pkg} settings={settings} allPackages={all.map((p) => ({ id: p.id, title: p.title }))} openReviews={reviews.filter((x) => !x.done).length} />
     </div>

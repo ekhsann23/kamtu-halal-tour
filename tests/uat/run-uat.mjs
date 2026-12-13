@@ -190,7 +190,7 @@ await scenario("A2", "Admin login berhasil", async () => {
   await p.getByLabel("Kata sandi").fill(PASS);
   await p.getByRole("button", { name: "Masuk" }).click();
   await p.waitForURL(/\/admin$/);
-  await p.getByRole("heading", { name: "Dasbor" }).waitFor();
+  await p.getByRole("heading", { level: 1, name: "Ringkasan" }).waitFor();
   await p.close();
 });
 
@@ -767,9 +767,60 @@ await scenario("D2", "Tinjauan & pratinjau ponsel → terbit manual dengan konfi
   await d.close();
 });
 
+await scenario("E1", "Tampilan admin: menu samping diciutkan & diingat, drawer ponsel, menu akun, tanpa scroll horizontal", async () => {
+  const p = await admin.newPage();
+  await p.goto(BASE + "/admin");
+  // Ringkasan memakai angka nyata: jumlah paket terbit = jumlah paket berstatus Terbit di daftar paket.
+  const stat = Number(await p.getByRole("link", { name: /^Paket terbit/ }).locator(".adm-stat-value").innerText());
+  await p.goto(BASE + "/admin/paket?status=published");
+  expect((await p.getByTestId("admin-package-row").count()) === stat, `Angka "Paket terbit" (${stat}) tidak cocok dengan daftar paket`);
+  const side = p.locator("#adm-sidebar");
+  const sideW = (cond) => p.waitForFunction((c) => { const w = document.getElementById("adm-sidebar").getBoundingClientRect().width; return c === "ciut" ? w < 100 : w > 200; }, cond, { timeout: 5000 });
+  expect(await side.getByRole("link", { name: "Paket & itinerary" }).getAttribute("aria-current") === "page", "Menu aktif tidak ditandai");
+  await side.getByRole("button", { name: "Ciutkan menu" }).click();
+  await sideW("ciut");
+  await p.reload();
+  await side.getByRole("button", { name: "Lebarkan menu" }).waitFor();
+  expect((await side.boundingBox()).width < 100, "Status ciut tidak diingat setelah muat ulang");
+  await side.getByRole("button", { name: "Lebarkan menu" }).click();
+  await sideW("lebar");
+  // Navigasi keyboard: tautan lewati ke konten muncul pertama.
+  await p.goto(BASE + "/admin/paket");
+  await p.keyboard.press("Tab");
+  expect(await p.evaluate(() => document.activeElement?.textContent) === "Lewati ke konten", "Tautan 'Lewati ke konten' bukan fokus pertama");
+  // Menu akun: buka, Esc menutup.
+  await p.getByRole("button", { name: "Akun" }).click();
+  await p.getByRole("button", { name: "Keluar" }).waitFor();
+  await p.keyboard.press("Escape");
+  expect((await p.getByRole("button", { name: "Keluar" }).count()) === 0, "Menu akun tidak tertutup dengan Esc");
+  await p.goto(BASE + "/admin");
+  await p.screenshot({ path: `${OUT}/admin-ringkasan-desktop.png`, fullPage: true });
+  // Ponsel & tablet
+  for (const [w, h] of [[390, 844], [820, 1180]]) {
+    await p.setViewportSize({ width: w, height: h });
+    for (const path of ["/admin", "/admin/paket", "/admin/paket/baru", "/admin/jadwal", "/admin/minat", "/admin/pengaturan", "/admin/impor-poster", "/admin/kesiapan", "/admin/artikel/baru"]) {
+      await p.goto(BASE + path);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(over <= 1, `${path} melebar ${over}px pada lebar ${w}px`);
+    }
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto(BASE + "/admin");
+  await p.screenshot({ path: `${OUT}/admin-ringkasan-ponsel.png`, fullPage: true });
+  await p.getByRole("button", { name: "Buka menu admin" }).click();
+  const drawer = p.getByRole("dialog", { name: "Menu admin" });
+  await drawer.getByRole("link", { name: "Permintaan konsultasi" }).click();
+  await p.waitForURL(/\/admin\/minat$/);
+  await p.getByRole("heading", { level: 1, name: "Permintaan konsultasi" }).waitFor();
+  expect(!(await drawer.isVisible()), "Drawer tidak tertutup setelah pindah halaman");
+  await p.setViewportSize({ width: 1366, height: 900 });
+  await p.close();
+});
+
 await scenario("A9", "Logout menutup akses admin", async () => {
   const p = await admin.newPage();
   await p.goto(BASE + "/admin");
+  await p.getByRole("button", { name: "Akun" }).click();
   await p.getByRole("button", { name: "Keluar" }).click();
   await p.waitForURL(/\/admin\/login$/);
   await p.goto(BASE + "/admin/minat");

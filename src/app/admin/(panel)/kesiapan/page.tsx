@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { repo } from "@/lib/data";
 import { waNumber } from "@/lib/whatsapp";
@@ -31,15 +32,15 @@ export default async function ReadinessPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-brand-800">Kesiapan konten</h1>
-        <p className="mt-1 max-w-3xl text-slate-700">
+      <PageHeader
+        title="Kesiapan konten"
+        description={<>
           Daftar data yang masih perlu dilengkapi atau dikonfirmasi sebelum iklan berjalan. Teks bertanda
           <strong> [PERLU DIKONFIRMASI]</strong>, itinerary contoh, dan artikel berlabel <strong>[CONTOH]</strong> otomatis
           <strong> disembunyikan</strong> dari pengunjung; isi data aslinya untuk menampilkannya. Jangan mengisi angka, alamat,
           ulasan, atau sertifikasi yang belum pasti.
-        </p>
-      </div>
+        </>}
+      />
       <ul className="grid gap-3 sm:grid-cols-3">
         <li className="card p-4"><p className="text-sm text-slate-600">Kritis (memengaruhi iklan)</p><p className="text-3xl font-extrabold text-red-700">{count("kritis")}</p></li>
         <li className="card p-4"><p className="text-sm text-slate-600">Penting</p><p className="text-3xl font-extrabold text-amber-700">{count("penting")}</p></li>

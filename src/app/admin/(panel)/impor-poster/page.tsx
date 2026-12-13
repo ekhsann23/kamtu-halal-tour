@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import Link from "next/link";
 import Image from "next/image";
 import { repo } from "@/lib/data";
@@ -36,15 +37,15 @@ export default async function ImportPostersPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-brand-800">Impor draf dari poster</h1>
-        <p className="mt-1 max-w-3xl text-slate-700">
+      <PageHeader
+        title="Impor draf dari poster"
+        description={<>
           Membuat paket <strong>draf</strong> dari 5 poster Kamtu dan mengunggah posternya ke penyimpanan situs
           ({getDataMode() === "supabase" ? "Supabase Storage, bucket media" : "folder lokal data/uploads"}). Hanya data yang tertulis di poster
           yang diisi; sisanya masuk <strong>Daftar tinjauan</strong>. Paket lama tidak diubah atau ditimpa, dan tidak ada yang terbit otomatis.
           Poster disembunyikan dari publik sampai Anda menyetujuinya.
-        </p>
-      </div>
+        </>}
+      />
 
       {results.length > 0 && (
         <section role="status" className="card p-4" aria-label="Hasil impor">
@@ -73,12 +74,12 @@ export default async function ImportPostersPage({ searchParams }: { searchParams
           const pkg = existing[i];
           const deps = d.pkg.departures;
           return (
-            <li key={d.key} className="card flex gap-4 p-4" data-testid="poster-row">
-              <Image src={THUMBS[d.key]} alt={d.posterAlt} className="h-44 w-auto shrink-0 rounded-lg border object-cover" sizes="140px" />
+            <li key={d.key} className="card flex flex-col gap-4 p-4 sm:flex-row" data-testid="poster-row">
+              <Image src={THUMBS[d.key]} alt={d.posterAlt} className="h-44 w-auto shrink-0 self-start rounded-lg border object-cover" sizes="140px" />
               <div className="min-w-0 flex-1 text-sm">
                 <h2 className="text-base font-extrabold text-ink">{d.pkg.title}</h2>
                 <p className="mt-1 text-slate-600">{d.pkg.cities.join(" · ")}</p>
-                <p className="mt-1"><strong>{formatIDR(d.pkg.price_from)}</strong>{d.pkg.price_original ? <span className="ml-2 text-slate-500 line-through">{formatIDR(d.pkg.price_original)}</span> : null}</p>
+                <p className="mt-1 flex flex-wrap gap-x-2"><strong>{formatIDR(d.pkg.price_from)}</strong>{d.pkg.price_original ? <span className="text-slate-500 line-through">{formatIDR(d.pkg.price_original)}</span> : null}</p>
                 <ul className="mt-1 text-slate-700">{deps.map((x) => <li key={x.id}>{formatDateRange(x.start_date, x.end_date)}</li>)}</ul>
                 <p className="mt-1 text-slate-600">{d.reviews.length} catatan tinjauan</p>
                 <div className="mt-3">

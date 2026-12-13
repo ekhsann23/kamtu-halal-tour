@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { repo } from "@/lib/data";
@@ -10,9 +11,9 @@ export default async function EditArticle({ params, searchParams }: { params: Pr
   if (!a) notFound();
   return (
     <div className="space-y-4">
-      <Link href="/admin/artikel" className="text-sm text-brand-700 underline">← Daftar artikel</Link>
-      <h1 className="text-2xl font-extrabold text-brand-800">Edit artikel</h1>
-      {sp.baru && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-900">Artikel tersimpan.</p>}
+      <Link href="/admin/artikel" className="text-sm font-semibold text-brand-700 hover:underline">← Daftar artikel</Link>
+      <PageHeader title="Edit artikel" />
+      {sp.baru && <p role="status" className="adm-alert adm-alert-ok">Artikel tersimpan.</p>}
       <ArticleEditor key={a.id} initial={a} />
     </div>
   );

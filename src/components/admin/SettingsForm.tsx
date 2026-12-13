@@ -169,7 +169,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         {f("privacy_policy", "Kebijakan privasi (kosongkan untuk memakai templat bawaan)", { area: true, rows: 10, hint: "Format sama dengan artikel: ## subjudul, - poin." })}
       </section>
 
-      <div className="sticky bottom-0 -mx-4 border-t bg-white/95 px-4 py-3 md:-mx-8 md:px-8">
+      <div className="sticky bottom-0 -mx-4 border-t bg-white/95 px-4 py-3 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
         <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Menyimpan…" : "Simpan pengaturan"}</button>
       </div>
     </form>
