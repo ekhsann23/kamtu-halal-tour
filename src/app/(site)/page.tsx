@@ -62,6 +62,11 @@ const ArrowIcon = ({ className = "h-[18px] w-[18px]" }: { className?: string }) 
 );
 const HIGHLIGHT_ICONS = [UsersIcon, MosqueIcon, DocIcon, WhatsAppIcon];
 
+/** Paket umrah: judul memuat "umrah/umroh" atau tujuannya Arab Saudi. */
+function isUmrah(p: TourPackage): boolean {
+  return /\bum(?:rah|roh)\b/i.test(p.title) || p.destinations.some((d) => slugify(d).startsWith("arab-saudi"));
+}
+
 /** Judul hero: bagian setelah koma terakhir diberi aksen (miring + garis bawah gold). Teks tetap dari admin. */
 function splitTitle(title: string): [string, string] {
   const i = title.lastIndexOf(",");
@@ -117,6 +122,9 @@ export default async function HomePage() {
   ]);
   const promoted = packages.filter((p) => p.is_promoted);
   const featured = (promoted.length ? promoted : packages).slice(0, 6);
+  // Paket umrah yang belum tampil di "Open trip yang sedang dibuka" diberi bagian sendiri di beranda,
+  // agar halaman umrah mendapat tautan dari beranda dan kata "umrah" ada di konten beranda.
+  const umrah = packages.filter((p) => isUmrah(p) && !featured.includes(p)).slice(0, 3);
   const wa = waLink(settings, generalWaMessage(settings));
   const rows = scheduleRows(packages);
   const airlines = [...new Set(packages.map((p) => p.airline).filter((a) => a && !a.includes("[PERLU")))];
@@ -160,6 +168,8 @@ export default async function HomePage() {
                 <span className="hidden sm:inline">{settings.brand_name} ·</span> #LiburanNyaman · #SholatTerjaga
               </p>
               <h1 className="mt-4 text-[2rem] leading-[1.12] text-brand-900 min-[380px]:text-[2.25rem] sm:mt-6 sm:text-5xl lg:text-[3.6rem] lg:leading-[1.08]">
+                {/* Nama merek ikut dibaca mesin pencari & pembaca layar sebagai bagian H1; tampilan tidak berubah. */}
+                <span className="sr-only">{settings.brand_name}: </span>
                 {titleA}{" "}
                 {titleB && (
                   <em className="font-medium text-brand-700 underline decoration-gold-500 decoration-[3px] [text-decoration-skip-ink:none] underline-offset-[8px] lg:decoration-4 lg:underline-offset-[10px]">{titleB}</em>
@@ -283,6 +293,24 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {/* UMRAH — paket umrah terbit yang tidak termasuk paket unggulan di atas */}
+      {umrah.length > 0 && (
+        <section aria-labelledby="h-umrah" className="container-page pt-16 md:pt-24" data-testid="paket-umrah">
+          <SectionHead
+            id="h-umrah"
+            eyebrow="Umrah"
+            title="Paket umrah"
+            intro="Jadwal, maskapai, dan hotel di Madinah serta Makkah. Konsultasikan pilihan kamar dan keberangkatan dengan tim kami."
+            link={{ href: "/paket?q=Umrah", label: "Lihat paket umrah" }}
+          />
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {umrah.map((p) => (
+              <li key={p.id} className="flex"><PackageCard pkg={p} waHref={packageWaLink(settings, p, nextDeparture(p))} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* DESTINASI — ringkasan per negara dari data paket terbit (harga mulai, jumlah jadwal, durasi, maskapai) */}
       {destinations.length > 0 && (

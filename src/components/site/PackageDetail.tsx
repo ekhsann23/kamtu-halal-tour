@@ -1,7 +1,8 @@
 import { packageCover } from "@/lib/brand-photos";
 import Link from "next/link";
 import type { SiteSettings, TourPackage } from "@/lib/types";
-import { formatDateRange, formatIDR, formatJuta, slugify } from "@/lib/format";
+import { formatDateRange, formatIDR, formatJuta } from "@/lib/format";
+import { destinationName, destinationSlug } from "@/lib/seo";
 import { packageWaLink, packageWaMessage, waLink } from "@/lib/whatsapp";
 import { departureDays, departureLabel, effectivePrice, nextDeparture, upcomingDepartures } from "@/lib/departures";
 import { DepartureStatus } from "./DepartureStatus";
@@ -84,7 +85,7 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
             <ol className="flex flex-wrap gap-1">
               <li><Link href="/" className="hover:underline">Beranda</Link> /</li>
               {pkg.destinations[0] ? (
-                <li><Link href={`/destinasi/${slugify(pkg.destinations[0])}`} className="hover:underline">Open trip {pkg.destinations[0]}</Link> /</li>
+                <li><Link href={`/destinasi/${destinationSlug(pkg.destinations[0])}`} className="hover:underline">Open trip {destinationName(pkg.destinations[0])}</Link> /</li>
               ) : (
                 <li><Link href="/paket" className="hover:underline">Paket</Link> /</li>
               )}

@@ -4,8 +4,8 @@ import { getPublicPackage, getPublicPackageView, getPublishedPackages, getSettin
 import { PackageDetail } from "@/components/site/PackageDetail";
 import { JsonLd } from "@/components/site/JsonLd";
 import { TrackOnView } from "@/components/site/Analytics";
-import { formatDateRange, formatJuta, slugify } from "@/lib/format";
-import { breadcrumbLd, clipDescription, packagePageTitle, touristTripLd } from "@/lib/seo";
+import { formatDateRange, formatJuta } from "@/lib/format";
+import { breadcrumbLd, clipDescription, destinationName, destinationSlug, packagePageTitle, touristTripLd } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -42,7 +42,7 @@ export default async function PackagePage({ params }: Params) {
           touristTripLd(pkg, settings),
           breadcrumbLd([
             { name: "Beranda", path: "/" },
-            ...(dest ? [{ name: `Open trip ${dest}`, path: `/destinasi/${slugify(dest)}` }] : [{ name: "Paket", path: "/paket" }]),
+            ...(dest ? [{ name: `Open trip ${destinationName(dest)}`, path: `/destinasi/${destinationSlug(dest)}` }] : [{ name: "Paket", path: "/paket" }]),
             { name: pkg.title, path: `/paket/${pkg.slug}` },
           ]),
         ]}

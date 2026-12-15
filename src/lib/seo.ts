@@ -195,20 +195,34 @@ export interface Destination {
   indexable: boolean;
 }
 
+/**
+ * Nama destinasi tanpa keterangan dalam kurung, agar satu negara = satu halaman:
+ * "Inggris (United Kingdom)" dan "Inggris" sama-sama menjadi "Inggris".
+ */
+export function destinationName(name: string): string {
+  return name.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim() || name.trim();
+}
+
+/** Slug halaman destinasi untuk nama negara (dipakai juga oleh tautan breadcrumb paket). */
+export function destinationSlug(name: string): string {
+  return slugify(destinationName(name));
+}
+
 /** Negara tujuan dari paket yang diterbitkan, digabung dengan konten halaman destinasi di Pengaturan. */
 export function buildDestinations(packages: TourPackage[], settings: SiteSettings): Destination[] {
   const map = new Map<string, Destination>();
   for (const p of packages) {
-    for (const name of p.destinations) {
+    for (const raw of p.destinations) {
+      const name = destinationName(raw);
       const slug = slugify(name);
       if (!slug) continue;
       const d = map.get(slug) ?? { name, slug, packages: [], page: null, indexable: false };
-      d.packages.push(p);
+      if (!d.packages.includes(p)) d.packages.push(p);
       map.set(slug, d);
     }
   }
   for (const d of map.values()) {
-    d.page = (settings.destination_pages || []).find((x) => slugify(x.name) === d.slug) ?? null;
+    d.page = (settings.destination_pages || []).find((x) => destinationSlug(x.name) === d.slug) ?? null;
     d.indexable = Boolean(d.page && d.page.intro.trim().length >= DESTINATION_MIN_INTRO);
   }
   return [...map.values()].sort((a, b) => b.packages.length - a.packages.length || a.name.localeCompare(b.name));
