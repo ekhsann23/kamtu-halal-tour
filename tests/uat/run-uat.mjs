@@ -38,6 +38,13 @@ async function scenario(id, name, fn) {
 function expect(cond, msg) {
   if (!cond) throw new Error(msg);
 }
+// Pengaturan: hasil simpan tampil sebagai pop-up (<dialog>) — tunggu, lalu tutup dengan OK.
+async function tutupPopupSimpan(p, text) {
+  const dlg = p.getByRole("dialog").filter({ hasText: text });
+  await dlg.waitFor();
+  await dlg.getByRole("button", { name: "OK" }).click();
+  await dlg.waitFor({ state: "hidden" });
+}
 
 const TEST_WA = "6281200000000"; // nomor UJI, bukan nomor Kamtu
 const browser = await chromium.launch();
@@ -224,11 +231,12 @@ await scenario("A4", "Pengaturan: nomor WhatsApp diisi → tombol WA berisi pesa
   await p.goto(BASE + "/admin/pengaturan");
   await p.getByLabel("Nomor WhatsApp (format internasional)").fill("abc");
   await p.getByRole("button", { name: "Simpan pengaturan" }).click();
+  await tutupPopupSimpan(p, "perlu diperbaiki");
   await p.getByRole("alert").filter({ hasText: "perlu diperbaiki" }).waitFor();
   await p.getByLabel("Nomor WhatsApp (format internasional)").fill("0812-0000-0000");
   await p.getByLabel("Nomor yang ditampilkan").fill("0812-0000-0000 (UJI)");
   await p.getByRole("button", { name: "Simpan pengaturan" }).click();
-  await p.getByRole("status").filter({ hasText: "Pengaturan tersimpan" }).waitFor();
+  await tutupPopupSimpan(p, "Pengaturan tersimpan");
 
   const m = await mobile.newPage();
   await m.goto(BASE + "/paket/japan-brunei-tokyo-april-2027");
@@ -521,6 +529,7 @@ await scenario("B5", "Admin konten promosi & profil: bar promo, ajakan beranda, 
   await p.getByLabel("Teks bar promo").fill("Promo UAT: kuota Lebaran terbatas");
   await p.getByLabel("Tautan bar promo (opsional)").fill("javascript:alert(1)");
   await p.getByRole("button", { name: "Simpan pengaturan" }).click();
+  await tutupPopupSimpan(p, "perlu diperbaiki");
   await p.getByRole("alert").filter({ hasText: "perlu diperbaiki" }).waitFor();
   await p.getByLabel("Tautan bar promo (opsional)").fill("/jadwal");
   await p.getByLabel("Judul ajakan di bawah beranda").fill("Ajakan UAT: yuk konsultasi");
@@ -528,7 +537,7 @@ await scenario("B5", "Admin konten promosi & profil: bar promo, ajakan beranda, 
   await p.getByLabel("Kebijakan pembayaran").fill("- Uang muka UAT 30%");
   await p.getByRole("textbox", { name: "Langkah 1 — judul" }).first().fill("Langkah UAT");
   await p.getByRole("button", { name: "Simpan pengaturan" }).click();
-  await p.getByRole("status").filter({ hasText: "Pengaturan tersimpan" }).waitFor();
+  await tutupPopupSimpan(p, "Pengaturan tersimpan");
 
   const pub = await desktop.newPage();
   await pub.goto(BASE + "/");
@@ -544,7 +553,7 @@ await scenario("B5", "Admin konten promosi & profil: bar promo, ajakan beranda, 
   await p.getByLabel("Tampilkan bar promo di bagian atas situs").uncheck();
   await p.getByLabel("Nomor izin usaha (opsional)").fill("");
   await p.getByRole("button", { name: "Simpan pengaturan" }).click();
-  await p.waitForTimeout(800);
+  await tutupPopupSimpan(p, "Pengaturan tersimpan");
   await pub.goto(BASE + "/");
   expect(!(await pub.content()).includes("Promo UAT"), "Bar promo masih tampil setelah dimatikan");
   await pub.goto(BASE + "/tentang");

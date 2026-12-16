@@ -5,7 +5,7 @@ import type { DestinationPage, SiteSettings, Step } from "@/lib/types";
 import { SerpPreview } from "./SerpPreview";
 import { siteConfig } from "@/config/site";
 import { saveSettingsAction, type FormState } from "@/app/admin/actions";
-import { FormMessage } from "./ui";
+import { FormMessage, SaveResultDialog } from "./ui";
 import { ImageField } from "./ImageField";
 import { StringListEditor } from "./ListEditor";
 
@@ -73,7 +73,8 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   return (
     <form action={action} className="space-y-6">
       <input type="hidden" name="payload" value={payload} />
-      <FormMessage state={state} />
+      <SaveResultDialog state={state} />
+      {!state.ok && <FormMessage state={state} />}
       <section className="card space-y-4 p-5" aria-labelledby="s-kontak">
         <h2 id="s-kontak" className="text-lg font-extrabold text-brand-800">Kontak & WhatsApp</h2>
         <div className="grid gap-4 md:grid-cols-2">
