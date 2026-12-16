@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildDestinations, breadcrumbLd, ldJson, organizationLd, touristTripLd, DESTINATION_MIN_INTRO } from "../../src/lib/seo";
+import { buildDestinations, breadcrumbLd, destinationName, destinationSlug, ldJson, organizationLd, touristTripLd, DESTINATION_MIN_INTRO } from "../../src/lib/seo";
 import { leadChannel } from "../../src/lib/channels";
 import { buildCsp } from "../../src/config/security-headers";
 import { seedPackages, seedSettings } from "../../src/data/seed";
@@ -98,4 +98,17 @@ test("Deskripsi: dipotong di batas kata, ≤ 160 karakter", async () => {
   const d = clipDescription("kata ".repeat(60));
   assert.ok(d.length <= 160 && d.endsWith("…") && !d.includes("  "), d);
   assert.equal(clipDescription("Pendek saja."), "Pendek saja.");
+});
+
+test("Destinasi: keterangan dalam kurung digabung jadi satu halaman", () => {
+  assert.equal(destinationName("Inggris (United Kingdom)"), "Inggris");
+  assert.equal(destinationSlug("Inggris (United Kingdom)"), "inggris");
+  assert.equal(destinationSlug("Brunei Darussalam"), "brunei-darussalam");
+  const a = { ...pkg, id: "a", slug: "a", destinations: ["Inggris"] };
+  const b = { ...pkg, id: "b", slug: "b", destinations: ["Inggris (United Kingdom)", "Inggris"] };
+  const list = buildDestinations([a, b], seedSettings);
+  const inggris = list.filter((d) => d.slug.startsWith("inggris"));
+  assert.equal(inggris.length, 1);
+  assert.equal(inggris[0].name, "Inggris");
+  assert.equal(inggris[0].packages.length, 2);
 });

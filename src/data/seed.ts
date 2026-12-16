@@ -241,7 +241,7 @@ export const seedGallery: GalleryItem[] = [
 
 export const seedSettings: SiteSettings = {
   brand_name: "Kamtu Halal Tour",
-  site_title: "Kamtu Halal Tour | Open Trip Halal Brunei, Asia, Eropa & Turki",
+  site_title: "Kamtu Halal Tour | Open Trip Halal Brunei, Asia & Umrah",
   tagline: "Liburan nyaman, salat terjaga.",
   logo_url: "/brand/kamtu-logo.png",
   whatsapp_number: "", // [PERLU DIKONFIRMASI] isi dari Admin → Pengaturan, format 62xxxxxxxxxx

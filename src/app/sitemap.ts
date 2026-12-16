@@ -23,7 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Paket dengan canonical ke URL lain tidak dimasukkan (sitemap hanya berisi URL canonical).
       .filter((p) => !p.canonical_url || p.canonical_url === `/paket/${p.slug}` || p.canonical_url === `${base}/paket/${p.slug}`)
       .map((p) => ({ url: `${base}/paket/${p.slug}`, lastModified: p.updated_at, changeFrequency: "weekly" as const, priority: 0.8 })),
-    { url: `${base}/artikel`, lastModified: latest(articles), changeFrequency: "weekly", priority: 0.6 },
+    // /artikel hanya dimasukkan bila sudah ada artikel terbit (halaman kosong diberi noindex).
+    ...(articles.length ? [{ url: `${base}/artikel`, lastModified: latest(articles), changeFrequency: "weekly" as const, priority: 0.6 }] : []),
     ...articles.map((a) => ({ url: `${base}/artikel/${a.slug}`, lastModified: a.updated_at, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: `${base}/tentang`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/faq`, changeFrequency: "monthly", priority: 0.5 },

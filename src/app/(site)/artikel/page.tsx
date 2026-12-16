@@ -4,11 +4,16 @@ import { getPublicArticles } from "@/lib/data/cached";
 import { Img } from "@/components/site/Img";
 import { formatDate } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Panduan Perjalanan & Tips Wisata Halal",
-  description: "Artikel panduan destinasi, persiapan perjalanan, dan tips wisata halal dari Kamtu Halal Tour.",
-  alternates: { canonical: "/artikel" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const articles = await getPublicArticles();
+  return {
+    title: "Panduan Perjalanan & Tips Wisata Halal",
+    description: "Artikel panduan destinasi, persiapan perjalanan, dan tips wisata halal dari Kamtu Halal Tour.",
+    alternates: { canonical: "/artikel" },
+    // Selama belum ada artikel terbit, halaman ini kosong → jangan diindeks (otomatis terindeks begitu ada artikel).
+    ...(articles.length ? {} : { robots: { index: false, follow: true } }),
+  };
+}
 
 export default async function ArticlesPage() {
   const articles = await getPublicArticles();
