@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import type { PublishStatus } from "@/lib/types";
 import { Icon } from "./Icon";
@@ -90,6 +90,49 @@ export function FormMessage({ state }: { state: { ok: boolean; message: string; 
       )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Pop-up hasil simpan (elemen <dialog> native) yang muncul tepat setelah server selesai menyimpan,
+ * supaya terlihat walau tombol Simpan ada di bagian bawah formulir panjang.
+ * Berhasil: menutup sendiri setelah beberapa detik. Gagal: tetap terbuka sampai ditutup.
+ */
+export function SaveResultDialog({
+  state,
+  autoCloseMs = 4000,
+}: {
+  state: { ok: boolean; message: string; errors: Record<string, string> };
+  autoCloseMs?: number;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (!d || !state.message) return;
+    if (!d.open) d.showModal();
+    if (!state.ok) return;
+    const t = window.setTimeout(() => d.close(), autoCloseMs);
+    return () => window.clearTimeout(t);
+  }, [state, autoCloseMs]);
+  const errs = Object.keys(state.errors).length;
+  return (
+    <dialog ref={ref} aria-labelledby={titleId} className="adm-dialog">
+      <div role={state.ok ? "status" : undefined} className="flex flex-col items-center p-6 text-center">
+        <span className={`grid h-12 w-12 place-items-center rounded-full ${state.ok ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+          <Icon name={state.ok ? "ok" : "alert"} className="h-6 w-6" />
+        </span>
+        <h2 id={titleId} className="mt-3 text-lg font-extrabold text-ink">{state.message}</h2>
+        {!state.ok && (
+          <p className="mt-2 text-slate-600">
+            {errs > 0 ? "Periksa isian bertanda merah di formulir, lalu simpan lagi." : "Perubahan belum tersimpan. Coba simpan lagi."}
+          </p>
+        )}
+        <button type="button" className="btn btn-primary btn-sm mt-5 min-w-24" onClick={() => ref.current?.close()} autoFocus>
+          OK
+        </button>
+      </div>
+    </dialog>
   );
 }
 
