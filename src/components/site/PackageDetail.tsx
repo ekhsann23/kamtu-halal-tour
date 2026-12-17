@@ -71,7 +71,8 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
   ].filter(Boolean) as { id: string; label: string }[];
 
   return (
-    <div className="pb-24 md:pb-0">
+    // Di situs publik ruang bawah untuk bar CTA diberikan footer; pratinjau admin tidak punya footer.
+    <div className={preview ? "mobile-cta-space" : undefined}>
       {/* Hero paket */}
       <section className="px-3 pt-3 sm:px-5 sm:pt-5">
        <div className="relative isolate mx-auto max-w-[87rem] overflow-hidden rounded-[1.75rem] bg-kamtu-950 text-white sm:rounded-[2rem]">
@@ -423,15 +424,28 @@ export function PackageDetail({ pkg, settings, allPackages, pendingTopics = [], 
         </aside>
       </div>
 
-      {/* Tombol tetap di ponsel */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-[#ece4d3] bg-white/95 px-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-12px_30px_-18px_rgb(7_61_46/0.4)] backdrop-blur md:hidden" data-testid="sticky-cta">
+      {/* Tombol tetap di ponsel: harga ringkas + "Lihat Jadwal" (ke #jadwal) + "Hubungi Kami" (WA berisi nama paket) */}
+      <div
+        className={`mobile-cta grid items-center gap-2 md:hidden ${priceText ? "grid-cols-[auto_minmax(0,1fr)_minmax(0,1.15fr)]" : "grid-cols-2"}`}
+        data-testid="sticky-cta"
+      >
         {priceText && (
-          <p className="shrink-0 leading-tight">
-            <span className="block text-xs text-slate-600">Mulai</span>
-            <span className="font-serif text-lg font-semibold text-brand-900">{priceText}</span>
+          <p className="pr-1 leading-tight" aria-label={`Harga mulai ${priceText}`}>
+            <span className="block text-[0.7rem] text-slate-600">Mulai</span>
+            <span className="whitespace-nowrap font-serif text-[1.05rem] font-semibold text-brand-900">Rp{formatJuta(headline.price)}</span>
           </p>
         )}
-        <WaButton href={wa} label="Tanya Paket Ini via WhatsApp" className="btn btn-wa min-w-0 flex-1" fallbackHref="#daftar" fallbackLabel="Isi formulir minat" />
+        <a href="#jadwal" className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-full border border-brand-700 bg-white px-2 text-[0.9rem] font-semibold text-brand-700">
+          Lihat Jadwal
+        </a>
+        <WaButton
+          href={wa}
+          label="Hubungi Kami"
+          ariaLabel="Hubungi Kami tentang paket ini via WhatsApp"
+          className="btn-wa flex min-h-12 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[0.9rem] font-semibold text-white"
+          fallbackHref="#daftar"
+          fallbackLabel="Hubungi Kami"
+        />
       </div>
     </div>
   );
