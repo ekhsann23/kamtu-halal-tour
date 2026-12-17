@@ -85,8 +85,8 @@ function ConsentBanner() {
   };
 
   return (
-    <div role="region" aria-label="Persetujuan cookie" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white px-4 py-3 shadow-2xl md:inset-x-auto md:bottom-5 md:left-5 md:max-w-md md:rounded-2xl md:border md:p-4">
-      {/* Ponsel: ringkas agar tidak menutup tombol di layar pertama. */}
+    <div role="region" aria-label="Persetujuan cookie" className="fixed inset-x-0 bottom-[var(--cta-bar-h)] z-50 border-t border-slate-200 bg-white px-4 py-3 shadow-2xl md:inset-x-auto md:bottom-5 md:left-5 md:max-w-md md:rounded-2xl md:border md:p-4">
+      {/* Ponsel: ringkas, dan diletakkan tepat di atas bar CTA bawah agar tombol tetap terlihat. */}
       <div className="flex items-center gap-3 md:block">
         <p className="min-w-0 flex-1 text-xs leading-snug text-slate-700 md:text-sm">
           <span className="md:hidden">Kami memakai cookie Google Analytics untuk mengukur penggunaan situs &amp; iklan. Data kontak tidak dikirim ke Google. </span>

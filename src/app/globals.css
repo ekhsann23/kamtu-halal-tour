@@ -330,3 +330,34 @@ h1, h2, h3, .font-serif { font-variant-numeric: lining-nums; }
 .adm-progress > span { display: block; height: 100%; border-radius: 9999px; background: var(--color-brand-600); }
 .adm-icon-btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; background: var(--color-brand-50); color: var(--color-brand-800); }
 .adm-icon-btn:hover { background: var(--color-brand-100); }
+
+/* ------------------------------------------------------------------
+   CTA tetap di bawah layar (ponsel & tablet kecil, < 768px)
+   - Tinggi bar: 0.625rem + 3rem (tombol) + max(0.75rem, safe area) + garis 1px.
+   - env(safe-area-inset-*) aktif karena viewport-fit=cover (src/app/layout.tsx),
+     jadi tombol tidak tertutup garis home iPhone / gesture bar Android.
+   ------------------------------------------------------------------ */
+:root {
+  --cta-bar-h: calc(3.7rem + max(0.75rem, env(safe-area-inset-bottom)));
+}
+.mobile-cta {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  border-top: 1px solid #ece4d3; background: rgb(255 255 255 / 0.96);
+  padding: 0.625rem max(0.875rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.875rem, env(safe-area-inset-left));
+  box-shadow: 0 -12px 30px -18px rgb(7 61 46 / 0.4);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+/* Ruang kosong di akhir halaman agar konten terakhir tidak tertutup bar. */
+.mobile-cta-space { padding-bottom: calc(var(--cta-bar-h) + 1.5rem); }
+@media (min-width: 768px) {
+  .mobile-cta-space { padding-bottom: 0; }
+}
+@media (max-width: 767.98px) {
+  /* Saat mengetik di formulir, keyboard ponsel naik: sembunyikan bar agar tidak menutupi isian. */
+  body:has(:is(input, textarea, select):focus) .mobile-cta { display: none; }
+}
+/* Konten tidak masuk ke area poni/kamera saat ponsel diputar mendatar. */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}

@@ -575,7 +575,9 @@ await scenario("B6", "Konversi ponsel: WA mengambang, CTA kartu berisi nama pake
   await card.getByRole("link", { name: "Detail Paket" }).click();
   await p.waitForURL(/\/paket\/japan-brunei-tokyo-april-2027/);
   expect(!(await p.getByTestId("floating-wa").isVisible()), "WA mengambang menumpuk dengan tombol tetap di detail");
-  expect(await p.locator("div.fixed.bottom-0 a").isVisible(), "Tombol tetap detail tidak terlihat");
+  const stickyDetail = p.getByTestId("sticky-cta");
+  expect(await stickyDetail.isVisible(), "Tombol tetap detail tidak terlihat");
+  expect((await stickyDetail.getByRole("link", { name: "Lihat Jadwal" }).getAttribute("href")) === "#jadwal", "Tombol Lihat Jadwal tidak menuju #jadwal");
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow <= 1, `Halaman detail melebar ${overflow}px`);
   await p.goto(BASE + "/");
@@ -640,7 +642,7 @@ await scenario("C1", "Iklan ponsel: ringkasan harga di layar pertama, itinerary 
   expect(await p.getByTestId("pending-topics").isVisible(), "Daftar info yang akan dikonfirmasi tidak tampil");
   const sticky = p.getByTestId("sticky-cta");
   expect(await sticky.isVisible(), "Bar WA tetap tidak terlihat");
-  const msg = decodeURIComponent((await sticky.getByRole("link").getAttribute("href")).split("text=")[1]);
+  const msg = decodeURIComponent((await sticky.getByRole("link", { name: /Hubungi Kami/ }).getAttribute("href")).split("text=")[1]);
   expect(msg.includes("Brunei Darussalam") && msg.includes(BRUNEI), "Pesan WA bar tetap tanpa nama/URL paket: " + msg);
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow <= 1, `Halaman melebar ${overflow}px`);

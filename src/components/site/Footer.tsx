@@ -18,7 +18,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
   const link = "transition-colors hover:text-white";
 
   return (
-    <footer className="relative mt-16 overflow-hidden bg-kamtu-950 pb-24 text-[#b5ccc1] md:pb-0">
+    <footer className="mobile-cta-space relative mt-16 overflow-hidden bg-kamtu-950 text-[#b5ccc1]">
       {/* Garis emas tipis sebagai pemisah atas */}
       <div aria-hidden="true" className="h-px bg-gradient-to-r from-transparent via-gold-500/70 to-transparent" />
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">

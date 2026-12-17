@@ -39,6 +39,8 @@ export const viewport: Viewport = {
   themeColor: "#073d2e",
   width: "device-width",
   initialScale: 1,
+  // Mengaktifkan env(safe-area-inset-*) agar CTA bawah tidak tertutup garis home iPhone.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
