@@ -7,7 +7,7 @@ import { telHref } from "./format";
 import { siteConfig } from "@/config/site";
 import type { Article, DestinationPage, SiteSettings, TourPackage } from "./types";
 import { departureLabel, effectivePrice, nextDeparture, upcomingDepartures } from "./departures";
-import { slugify } from "./format";
+import { destinationName, slugify } from "./format";
 
 export const BRAND = "Kamtu Halal Tour";
 
@@ -195,13 +195,8 @@ export interface Destination {
   indexable: boolean;
 }
 
-/**
- * Nama destinasi tanpa keterangan dalam kurung, agar satu negara = satu halaman:
- * "Inggris (United Kingdom)" dan "Inggris" sama-sama menjadi "Inggris".
- */
-export function destinationName(name: string): string {
-  return name.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim() || name.trim();
-}
+// destinationName dipindah ke format.ts agar bisa dipakai departures.ts/filters.ts tanpa impor melingkar.
+export { destinationName };
 
 /** Slug halaman destinasi untuk nama negara (dipakai juga oleh tautan breadcrumb paket). */
 export function destinationSlug(name: string): string {

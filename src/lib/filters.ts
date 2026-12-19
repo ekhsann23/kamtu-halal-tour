@@ -1,5 +1,5 @@
 import type { TourPackage } from "./types";
-import { daysBetweenInclusive } from "./format";
+import { daysBetweenInclusive, destinationName } from "./format";
 
 export interface PackageFilters {
   q: string;
@@ -8,6 +8,8 @@ export interface PackageFilters {
   durasi: "" | "pendek" | "sedang" | "panjang";
   jenis: string;
 }
+
+export const EMPTY_PACKAGE_FILTERS: PackageFilters = { q: "", destinasi: "", bulan: "", durasi: "", jenis: "" };
 
 export const DURATIONS = [
   { value: "pendek", label: "1–4 hari", min: 1, max: 4 },
@@ -38,7 +40,7 @@ export function applyFilters(list: TourPackage[], f: PackageFilters): TourPackag
       const hay = norm([p.title, p.summary, p.region, ...p.destinations, ...p.cities, p.edition_label].join(" "));
       if (!norm(f.q).split(/\s+/).every((w) => hay.includes(w))) return false;
     }
-    if (f.destinasi && !p.destinations.includes(f.destinasi)) return false;
+    if (f.destinasi && !p.destinations.some((d) => destinationName(d) === destinationName(f.destinasi))) return false;
     if (f.jenis && p.trip_type !== f.jenis) return false;
     if (f.bulan) {
       // Cocok bila salah satu jadwal keberangkatan berlangsung pada bulan tsb.
@@ -61,7 +63,7 @@ export function applyFilters(list: TourPackage[], f: PackageFilters): TourPackag
 export function filterOptions(list: TourPackage[]) {
   const uniq = (a: string[]) => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, "id"));
   return {
-    destinations: uniq(list.flatMap((p) => p.destinations)),
+    destinations: uniq(list.flatMap((p) => p.destinations.map(destinationName))),
     types: uniq(list.map((p) => p.trip_type)),
     months: uniq(
       list.flatMap((p) =>

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = pkg.seo_title || `${pkg.title} — ${formatDateRange(pkg.start_date, pkg.end_date)}`;
   const description =
     pkg.seo_description ||
-    clipDescription(`${pkg.summary} ${pkg.price_from ? `Mulai IDR ${formatJuta(pkg.price_from)}.` : ""}`);
+    clipDescription(`${pkg.summary} ${pkg.price_from ? `Mulai Rp${formatJuta(pkg.price_from)}.` : ""}`);
   const canonical = pkg.canonical_url || `/paket/${pkg.slug}`;
   // Gambar SEO khusus (bila diisi) menggantikan gambar otomatis opengraph-image.tsx.
   const images = pkg.seo_image ? [{ url: pkg.seo_image, alt: pkg.cover_alt || pkg.title }] : undefined;

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 import type { ScheduleRow } from "@/lib/departures";
-import { departureLabel } from "@/lib/departures";
+import { departureLabel, visibleStatus } from "@/lib/departures";
 import { formatJuta } from "@/lib/format";
 import { packageWaLink } from "@/lib/whatsapp";
 import { DepartureStatus } from "./DepartureStatus";
@@ -11,8 +11,8 @@ function Price({ price, original }: { price: number | null; original: number | n
   if (price == null) return <span className="shrink-0 whitespace-nowrap text-sm text-slate-600">Hubungi kami</span>;
   return (
     <span className="flex shrink-0 flex-col whitespace-nowrap text-right">
-      {original != null && original > price && <span className="text-xs text-slate-600 line-through"><span className="sr-only">Harga normal </span>IDR {formatJuta(original)}</span>}
-      <span className="font-serif text-lg font-semibold leading-tight text-brand-900">IDR {formatJuta(price)}</span>
+      {original != null && original > price && <span className="text-xs text-slate-600 line-through"><span className="sr-only">Harga normal </span>Rp{formatJuta(original)}</span>}
+      <span className="font-serif text-lg font-semibold leading-tight text-brand-900">Rp{formatJuta(price)}</span>
     </span>
   );
 }
@@ -31,6 +31,8 @@ function Cta({ row, settings }: { row: ScheduleRow; settings: SiteSettings }) {
 
 /** Daftar jadwal: tabel di layar lebar, kartu di ponsel. */
 export function ScheduleList({ rows, settings, caption = "Jadwal keberangkatan" }: { rows: ScheduleRow[]; settings: SiteSettings; caption?: string }) {
+  // Kolom Status hanya tampil bila setidaknya satu jadwal punya status yang sudah diverifikasi admin.
+  const hasStatus = rows.some((r) => visibleStatus(r.dep));
   return (
     <>
       <div className="hidden overflow-x-auto rounded-3xl border border-[#efe6d3] bg-white shadow-[0_14px_30px_-24px_rgb(7_61_46/0.35)] md:block">
@@ -42,7 +44,7 @@ export function ScheduleList({ rows, settings, caption = "Jadwal keberangkatan" 
               <th scope="col" className="px-5 py-3.5">Paket</th>
               <th scope="col" className="px-5 py-3.5">Durasi</th>
               <th scope="col" className="px-5 py-3.5">Harga mulai</th>
-              <th scope="col" className="px-5 py-3.5">Status</th>
+              {hasStatus && <th scope="col" className="px-5 py-3.5">Status</th>}
               <th scope="col" className="px-5 py-3.5"><span className="sr-only">Aksi</span></th>
             </tr>
           </thead>
@@ -57,7 +59,7 @@ export function ScheduleList({ rows, settings, caption = "Jadwal keberangkatan" 
                 </td>
                 <td className="px-5 py-3.5">{r.days ? `${r.days} hari` : "—"}</td>
                 <td className="px-5 py-3.5"><Price price={r.price} original={r.original} /></td>
-                <td className="px-5 py-3.5"><DepartureStatus dep={r.dep} /></td>
+                {hasStatus && <td className="px-5 py-3.5"><DepartureStatus dep={r.dep} /></td>}
                 <td className="px-5 py-4 text-right"><Cta row={r} settings={settings} /></td>
               </tr>
             ))}

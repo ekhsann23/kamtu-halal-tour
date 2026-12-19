@@ -5,7 +5,7 @@ import { FacebookIcon, InstagramIcon, PhoneIcon, WhatsAppIcon } from "./icons";
 import { telHref } from "@/lib/format";
 import { waLink, generalWaMessage } from "@/lib/whatsapp";
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+export function Footer({ settings, showArticles = true }: { settings: SiteSettings; showArticles?: boolean }) {
   const wa = waLink(settings, generalWaMessage(settings));
   const socials = [
     settings.instagram_url && { href: settings.instagram_url, label: "Instagram", icon: <InstagramIcon /> },
@@ -89,7 +89,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <li><Link href="/jadwal" className={link}>Jadwal keberangkatan</Link></li>
             <li><Link href="/destinasi" className={link}>Destinasi open trip</Link></li>
             <li><Link href="/galeri" className={link}>Galeri destinasi</Link></li>
-            <li><Link href="/artikel" className={link}>Panduan perjalanan</Link></li>
+            {showArticles && <li><Link href="/artikel" className={link}>Panduan perjalanan</Link></li>}
           </ul>
         </div>
         <div>

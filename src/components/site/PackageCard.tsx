@@ -68,7 +68,7 @@ export function PackageCard({ pkg, waHref, headingLevel = 3, priority }: { pkg: 
             {price != null ? (
               <div>
                 <p className="text-xs text-slate-600">Mulai dari / orang</p>
-                <p className="mt-0.5 font-serif text-[1.65rem] font-semibold leading-none text-brand-900">IDR {formatJuta(price)}</p>
+                <p className="mt-0.5 font-serif text-[1.65rem] font-semibold leading-none text-brand-900">Rp{formatJuta(price)}</p>
               </div>
             ) : (
               <p className="text-sm font-semibold text-slate-600">Harga: hubungi kami</p>

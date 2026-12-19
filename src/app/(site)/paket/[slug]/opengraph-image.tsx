@@ -42,7 +42,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           <div style={{ display: "flex", fontSize: 28 }}>#LiburanNyaman #SholatTerjaga</div>
           {pkg?.price_from ? (
             <div style={{ display: "flex", background: "white", color: "#073d2e", padding: "12px 28px", borderRadius: 20, fontSize: 48, fontWeight: 800 }}>
-              IDR {formatJuta(pkg.price_from)}
+              Rp{formatJuta(pkg.price_from)}
             </div>
           ) : null}
         </div>

@@ -77,3 +77,11 @@ export function slugify(s: string): string {
 export function newId(): string {
   return globalThis.crypto.randomUUID();
 }
+
+/**
+ * Nama destinasi tanpa keterangan dalam kurung, agar satu negara = satu halaman/opsi filter:
+ * "Inggris (United Kingdom)" dan "Inggris" sama-sama menjadi "Inggris".
+ */
+export function destinationName(name: string): string {
+  return name.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim() || name.trim();
+}
