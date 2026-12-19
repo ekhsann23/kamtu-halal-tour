@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = dest.page?.seo_title || `Open Trip ${dest.name} — Paket Wisata Halal ${dest.name}`;
   const description =
     dest.page?.seo_description ||
-    `Paket open trip ${dest.name} bersama Kamtu Halal Tour: ${dest.packages.length} paket tersedia${prices.length ? `, mulai IDR ${formatJuta(Math.min(...prices))}` : ""}. Lihat jadwal, itinerary, dan fasilitas, lalu konsultasi via WhatsApp.`;
+    `Paket open trip ${dest.name} bersama Kamtu Halal Tour: ${dest.packages.length} paket tersedia${prices.length ? `, mulai Rp${formatJuta(Math.min(...prices))}` : ""}. Lihat jadwal, itinerary, dan fasilitas, lalu konsultasi via WhatsApp.`;
   return {
     title: { absolute: `${title} | Kamtu Halal Tour` },
     description: description.slice(0, 170),

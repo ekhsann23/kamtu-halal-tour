@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatDateRange, formatJuta, formatIDR, daysBetweenInclusive, slugify } from "../../src/lib/format";
 import { packageWaMessage, waLink, waNumber } from "../../src/lib/whatsapp";
-import { applyFilters, parseFilters } from "../../src/lib/filters";
+import { applyFilters, filterOptions, parseFilters } from "../../src/lib/filters";
 import { leadSchema, normalizeWhatsapp, packageSchema, settingsSchema } from "../../src/lib/validation";
 import { seedPackages, seedSettings } from "../../src/data/seed";
 import { createSessionToken, readSessionToken, verifyPassword } from "../../src/lib/auth/local-session";
@@ -84,6 +84,7 @@ import {
   nextDeparture,
   normalizePackage,
   parseScheduleFilters,
+  scheduleOptions,
   scheduleRows,
   visibleStatus,
 } from "../../src/lib/departures";
@@ -157,4 +158,21 @@ test("filter paket per bulan memakai semua jadwal", () => {
   const p: TourPackage = { ...seedPackages[0], departures: [dep("a", "2027-03-19", "2027-03-21"), dep("b", "2027-08-10", "2027-08-12")] };
   assert.equal(applyFilters([p], parseFilters({ bulan: "2027-08" })).length, 1);
   assert.equal(applyFilters([p], parseFilters({ bulan: "2027-05" })).length, 0);
+});
+
+test("filter destinasi menggabungkan nama berketerangan & bulan hanya yang punya jadwal", () => {
+  const today = "2026-12-11";
+  const rows = scheduleRows(seedPackages, today);
+  const opts = scheduleOptions(rows);
+  // "Inggris (United Kingdom)" tampil sebagai satu opsi "Inggris"
+  assert.ok(opts.destinations.includes("Inggris"));
+  assert.ok(!opts.destinations.some((d) => d.includes("(")));
+  assert.deepEqual(opts.months, ["03", "04"]);
+  // Memilih "Inggris" juga menemukan paket bertanda "Inggris (United Kingdom)", di jadwal maupun katalog
+  const slugs = applyScheduleFilters(rows, parseScheduleFilters({ destinasi: "Inggris" })).map((r) => r.pkg.slug);
+  assert.deepEqual(slugs, ["united-kingdom-brunei-edisi-lebaran-maret-2027"]);
+  assert.deepEqual(applyFilters(seedPackages, parseFilters({ destinasi: "Inggris" })).map((p) => p.slug), ["united-kingdom-brunei-edisi-lebaran-maret-2027"]);
+  // Tautan lama dengan nama lengkap tetap berfungsi
+  assert.equal(applyFilters(seedPackages, parseFilters({ destinasi: "Inggris (United Kingdom)" })).length, 1);
+  assert.ok(filterOptions(seedPackages).destinations.includes("Inggris"));
 });

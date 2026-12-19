@@ -1,6 +1,6 @@
 import type { Departure, TourPackage } from "./types";
 import { DEPARTURE_STATUSES } from "./types";
-import { daysBetweenInclusive, formatDateRange } from "./format";
+import { daysBetweenInclusive, destinationName, formatDateRange } from "./format";
 
 /** Tanggal hari ini di zona waktu Indonesia Barat (YYYY-MM-DD). */
 export function todayJakarta(now = new Date()): string {
@@ -132,7 +132,8 @@ export function parseScheduleFilters(sp: Record<string, string | string[] | unde
 
 export function applyScheduleFilters(rows: ScheduleRow[], f: ScheduleFilters): ScheduleRow[] {
   return rows.filter((r) => {
-    if (f.destinasi && !r.pkg.destinations.includes(f.destinasi)) return false;
+    // Bandingkan nama yang sudah dirapikan, agar "Inggris" juga mencakup "Inggris (United Kingdom)".
+    if (f.destinasi && !r.pkg.destinations.some((d) => destinationName(d) === destinationName(f.destinasi))) return false;
     if (f.jenis && r.pkg.trip_type !== f.jenis) return false;
     if (f.tahun && r.dep.start_date.slice(0, 4) !== f.tahun) return false;
     if (f.bulan && r.dep.start_date.slice(5, 7) !== f.bulan) return false;
@@ -151,8 +152,10 @@ export function applyScheduleFilters(rows: ScheduleRow[], f: ScheduleFilters): S
 export function scheduleOptions(rows: ScheduleRow[]) {
   const uniq = (a: string[]) => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, "id"));
   return {
-    destinations: uniq(rows.flatMap((r) => r.pkg.destinations)),
+    destinations: uniq(rows.flatMap((r) => r.pkg.destinations.map(destinationName))),
     years: uniq(rows.map((r) => r.dep.start_date.slice(0, 4))),
     types: uniq(rows.map((r) => r.pkg.trip_type)),
+    // Hanya bulan yang punya jadwal ("01".."12"), agar pilihan bulan tidak berujung kosong.
+    months: [...new Set(rows.map((r) => r.dep.start_date.slice(5, 7)).filter(Boolean))].sort(),
   };
 }

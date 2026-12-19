@@ -20,6 +20,7 @@ import { LeadForm } from "@/components/site/LeadForm";
 import { JsonLd } from "@/components/site/JsonLd";
 import { buildDestinations, organizationLd, websiteLd } from "@/lib/seo";
 import { slugify } from "@/lib/format";
+import { applyFilters, EMPTY_PACKAGE_FILTERS } from "@/lib/filters";
 import { BRAND_PHOTOS, heroPhoto, isDefaultIllustration, packageCover } from "@/lib/brand-photos";
 import type { TourPackage } from "@/lib/types";
 
@@ -136,11 +137,24 @@ export default async function HomePage() {
     const match = destinations.find((d) => d.slug === slugify(b) || d.slug.startsWith(slugify(b)) || slugify(b).startsWith(d.slug));
     return match && destSlugs.has(match.slug) ? `/destinasi/${match.slug}` : `/paket?q=${encodeURIComponent(b)}`;
   };
+  // Lencana tanpa paket yang cocok (mis. "Turki" saat belum ada paket Turki) disembunyikan,
+  // agar pengunjung tidak berakhir di halaman "0 paket ditemukan".
+  const heroBadges = settings.hero_badges.filter((b) => {
+    const s = slugify(b);
+    return destinations.some((d) => d.slug === s || d.slug.startsWith(s) || s.startsWith(d.slug)) || applyFilters(packages, { ...EMPTY_PACKAGE_FILTERS, q: b }).length > 0;
+  });
 
   const hero = heroPhoto(settings.hero_image);
   const [titleA, titleB] = splitTitle(settings.hero_title);
-  const spotlight = featured.find((p) => p.itinerary.length > 0) ?? featured[0];
+  // Bagian "Sorotan perjalanan" hanya tampil bila ada paket dengan itinerary publik;
+  // tanpa itinerary bagian itu hanya mengulang isi kartu paket dan membuat beranda ponsel makin panjang.
+  const spotlight = featured.find((p) => p.itinerary.length > 0);
   const spotPoints = spotlight ? journeyPoints(spotlight) : [];
+  // Kartu paket di atas foto hero tetap memakai paket unggulan pertama.
+  const heroPick = spotlight ?? featured[0];
+  // Daftar "termasuk/tidak termasuk" di beranda hanya berguna bila ada data "tidak termasuk";
+  // daftar "termasuk" sudah tampil di kartu paket dan halaman detail.
+  const showCosts = featured.some((p) => p.excludes.length > 0);
 
   // Galeri beranda: foto yang diterbitkan admin; bila belum ada, foto asli peserta bawaan.
   const pubGallery = gallery.filter((g) => g.is_published).slice(0, 5);
@@ -188,11 +202,11 @@ export default async function HomePage() {
                   <WaButton href={wa} label="Konsultasi WhatsApp" className="btn btn-outline gap-2 border-line px-6 text-brand-900" fallbackLabel="Hubungi Kami" />
                 </div>
               </div>
-              {settings.hero_badges.length > 0 && (
+              {heroBadges.length > 0 && (
                 <div className="mt-6 sm:mt-8">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">Destinasi unggulan</p>
                   <ul className="mt-2.5 flex flex-wrap gap-2">
-                    {settings.hero_badges.map((b) => (
+                    {heroBadges.map((b) => (
                       <li key={b}>
                         <Link href={badgeHref(b)} className="inline-flex min-h-10 items-center rounded-full border border-line bg-white/80 px-4 text-sm font-medium text-brand-900 transition hover:border-gold-500 hover:bg-white">
                           {b}
@@ -212,10 +226,10 @@ export default async function HomePage() {
               <div className="absolute bottom-0 left-0 h-[140px] w-[48%] overflow-hidden rounded-[1.5rem] border-[5px] border-white shadow-[0_24px_50px_-24px_rgb(7_61_46/0.6)] sm:h-[170px] lg:bottom-2.5 lg:h-[190px] lg:w-[240px] lg:border-[6px]">
                 <Img src={BRAND_PHOTOS.groupMural.src} alt={BRAND_PHOTOS.groupMural.alt} sizes="(min-width:1024px) 240px, 48vw" className="object-cover" />
               </div>
-              {spotlight && (
-                <Link href={`/paket/${spotlight.slug}`} className="absolute left-0 top-10 max-w-[190px] rounded-2xl bg-brand-900 px-4 py-3 text-white shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] transition hover:bg-brand-800 sm:top-16 lg:left-5">
-                  <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-gold-300">{spotlight.trip_type || "Open trip"}{spotlight.duration_days ? ` · ${spotlight.duration_days} hari` : ""}</span>
-                  <span className="mt-1 block font-serif text-[0.95rem] leading-snug">{spotlight.title}</span>
+              {heroPick && (
+                <Link href={`/paket/${heroPick.slug}`} className="absolute left-0 top-10 max-w-[190px] rounded-2xl bg-brand-900 px-4 py-3 text-white shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)] transition hover:bg-brand-800 sm:top-16 lg:left-5">
+                  <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-gold-300">{heroPick.trip_type || "Open trip"}{heroPick.duration_days ? ` · ${heroPick.duration_days} hari` : ""}</span>
+                  <span className="mt-1 block font-serif text-[0.95rem] leading-snug">{heroPick.title}</span>
                 </Link>
               )}
             </div>
@@ -241,14 +255,14 @@ export default async function HomePage() {
         <section aria-labelledby="h-why" className="container-page py-16 md:py-24">
           <SectionHead id="h-why" center eyebrow="Keunggulan halal travel" title={`Kenapa berangkat bersama ${settings.brand_name}?`} />
           {settings.highlights.length > 0 && (
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 md:mt-12 lg:grid-cols-4 lg:gap-5">
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 md:mt-12 lg:grid-cols-4 lg:gap-5">
               {settings.highlights.map((h, i) => {
                 const Icon = HIGHLIGHT_ICONS[i % HIGHLIGHT_ICONS.length];
                 return (
-                  <li key={h.title} className="card p-6 transition hover:-translate-y-0.5 hover:shadow-[0_24px_40px_-26px_rgb(7_61_46/0.45)]">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon className="h-6 w-6" /></span>
-                    <h3 className="mt-5 text-xl text-brand-900">{h.title}</h3>
-                    <p className="mt-2 leading-relaxed text-slate-600"><Marked text={h.description} /></p>
+                  <li key={h.title} className="card p-4 transition hover:-translate-y-0.5 hover:shadow-[0_24px_40px_-26px_rgb(7_61_46/0.45)] sm:p-6">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 sm:h-12 sm:w-12 sm:rounded-2xl"><Icon className="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                    <h3 className="mt-3 text-base leading-snug text-brand-900 sm:mt-5 sm:text-xl">{h.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:mt-2 sm:text-base"><Marked text={h.description} /></p>
                   </li>
                 );
               })}
@@ -336,7 +350,7 @@ export default async function HomePage() {
                     <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
                       <h3 className="text-xl text-brand-900">Open trip {d.name}</h3>
                       {minPrice !== null && (
-                        <p className="mt-1 text-sm text-slate-600">mulai <span className="font-serif text-lg font-semibold text-brand-800">IDR {formatJuta(minPrice)}</span></p>
+                        <p className="mt-1 text-sm text-slate-600">mulai <span className="font-serif text-lg font-semibold text-brand-800">Rp{formatJuta(minPrice)}</span></p>
                       )}
                       <ul className="mt-2 space-y-0.5 text-sm text-slate-600">
                         <li>{d.packages.length} paket{dRows.length > 0 && ` · ${dRows.length} jadwal`}{dayLabel && ` · ${dayLabel}`}</li>
@@ -434,8 +448,8 @@ export default async function HomePage() {
       <section aria-labelledby="h-layanan" className="bg-cream py-16 md:py-24">
         <div className="container-page">
           <SectionHead id="h-layanan" eyebrow="Layanan" title="Layanan & fasilitas perjalanan" />
-          <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-            <div className="space-y-4">
+          <div className={`mt-10 grid gap-6 ${showCosts ? "lg:grid-cols-[1fr_1.4fr]" : ""}`}>
+            <div className={showCosts ? "space-y-4" : "grid gap-4 md:grid-cols-2 lg:grid-cols-3"}>
               {settings.halal_service_info && (
                 <div className="card p-6">
                   <h3 className="flex items-center gap-3 text-xl text-brand-900"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50"><MosqueIcon className="h-5 w-5 text-brand-700" /></span> Wisata halal</h3>
@@ -457,7 +471,7 @@ export default async function HomePage() {
               )}
               {!settings.company_profile && <Link href="/tentang" className="inline-flex items-center gap-1.5 font-semibold text-brand-700">Selengkapnya tentang layanan kami <ArrowIcon className="h-4 w-4" /></Link>}
             </div>
-            {featured.length > 0 && (
+            {showCosts && (
               <div>
                 <h3 className="text-xl text-brand-900">Biaya termasuk & tidak termasuk per paket</h3>
                 <div className="mt-4 space-y-3">

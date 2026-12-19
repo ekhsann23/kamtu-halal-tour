@@ -22,13 +22,17 @@ export function Header({
   logoUrl,
   waHref,
   waDisplay = "",
+  showArticles = true,
 }: {
   brand: string;
   logoUrl: string;
   waHref: string | null;
   /** Nomor yang ditampilkan di header layar lebar (dari Admin → Pengaturan). */
   waDisplay?: string;
+  /** false bila belum ada artikel publik: menu "Panduan" disembunyikan agar tidak berujung halaman kosong. */
+  showArticles?: boolean;
 }) {
+  const nav = showArticles ? NAV : NAV.filter((n) => n.href !== "/artikel");
   const [open, setOpen] = useState(false);
   // Bayangan halus setelah halaman digulir, agar header terpisah dari konten.
   const [scrolled, setScrolled] = useState(false);
@@ -88,7 +92,7 @@ export function Header({
         </Link>
         <nav aria-label="Navigasi utama" className="hidden lg:block">
           <ul className="flex items-center gap-0.5 xl:gap-1">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
@@ -127,7 +131,7 @@ export function Header({
       {open && (
         <nav id="menu-mobile" aria-label="Navigasi seluler" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#ece4d3] bg-ivory lg:hidden">
           <ul className="container-page flex flex-col py-3">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
